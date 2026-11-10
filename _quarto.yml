@@ -1,5 +1,6 @@
 project:
   type: website
+  output-dir: docs
 
 website:
   title: "about page"
@@ -10,7 +11,7 @@ website:
       - about.qmd
 
 format:
-  html:
+  html: 
     theme:
       - cosmo
       - brand

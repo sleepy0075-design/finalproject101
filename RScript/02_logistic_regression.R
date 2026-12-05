@@ -96,7 +96,7 @@ legend("right", legend = c("Overall Error", "False Positive (Type 1)", "False Ne
 roc_obj <- roc(actual, prob_test, quiet = TRUE)
 auc_val <- auc(roc_obj)
 
-# 注意：pROC 預設橫軸是 Specificity (1->0)，設定 legacy.axes = TRUE 才會變成課本的 FPR (0->1)！
+# 注意：pROC 預設橫軸是 Specificity (1->0)，設定 legacy.axes = TRUE 才會變成 FPR (0->1)！
 plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
      xlab = "False positive rate", ylab = "True positive rate",
      main = paste0("ROC Curve (AUC = ", round(auc_val, 3), ")"))

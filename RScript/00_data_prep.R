@@ -26,7 +26,7 @@ train_idx <- sample(1:n, size = floor(0.7 * n)) # floor()：無條件捨去小�
 train_data <- raw_data[train_idx, ]
 test_data  <- raw_data[-train_idx, ]
 
-# 5. 輸出切分好的資料檔，傳給另外兩位組員
+# 5. 輸出切分好的資料檔
 saveRDS(train_data, "data/train_data.rds")
 saveRDS(test_data,  "data/test_data.rds")
 

@@ -84,6 +84,9 @@ for (i in seq_along(thresholds)) {
   fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1) # False Negative Rate
 }
 
+# 儲存第一張圖：Varying the threshold
+png("image/02_logistic_regression_p1_varying_threshold.png", width = 2000, height = 1600, res = 300)
+
 plot(x = thresholds, y = overall_vec, type = "l", lwd = 2, col = "black", ylim = c(0, 1),
      xlab = "Threshold", ylab = "Error Rate", main = "Varying the threshold")
 lines(thresholds, fpr_vec, lwd = 2, col = "#d95f02", lty = 2) # 橘色虛線：False Positive
@@ -92,6 +95,8 @@ abline(v = c(0.4, 0.5), col = "gray60", lty = 3)              # 標示 0.4 與 0
 legend("topright", legend = c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)"),
        col = c("black", "#d95f02", "#1f78b4"), lty = c(1, 2, 1), lwd = 2, cex = 0.8)
 
+dev.off() # 關閉畫布並完成存檔
+
 # 圖二：ROC Curve (橫軸 FPR 0->1, 縱軸 TPR 0->1)
 roc_obj <- roc(actual, prob_test, quiet = TRUE)
 ## 利用真實結果與模型預測機率，計算出 ROC 曲線的所有座標點與 AUC 數值，並在計算過程中保持安靜、不在 Console 印出多餘的提示文字。
@@ -99,6 +104,9 @@ auc_val <- auc(roc_obj)
 ## 從剛剛算好的 ROC 物件中，單獨提取出「曲線下面積（AUC）」的具體數值，並存進名為 auc_val 的變數裡方便後續使用。
 
 # 注意：pROC 預設橫軸是 Specificity (1->0)，設定 legacy.axes = TRUE 才會變成 FPR (0->1)！
+# 儲存第二張圖：ROC Curve
+png("image/02_logistic_regression_p2_roc_curve.png", width = 2000, height = 1600, res = 300)
+
 plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
      identity.col = "#33a02c", identity.lty = 2, identity.lwd = 2, # 直接設定內建基準線為綠色虛線
      xlab = "False positive rate", ylab = "True positive rate",
@@ -106,3 +114,5 @@ plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
 
 legend("bottomright", legend = c(paste0("Logistic Model (AUC=", round(auc_val, 3), ")"), "Random model"),
        col = c("#1f78b4", "#33a02c"), lty = c(1, 2), lwd = 2, cex = 0.8)
+
+dev.off() # 關閉畫布並完成存檔

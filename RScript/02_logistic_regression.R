@@ -65,12 +65,12 @@ Confusion_Matrix <- function(thresh) {
 Confusion_Matrix(0.5)
 Confusion_Matrix(0.4)
 
-# ==============================================================================
-# 3. 繪製「Varying the threshold」圖 (p.34) 與「ROC Curve」(p.35)
-# ==============================================================================
-par(mfrow = c(1, 2)) # 並排顯示兩張課本經典圖表
 
-# --- 左圖：復刻投影片 p.34 的 Varying the threshold 錯誤率變化圖 ---
+# 3. 繪製「Varying the threshold」與「ROC Curve」
+
+# par(mfrow = c(1, 2)) # 並排顯示兩張圖表
+
+# 圖ㄧ：Varying the threshold 錯誤率變化圖 
 thresholds <- seq(0.05, 0.95, by = 0.01)
 overall_vec <- numeric(length(thresholds))
 fpr_vec     <- numeric(length(thresholds))
@@ -79,30 +79,30 @@ fnr_vec     <- numeric(length(thresholds))
 for (i in seq_along(thresholds)) {
   t <- thresholds[i]
   p <- ifelse(prob_test >= t, 1, 0)
-  overall_vec[i] <- mean(p != actual)
-  fpr_vec[i]     <- sum(p == 1 & actual == 0) / sum(actual == 0) # False Positive
-  fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1) # False Negative
+  overall_vec[i] <- mean(p != actual)  # overall error
+  fpr_vec[i]     <- sum(p == 1 & actual == 0) / sum(actual == 0) # False Positive Rate
+  fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1) # False Negative Rate
 }
 
-plot(thresholds, overall_vec, type = "l", lwd = 2, col = "black", ylim = c(0, 1),
+plot(x = thresholds, y = overall_vec, type = "l", lwd = 2, col = "black", ylim = c(0, 1),
      xlab = "Threshold", ylab = "Error Rate", main = "Varying the threshold")
 lines(thresholds, fpr_vec, lwd = 2, col = "#d95f02", lty = 2) # 橘色虛線：False Positive
 lines(thresholds, fnr_vec, lwd = 2, col = "#1f78b4")          # 藍色實線：False Negative
 abline(v = c(0.4, 0.5), col = "gray60", lty = 3)              # 標示 0.4 與 0.5 的位置
-legend("right", legend = c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)"),
+legend("topright", legend = c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)"),
        col = c("black", "#d95f02", "#1f78b4"), lty = c(1, 2, 1), lwd = 2, cex = 0.8)
 
-# --- 右圖：復刻投影片 p.35 的標準 ROC Curve (橫軸 FPR 0->1, 縱軸 TPR 0->1) ---
+# 圖二：ROC Curve (橫軸 FPR 0->1, 縱軸 TPR 0->1)
 roc_obj <- roc(actual, prob_test, quiet = TRUE)
+## 利用真實結果與模型預測機率，計算出 ROC 曲線的所有座標點與 AUC 數值，並在計算過程中保持安靜、不在 Console 印出多餘的提示文字。
 auc_val <- auc(roc_obj)
+## 從剛剛算好的 ROC 物件中，單獨提取出「曲線下面積（AUC）」的具體數值，並存進名為 auc_val 的變數裡方便後續使用。
 
 # 注意：pROC 預設橫軸是 Specificity (1->0)，設定 legacy.axes = TRUE 才會變成 FPR (0->1)！
 plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
+     identity.col = "#33a02c", identity.lty = 2, identity.lwd = 2, # 直接設定內建基準線為綠色虛線
      xlab = "False positive rate", ylab = "True positive rate",
      main = paste0("ROC Curve (AUC = ", round(auc_val, 3), ")"))
-# 加上投影片 p.35 綠色虛線 (Random model 基準線)
-abline(a = 0, b = 1, col = "#33a02c", lty = 2, lwd = 2)
+
 legend("bottomright", legend = c(paste0("Logistic Model (AUC=", round(auc_val, 3), ")"), "Random model"),
        col = c("#1f78b4", "#33a02c"), lty = c(1, 2), lwd = 2, cex = 0.8)
-
-par(mfrow = c(1, 1)) # 恢復單圖排版

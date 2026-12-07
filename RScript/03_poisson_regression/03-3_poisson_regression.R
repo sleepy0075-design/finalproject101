@@ -33,10 +33,23 @@ cost_100_PR3 <- (exp(coef(PR3)["Cost_of_the_Product"] * 100) - 1) * 100
 paste0("Expected change in customer service call for every NT$100 increase in product cost (Baseline Importance)：", 
        round(cost_100_PR3, 2), "%")
 
+# Interaction effects：Assume the model is:
+#log(lambda)= beta_0 + beta_1*Cost + beta_2*Importance + beta_3*(Cost times*Importance)
+
+levels(train_data$Product_importance)
+coef(PR3)
+b <- coef(PR3)
+effect_low <- (exp(100 * b["Cost_of_the_Product"]) - 1) * 100
+effect_high <- (exp(100 * ( b["Cost_of_the_Product"] + b["Cost_of_the_Product:Product_importancehigh"])) - 1) * 100
+
+
 # 6. Check for over dispersion/under dispersion -------------------------
 # 6-1. Test for the Dispersion of Residuals
 dispersion3 <- sum(residuals(PR3, type = "pearson")^2) / PR3$df.residual
 dispersion3   
+PR3_q <- glm(formula(PR3), data = train_data, family = quasipoisson)
+cbind(Poisson_SE = summary(PR3)$coefficients[, "Std. Error"],
+      Quasi_SE   = summary(PR3_q)$coefficients[, "Std. Error"])
 # ≈1: Suitable ; >1: Over dispersion; <1: Under dispersion
 
 # 6-2. Null Deviance v.s Residual Deviance
@@ -90,3 +103,26 @@ ggplot(test_data, aes(x = factor(Customer_care_calls),
         panel.grid.major.x = element_blank())
 
 ggsave("PR3.png", width = 8, height = 5, dpi = 300)
+
+#plot2
+ggplot(test_data,
+       aes(x = Customer_care_calls,
+           y = Predict)) +
+  
+  geom_point(alpha = 0.4) +
+  
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  
+  geom_abline(slope = 1,
+              intercept = 0,
+              linetype = "dashed") +
+  
+  labs(
+    title = "PR3 Actual vs Predicted",
+    x = "Actual Customer Care Calls",
+    y = "Predicted Customer Care Calls"
+  ) +
+  
+  theme_minimal()
+ggsave("PR3vs.png", width = 8, height = 5, dpi = 300)

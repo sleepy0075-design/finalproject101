@@ -1,5 +1,5 @@
 
-# PR1：Compare all
+# PR1：All Candidate Variables
 
 library(tidyverse)
 library(ggplot2)
@@ -9,9 +9,48 @@ train_data <- readRDS("data/train_data.rds")
 test_data  <- readRDS("data/test_data.rds")
 
 # 2.Examine the sample mean and sample variance of the dependent variable.----
-PR1mean <- mean(train_data$Customer_care_calls)
-PR1var  <- var(train_data$Customer_care_calls)
-c(Sample_Mean = PR1mean, Sample_Variance = PR1var)
+
+# Training Data
+PR1mean <- mean(
+  train_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+PR1var <- var(
+  train_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+# Testing Data
+PR1test_mean <- mean(
+  test_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+PR1test_var <- var(
+  test_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+# Full Data
+full_data <- bind_rows(train_data, test_data)
+
+PR1full_mean <- mean(
+  full_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+PR1full_var <- var(
+  full_data$Customer_care_calls,
+  na.rm = TRUE
+)
+
+# Display Results
+data.frame(
+  Dataset = c("Train", "Test", "Full"),
+  Mean = c(PR1mean, PR1test_mean, PR1full_mean),
+  Variance = c(PR1var, PR1test_var, PR1full_var)
+)
 # Variance < Mean，Under dispersion
 
 # 3. Build Poisson regression by train_data-------------------------
@@ -38,7 +77,10 @@ paste0("Expected change in customer service call for every NT$100 increase in pr
 # 6. Check for over dispersion/under dispersion -------------------------
 # 6-1. Test for the Dispersion of Residuals
 dispersion1 <- sum(residuals(PR1, type = "pearson")^2) / PR1$df.residual
-dispersion1   
+dispersion1 
+PR1_q <- glm(formula(PR1), data = train_data, family = quasipoisson)
+cbind(Poisson_SE = summary(PR1)$coefficients[, "Std. Error"],
+      Quasi_SE   = summary(PR1_q)$coefficients[, "Std. Error"])
 # ≈1: Suitable ; >1: Over dispersion; <1: Under dispersion
 
 # 6-2. Null Deviance v.s Residual Deviance
@@ -82,7 +124,7 @@ ggplot(test_data, aes(x = factor(Customer_care_calls),
   stat_summary(fun = mean, geom = "point", shape = 23,
                size = 3, fill = "white") +
   scale_fill_brewer(palette = "Set2", guide = "none") +
-  labs(title = "Poisson Regression1: Compare all",
+  labs(title = "Poisson Regression1: All Candidate Variables",
        subtitle = "Predicting the Number of Customer Care Calls",
        x = "Actual Number",
        y = "Predicted Number") +
@@ -92,3 +134,26 @@ ggplot(test_data, aes(x = factor(Customer_care_calls),
         panel.grid.major.x = element_blank())
 
 ggsave("PR1.png", width = 8, height = 5, dpi = 300)
+
+#plot2
+ggplot(test_data,
+       aes(x = Customer_care_calls,
+           y = Predict)) +
+  
+  geom_point(alpha = 0.4) +
+  
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  
+  geom_abline(slope = 1,
+              intercept = 0,
+              linetype = "dashed") +
+  
+  labs(
+    title = "PR1 Actual vs Predicted",
+    x = "Actual Customer Care Calls",
+    y = "Predicted Customer Care Calls"
+  ) +
+  
+  theme_minimal()
+ggsave("PR1vs.png", width = 8, height = 5, dpi = 300)

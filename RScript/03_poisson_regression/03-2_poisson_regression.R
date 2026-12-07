@@ -15,6 +15,29 @@ c(Sample_Mean = PR2mean, Sample_Variance = PR2var)
 # Variance < Mean，Under dispersion
 
 # 3. Build Poisson regression by train_data-------------------------
+PR1 <- glm(Customer_care_calls ~ Cost_of_the_Product + 
+             Prior_purchases + 
+             Weight_in_gms + 
+             Discount_offered + 
+             Product_importance + 
+             Mode_of_Shipment,
+           data = train_data,
+           family = poisson(link = "log"))
+# table 1: coef
+coef_PR1 <- as.data.frame(coef(summary(PR1)))
+significance_PR1 <- data.frame(
+  Variable = rownames(coef_PR1),
+  Estimate = round(coef_PR1[, "Estimate"], 4),
+  Z_value  = round(coef_PR1[, "z value"], 3),
+  P_value  = round(coef_PR1[, "Pr(>|z|)"], 4),
+  Significant = ifelse(coef_PR1[, "Pr(>|z|)"] < 0.05, "Yes", "No")
+)
+significance_PR1
+
+# table 2: variable
+drop1(PR1, test = "Chisq")
+
+# PR2
 PR2 <- glm(Customer_care_calls ~ Cost_of_the_Product + 
              Prior_purchases + 
              Weight_in_gms + 
@@ -35,7 +58,10 @@ paste0("Expected change in customer service call for every NT$100 increase in pr
 # 6. Check for over dispersion/under dispersion -------------------------
 # 6-1. Test for the Dispersion of Residuals
 dispersion2 <- sum(residuals(PR2, type = "pearson")^2) / PR2$df.residual
-dispersion2   
+dispersion2  
+PR2_q <- glm(formula(PR2), data = train_data, family = quasipoisson)
+cbind(Poisson_SE = summary(PR2)$coefficients[, "Std. Error"],
+      Quasi_SE   = summary(PR2_q)$coefficients[, "Std. Error"])
 # ≈1: Suitable ; >1: Over dispersion; <1: Under dispersion
 
 # 6-2. Null Deviance v.s Residual Deviance
@@ -89,3 +115,26 @@ ggplot(test_data, aes(x = factor(Customer_care_calls),
         panel.grid.major.x = element_blank())
 
 ggsave("PR2.png", width = 8, height = 5, dpi = 300)
+
+#plot2
+ggplot(test_data,
+       aes(x = Customer_care_calls,
+           y = Predict)) +
+  
+  geom_point(alpha = 0.4) +
+  
+  geom_smooth(method = "lm",
+              se = FALSE) +
+  
+  geom_abline(slope = 1,
+              intercept = 0,
+              linetype = "dashed") +
+  
+  labs(
+    title = "PR2 Actual vs Predicted",
+    x = "Actual Customer Care Calls",
+    y = "Predicted Customer Care Calls"
+  ) +
+  
+  theme_minimal()
+ggsave("PR2vs.png", width = 8, height = 5, dpi = 300)

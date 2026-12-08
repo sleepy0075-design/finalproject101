@@ -1,0 +1,18 @@
+---
+title: "Untitled"
+format: html
+---
+
+```{r}
+#| label: load-script
+#| include: false
+
+library(knitr)
+
+# 在背景執行獨立的 R 腳本，並將所有運算結果載入報告環境中
+source("00_data_prep.R", local = knitr::knit_global())
+source("01_linear_regression.R", local = knitr::knit_global())
+source("02_logistic_regression.R", local = knitr::knit_global())
+source("03_poisson_regression.R", local = knitr::knit_global())
+
+```

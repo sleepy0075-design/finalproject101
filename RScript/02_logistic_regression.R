@@ -132,6 +132,9 @@ Confusion_Matrix(0.4)
 # 五、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
 # ==============================================================================
 # 圖一：Varying the threshold 錯誤率變化圖
+actual_log  <- test_data$Reached.on.Time_Y.N
+prob_log3a  <- predict(LogR3a, newdata = test_data, type = "response")
+
 thresholds  <- seq(0.05, 0.95, by = 0.01)
 overall_vec <- numeric(length(thresholds))
 fpr_vec     <- numeric(length(thresholds))
@@ -139,34 +142,98 @@ fnr_vec     <- numeric(length(thresholds))
 
 for (i in seq_along(thresholds)) {
   t <- thresholds[i]
-  p <- ifelse(prob_test >= t, 1, 0)
-  overall_vec[i] <- mean(p != actual)
-  fpr_vec[i]     <- sum(p == 1 & actual == 0) / sum(actual == 0)
-  fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1)
+  p <- ifelse(prob_log3a >= t, 1, 0)
+  overall_vec[i] <- mean(p != actual_log)
+  fpr_vec[i]     <- sum(p == 1 & actual_log == 0) / sum(actual_log == 0)
+  fnr_vec[i]     <- sum(p == 0 & actual_log == 1) / sum(actual_log == 1)
 }
 
-# png("02_logistic_regression_p1_varying_threshold.png", width = 2000, height = 1600, res = 300)
-plot(x = thresholds, y = overall_vec, type = "l", lwd = 2, col = "black", ylim = c(0, 1),
-     xlab = "Threshold", ylab = "Error Rate", main = "Varying the threshold (LogR3a)")
-lines(thresholds, fpr_vec, lwd = 2, col = "#d95f02", lty = 2)
-lines(thresholds, fnr_vec, lwd = 2, col = "#1f78b4")
-abline(v = c(0.4, 0.5), col = "gray60", lty = 3)
-legend("topright", legend = c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)"),
-       col = c("black", "#d95f02", "#1f78b4"), lty = c(1, 2, 1), lwd = 2, cex = 0.8)
-# dev.off()
+df_thresh <- data.frame(
+  Threshold = rep(thresholds, 3),
+  ErrorRate = c(overall_vec, fpr_vec, fnr_vec),
+  Type = factor(
+    rep(c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)"),
+        each = length(thresholds)),
+    levels = c("Overall Error", "False Positive (Type 1)", "False Negative (Type 2)")
+  )
+)
 
-# 圖二：ROC Curve
-roc_obj <- roc(actual, prob_test, quiet = TRUE)
-auc_val <- auc(roc_obj)
+logR_p1 <- ggplot(df_thresh, aes(x = Threshold, y = ErrorRate, color = Type, linetype = Type)) +
+  geom_line(linewidth = 0.9) +
+  geom_vline(xintercept = c(0.4, 0.5), linetype = "dotted", color = "gray50", linewidth = 0.6) +
+  scale_color_manual(values = c("black", "#d95f02", "#1f78b4")) +
+  scale_linetype_manual(values = c("solid", "dashed", "solid")) +
+  scale_x_continuous(breaks = c(0.2, 0.4, 0.6, 0.8), limits = c(0, 1)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  labs(title = "Varying the threshold (LogR3a)", x = "Threshold", y = "Error Rate") +
+  theme_bw() +
+  theme(
+    panel.border = element_rect(color = "black", linewidth = 0.8),     # 保留外框，且保留 theme_bw 網格線
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    axis.title = element_text(size = 11, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    legend.position = c(0.80, 0.85),
+    legend.background = element_rect(fill = "white", color = "black", linewidth = 0.5),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 9),
+    legend.key.width = unit(1.2, "cm")
+  )
 
-# png("02_logistic_regression_p2_roc_curve.png", width = 2000, height = 1600, res = 300)
-plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
-     identity.col = "#33a02c", identity.lty = 2, identity.lwd = 2,
-     xlab = "False positive rate", ylab = "True positive rate",
-     main = paste0("ROC Curve - LogR3a (AUC = ", round(auc_val, 3), ")"))
-legend("bottomright", legend = c(paste0("Logistic Model (AUC=", round(auc_val, 3), ")"), "Random model"),
-       col = c("#1f78b4", "#33a02c"), lty = c(1, 2), lwd = 2, cex = 0.8)
-# dev.off()
+logR_p1
+
+ggsave("02_logistic_regression_p1_varying_threshold.png", plot = logR_p1, width = 6.67, height = 5.33, dpi = 300)
+
+# 圖二存成變數 p2：單一最終模型 ROC Curve 
+# 1. 重新抓取 LogR3a 的真實值與預測機率 
+roc_obj <- roc(actual_log, prob_log3a, quiet = TRUE)
+auc_val <- as.numeric(auc(roc_obj))
+
+# 2. 整理座標資料 (geom_path 會嚴格按照列順序連線，完美保留左側垂直上升線段)
+label_model <- paste0("Logistic Model (AUC = ", round(auc_val, 3), ")")
+
+df_roc_p2 <- rbind(
+  data.frame(
+    FPR = 1 - roc_obj$specificities,
+    TPR = roc_obj$sensitivities,
+    Model = label_model
+  ),
+  data.frame(
+    FPR = c(0, 1),
+    TPR = c(0, 1),
+    Model = "Random model"
+  )
+)
+
+df_roc_p2$Model <- factor(df_roc_p2$Model, levels = c(label_model, "Random model"))
+
+# 3. 繪製單一圖例、保留網格線的 ROC 圖
+logR_p2 <- ggplot(df_roc_p2, aes(x = FPR, y = TPR, color = Model, linetype = Model)) +
+  geom_path(linewidth = 0.9) +
+  scale_color_manual(values = c("#1f78b4", "#33a02c")) +
+  scale_linetype_manual(values = c("solid", "dashed")) +
+  scale_x_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  labs(
+    title = paste0("ROC Curve - LogR3a (AUC = ", round(auc_val, 3), ")"),
+    x = "False positive rate",
+    y = "True positive rate"
+  ) +
+  theme_bw() +
+  theme(
+    panel.border = element_rect(color = "black", linewidth = 0.8),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    axis.title = element_text(size = 11, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    legend.position = c(0.76, 0.16),
+    legend.background = element_rect(fill = "white", color = "black", linewidth = 0.5),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 9),
+    legend.key.width = unit(1.2, "cm")
+  )
+
+logR_p2
+
+ggsave("02_logistic_regression_p2_roc_curve.png", plot = logR_p2, width = 6.67, height = 5.33, dpi = 300)
 
 # ==============================================================================
 # 六、 進階視覺化：多模型 ROC Curve 比較圖 (呼應講義 Ch4 p.35)
@@ -182,37 +249,35 @@ glm_no_disc <- update(LogR2, . ~ . - Discount_offered)
 roc_no_disc <- roc(actual, predict(glm_no_disc, newdata = test_data, type = "response"), quiet = TRUE)
 
 # 2. 繪製多模型 ROC 比較圖 (疊加 4 條模型曲線 + 隨機基準線)
-# png("02_logistic_regression_p3_roc_comparison.png", width = 2000, height = 1600, res = 300)
+# 圖二（多模型 ROC）存成變數 p2
+roc_list <- list(
+  "Final (LogR3a): AUC = 0.731"    = roc_logR3a,
+  "Full (LogR1): AUC = 0.734"      = roc_logR1,
+  "Reduced (LogR2): AUC = 0.734"   = roc_logR2,
+  "Without Discount: AUC = 0.697"  = roc_no_disc
+)
 
-# 先畫出最終模型 LogR3a (藍色實線)
-plot(roc_logR3a, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5, lty = 1,
-     identity.col = "#33a02c", identity.lty = 2, identity.lwd = 2,
-     xlab = "False positive rate", ylab = "True positive rate",
-     main = "ROC Curve Comparison Across Models")
+logR_p3 <- ggroc(roc_list, legacy.axes = TRUE, linewidth = 0.9) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed", color = "#33a02c", linewidth = 0.7) +
+  scale_color_manual(values = c("#1f78b4", "#7570b3", "#d95f02", "gray40")) +
+  scale_linetype_manual(values = c("solid", "longdash", "dashed", "solid")) +
+  labs(title = "ROC Curve Comparison Across Models",
+       x = "False positive rate", y = "True positive rate") +
+  theme_bw() +
+  theme(
+    panel.border = element_rect(color = "black", linewidth = 0.8),     # 保留外框，且保留 theme_bw 網格線
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 14),
+    axis.title = element_text(size = 11, color = "black"),
+    axis.text = element_text(size = 10, color = "black"),
+    legend.position = c(0.75, 0.22),
+    legend.background = element_rect(fill = "white", color = "black", linewidth = 0.5),
+    legend.title = element_blank(),
+    legend.text = element_text(size = 8.5),
+    legend.key.width = unit(1.0, "cm")
+  )
+logR_p3
 
-# 疊加全變數模型 LogR1 (紫色長虛線)
-lines(roc_logR1, legacy.axes = TRUE, col = "#7570b3", lwd = 2, lty = 5)
-
-# 疊加精簡模型 LogR2 (橘色短虛線)
-lines(roc_logR2, legacy.axes = TRUE, col = "#d95f02", lwd = 2, lty = 2)
-
-# 疊加「不含折扣模型」 (深灰色實線，突顯移除折扣後的預測力落差)
-lines(roc_no_disc, legacy.axes = TRUE, col = "gray40", lwd = 2, lty = 1)
-
-# 加上全英文圖例與 AUC 數值
-legend("bottomright",
-       legend = c(
-         paste0("Final Model (LogR3a): Discount x Weight (AUC = ", round(auc(roc_logR3a), 3), ")"),
-         paste0("Full Model (LogR1): All 10 Variables (AUC = ", round(auc(roc_logR1), 3), ")"),
-         paste0("Reduced Model (LogR2): 6 Variables (AUC = ", round(auc(roc_logR2), 3), ")"),
-         paste0("Baseline: LogR2 Without Discount (AUC = ", round(auc(roc_no_disc), 3), ")"),
-         "Random Model (AUC = 0.500)"
-       ),
-       col = c("#1f78b4", "#7570b3", "#d95f02", "gray40", "#33a02c"),
-       lty = c(1, 5, 2, 1, 2), lwd = c(2.5, 2, 2, 2, 2), cex = 0.72)
-
-# dev.off()
-
+ggsave("02_logistic_regression_p3_roc_comparison.png", plot = logR_p3, width = 6.67, height = 5.33, dpi = 300)
 # ==============================================================================
 # 七、 進階嚴謹度驗證：訓練集內部 10-Fold Cross-Validation (ISLR Ch5.1.3)
 # ==============================================================================
@@ -223,8 +288,11 @@ set.seed(123) # 固定隨機種子，確保每次跑出的 10-Fold CV 結果完�
 
 # 1. 定義羅吉斯回歸的誤判率成本函數 (Cost Function)
 # 課本 Ch5 說明：對於二元分類的 cv.glm()，預設 cost 是均方誤差，必須自訂為「分類錯誤率」
-cost_05 <- function(r, pi = 0) mean(abs(r - pi) > 0.5)   # 閾值 0.5 的分類錯誤率
+cost_05 <- function(r, pi = 0) mean((pi >= 0.5) != r)   # 閾值 0.5 的分類錯誤率
 cost_04 <- function(r, pi = 0) mean((pi >= 0.4) != r)    # 閾值 0.4 的分類錯誤率
+## 1. pi >= 0.4（轉成預測類別）：把預測機率跟門檻 0.4 比大小。大於等於 0.4 變成 TRUE（代表預測為 1 延遲），小於 0.4 變成 FALSE（代表預測為 0 準時）。
+## 2. != r（比對有沒有猜錯）：把預測結果跟真實答案 r 比對。「不一樣（猜錯）」會得到 TRUE（在 R 裡等於數字 1），「一樣（猜對）」會得到 FALSE（等於數字 0）。
+## 3. mean(...)（算出錯誤率）：把整串 1（猜錯）和 0（猜對）取平均值，就是「猜錯的筆數 ÷ 總筆數」＝ 分類錯誤率。
 
 # 2. 對四個候選模型執行 10-Fold CV (K = 10)
 cv_res <- data.frame(

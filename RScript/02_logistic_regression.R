@@ -132,7 +132,7 @@ Confusion_Matrix(0.4)
 # 五、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
 # ==============================================================================
 # 圖一：Varying the threshold 錯誤率變化圖
-actual_log  <- test_data$Reached.on.Time_Y.N
+actual  <- test_data$Reached.on.Time_Y.N
 prob_log3a  <- predict(LogR3a, newdata = test_data, type = "response")
 
 thresholds  <- seq(0.05, 0.95, by = 0.01)
@@ -143,9 +143,9 @@ fnr_vec     <- numeric(length(thresholds))
 for (i in seq_along(thresholds)) {
   t <- thresholds[i]
   p <- ifelse(prob_log3a >= t, 1, 0)
-  overall_vec[i] <- mean(p != actual_log)
-  fpr_vec[i]     <- sum(p == 1 & actual_log == 0) / sum(actual_log == 0)
-  fnr_vec[i]     <- sum(p == 0 & actual_log == 1) / sum(actual_log == 1)
+  overall_vec[i] <- mean(p != actual)
+  fpr_vec[i]     <- sum(p == 1 & actual == 0) / sum(actual == 0)
+  fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1)
 }
 
 df_thresh <- data.frame(
@@ -185,7 +185,7 @@ ggsave("02_logistic_regression_p1_varying_threshold.png", plot = logR_p1, width 
 
 # 圖二存成變數 p2：單一最終模型 ROC Curve 
 # 1. 重新抓取 LogR3a 的真實值與預測機率 
-roc_obj <- roc(actual_log, prob_log3a, quiet = TRUE)
+roc_obj <- roc(actual, prob_log3a, quiet = TRUE)
 auc_val <- as.numeric(auc(roc_obj))
 
 # 2. 整理座標資料 (geom_path 會嚴格按照列順序連線，完美保留左側垂直上升線段)

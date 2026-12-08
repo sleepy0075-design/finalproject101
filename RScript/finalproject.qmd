@@ -11,8 +11,21 @@ library(knitr)
 
 # 在背景執行獨立的 R 腳本，並將所有運算結果載入報告環境中
 source("00_data_prep.R", local = knitr::knit_global())
-source("01_linear_regression.R", local = knitr::knit_global())
-source("02_logistic_regression.R", local = knitr::knit_global())
-source("03_poisson_regression.R", local = knitr::knit_global())
 
+# 把第一個人的所有變數關進 env1 盒子裡
+env1 <- new.env()
+source("01_linear_regression.R", local = env1)
+# 呼叫方式：env1$p1、env1$model_comparison
+
+# 把第二個人的所有變數關進 env2 盒子裡
+env2 <- new.env()
+source("02_logistic_regression.R", local = env2)
+# 呼叫方式：env2$p1、env2$p2、env2$cv_res
+
+# 把第三個人的所有變數關進 env3 盒子裡
+env3 <- new.env()
+source("03_poisson_regression.R", local = env3)
+# 呼叫方式：env3$p1、env3$boot_res
+
+# 如果在 RStudio 裡想單獨測試某一段、或結尾要跨段落抓數據：加上 env1 <- new.env() 隔離，三個人的程式碼就算全部都叫 p1、model1、actual 也永遠不會打架。
 ```

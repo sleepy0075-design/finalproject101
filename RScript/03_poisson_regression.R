@@ -74,8 +74,8 @@ evaluate_model <- function(model, name) {
 
 # 1. Read data and sanity checks----
 
-train_data <- readRDS("data/train_data.rds")
-test_data  <- readRDS("data/test_data.rds")
+train_data <- readRDS("train_data.rds")
+test_data  <- readRDS("test_data.rds")
 full_data  <- bind_rows(train_data, test_data)
 
 ## 1-1. Confirm the 70/30 split----

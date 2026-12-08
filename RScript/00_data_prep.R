@@ -1,6 +1,6 @@
 # 00_data_prep.R
 # 1. 讀取原始資料 
-raw_data <- read.csv("data/Train.csv", stringsAsFactors = FALSE) 
+raw_data <- read.csv("Train.csv", stringsAsFactors = FALSE) 
 library(skimr)
 skim(raw_data)
 
@@ -27,7 +27,7 @@ train_data <- raw_data[train_idx, ]
 test_data  <- raw_data[-train_idx, ]
 
 # 5. 輸出切分好的資料檔
-saveRDS(train_data, "data/train_data.rds")
-saveRDS(test_data,  "data/test_data.rds")
+saveRDS(train_data, "train_data.rds")
+saveRDS(test_data,  "test_data.rds")
 
 cat("資料切分完成！訓練集筆數：", nrow(train_data), "，測試集筆數：", nrow(test_data), "\n")

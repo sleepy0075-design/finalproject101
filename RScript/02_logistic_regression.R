@@ -145,7 +145,7 @@ for (i in seq_along(thresholds)) {
   fnr_vec[i]     <- sum(p == 0 & actual == 1) / sum(actual == 1)
 }
 
-# png("image/02_logistic_regression_p1_varying_threshold.png", width = 2000, height = 1600, res = 300)
+# png("02_logistic_regression_p1_varying_threshold.png", width = 2000, height = 1600, res = 300)
 plot(x = thresholds, y = overall_vec, type = "l", lwd = 2, col = "black", ylim = c(0, 1),
      xlab = "Threshold", ylab = "Error Rate", main = "Varying the threshold (LogR3a)")
 lines(thresholds, fpr_vec, lwd = 2, col = "#d95f02", lty = 2)
@@ -159,7 +159,7 @@ legend("topright", legend = c("Overall Error", "False Positive (Type 1)", "False
 roc_obj <- roc(actual, prob_test, quiet = TRUE)
 auc_val <- auc(roc_obj)
 
-# png("image/02_logistic_regression_p2_roc_curve.png", width = 2000, height = 1600, res = 300)
+# png("02_logistic_regression_p2_roc_curve.png", width = 2000, height = 1600, res = 300)
 plot(roc_obj, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5,
      identity.col = "#33a02c", identity.lty = 2, identity.lwd = 2,
      xlab = "False positive rate", ylab = "True positive rate",
@@ -182,7 +182,7 @@ glm_no_disc <- update(LogR2, . ~ . - Discount_offered)
 roc_no_disc <- roc(actual, predict(glm_no_disc, newdata = test_data, type = "response"), quiet = TRUE)
 
 # 2. 繪製多模型 ROC 比較圖 (疊加 4 條模型曲線 + 隨機基準線)
-# png("image/02_logistic_regression_p3_roc_comparison.png", width = 2000, height = 1600, res = 300)
+# png("02_logistic_regression_p3_roc_comparison.png", width = 2000, height = 1600, res = 300)
 
 # 先畫出最終模型 LogR3a (藍色實線)
 plot(roc_logR3a, legacy.axes = TRUE, col = "#1f78b4", lwd = 2.5, lty = 1,

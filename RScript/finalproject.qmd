@@ -28,4 +28,9 @@ source("03_poisson_regression.R", local = env3)
 # 呼叫方式：env3$p1、env3$boot_res
 
 # 如果在 RStudio 裡想單獨測試某一段、或結尾要跨段落抓數據：加上 env1 <- new.env() 隔離，三個人的程式碼就算全部都叫 p1、model1、actual 也永遠不會打架。
+
+# 如果不想每次呼叫變數都打env1$：
+# • 只在某幾個 Code Chunk 畫圖或印表格：用 with(env1,{ ...}) 最安全、零副作用（{}裡直接呼叫變數就行）。
+# • 如果希望在整個第一部分的多個文字段落與行內程式碼（`r var`）中都能直接打變數名稱，可以在第一部分開頭 attach(env1)，並在第一部分最末尾立刻 detach(env1)：
+
 ```

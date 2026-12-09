@@ -1,0 +1,181 @@
+---
+title: "01_linear_regression"
+---
+
+```{r}
+rds_files <- list.files(pattern = "\\.rds$", recursive = TRUE, full.names = TRUE)
+train_match <- rds_files[grepl("train", basename(rds_files), ignore.case = TRUE)][1]
+
+if (!is.na(train_match)) {
+  train_data <- readRDS(train_match)
+} else {
+  csv_files <- list.files(pattern = "\\.csv$", recursive = TRUE, full.names = TRUE)
+  stopifnot(length(csv_files) > 0)
+  df <- read.csv(csv_files[1])
+  if ("ID" %in% names(df)) df <- df[, setdiff(names(df), "ID")]
+  set.seed(123)
+  idx <- sample(seq_len(nrow(df)), size = 0.70 * nrow(df))
+  train_data <- df[idx, ]
+}
+```
+
+```{r}
+# ==============================================================================
+# 01_linear_regression.R
+# 目標：找出促銷源頭，探討哪些商品屬性決定折扣金額 (Discount_offered)
+# 對應章節：ISLR Ch.3 線性回歸 (Linear Regression) 與 Ch.3.3.3 四大診斷
+# ==============================================================================
+library(tidyverse) # 資料處理與繪圖 (ggplot2)
+library(car)       # 計算 VIF 檢查多重共線性
+library(MASS)      # 計算 Studentized Residuals (studres)
+
+# 讀取由前置步驟切分好的訓練集 (70% 訓練 / 30% 測試)
+train_data <- readRDS("train_data.rds")
+
+# 若資料集尚未轉成 factor，確保類別變數型態正確
+train_data <- train_data %>%
+  mutate(
+    Product_importance = factor(Product_importance),
+    Reached.on.Time_Y.N = factor(Reached.on.Time_Y.N, levels = c(0, 1))
+  )
+
+# ==============================================================================
+# 一、 目標變數轉換與全變數模型建立 (ISLR Ch.3.2 & Ch.3.3.3)
+# ==============================================================================
+# 1. 觀察 Discount_offered 分布（因嚴重右偏，依課本建議進行對數轉換）
+# 註：若資料中有 0，使用 log1p() 可避免 log(0) 產生 -Inf；若全數 > 0 可改用 log(Discount_offered)
+cat("\n=== Discount_offered 原始分布摘要 ===\n")
+print(summary(train_data$Discount_offered))
+
+# 2. 建立全變數線性回歸模型 (Full Model)
+# 候選自變數：Weight_in_gms, Cost_of_the_Product, Prior_purchases, Customer_rating, Product_importance
+LinR1 <- lm(
+  log1p(Discount_offered) ~ Weight_in_gms + Cost_of_the_Product +
+    Prior_purchases + Customer_rating + Product_importance,
+  data = train_data
+)
+cat("\n=== LinR1 全變數模型摘要 ===\n")
+print(summary(LinR1))
+
+# ==============================================================================
+# 二、 反向逐步變數篩選 (Backward Selection, ISLR Ch.3.2.2)
+# ==============================================================================
+# 1. 檢視個別變數 t-statistic 與 p-value，剔除最不顯著變數 (例如 Customer_rating)
+LinR2 <- update(LinR1, . ~ . - Customer_rating)
+cat("\n=== LinR2 剔除 Customer_rating 後摘要 ===\n")
+print(summary(LinR2))
+
+# 2. 亦可搭配 step() 確認反向逐步篩選結果，並比較 Adjusted R^2 與 RSE
+LinR_step <- step(LinR1, direction = "backward", trace = FALSE)
+
+model_comp_lin <- data.frame(
+  Model      = c("1. 全變數模型 (LinR1)", "2. 精簡模型 (LinR2)", "3. Stepwise 精簡模型"),
+  Adj_R2     = round(c(summary(LinR1)$adj.r.squared,
+                       summary(LinR2)$adj.r.squared,
+                       summary(LinR_step)$adj.r.squared), 4),
+  RSE        = round(c(summary(LinR1)$sigma,
+                       summary(LinR2)$sigma,
+                       summary(LinR_step)$sigma), 4),
+  F_stat     = round(c(summary(LinR1)$fstatistic[1],
+                       summary(LinR2)$fstatistic[1],
+                       summary(LinR_step)$fstatistic[1]), 1)
+)
+
+cat("\n================ 線性回歸模型篩選比較表 ================\n")
+print(model_comp_lin, row.names = FALSE)
+
+# 選定精簡模型作為最終線性回歸模型 (依實際 p-value、Adjusted R^2 與 RSE 調整)
+best_lin <- LinR2
+
+# ==============================================================================
+# 三、 係數與商業解讀 (找出被促銷鎖定的商品輪廓)
+# ==============================================================================
+cat("\n=== 最終線性回歸模型係數 (best_lin) ===\n")
+print(coef(best_lin))
+
+# 提醒：在 log1p(Y) 尺度下，自變數每增加 1 單位，近似對 log(1 + Y) 的邊際影響；
+# 若改用 log(Discount_offered)，則自變數增加 1 單位時，預期折扣約變動 (exp(beta) - 1) * 100%
+cat("\n=== 關鍵商品屬性商業解讀 ===\n")
+cat(sprintf("重量 (Weight_in_gms) 係數: %.6f（負值代表較輕商品傾向獲得較高折扣）\n",
+            coef(best_lin)["Weight_in_gms"]))
+cat(sprintf("商品成本 (Cost_of_the_Product) 係數: %.6f\n",
+            coef(best_lin)["Cost_of_the_Product"]))
+cat(sprintf("過往購買次數 (Prior_purchases) 係數: %.6f\n",
+            coef(best_lin)["Prior_purchases"]))
+
+# ==============================================================================
+# 四、 ISLR Ch.3.3.3 四大潛在問題診斷 (簡報必放)
+# ==============================================================================
+# 1. 非線性關係 (Non-linearity) & 2. 誤差項變異數不齊一 (Heteroscedasticity)
+# 觀察 Residuals vs. Fitted 圖：紅色平滑線是否接近水平、是否仍有「漏斗狀 (Funnel shape)」
+fitted_vals <- fitted(best_lin)
+resid_vals  <- resid(best_lin)
+
+df_diag <- data.frame(
+  Fitted = fitted_vals,
+  Resid  = resid_vals
+)
+
+linR_p1 <- ggplot(df_diag, aes(x = Fitted, y = Resid)) +
+  geom_point(alpha = 0.25, color = "gray35", size = 1.2) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "black", linewidth = 0.7) +
+  geom_smooth(method = "loess", se = FALSE, color = "#d95f02", linewidth = 1.0) +
+  labs(
+    title = "Residuals vs. Fitted (Non-linearity & Heteroscedasticity)",
+    x = "Fitted Values",
+    y = "Residuals"
+  ) +
+  theme_bw() +
+  theme(
+    panel.border = element_rect(color = "black", linewidth = 0.8),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 13),
+    axis.title = element_text(size = 11, color = "black"),
+    axis.text = element_text(size = 10, color = "black")
+  )
+
+print(linR_p1)
+ggsave("01_linear_regression_p1_resid_fitted.png", plot = linR_p1, width = 6.67, height = 5.33, dpi = 300)
+
+# 3. 離群值 (Studentized Residuals |r| > 3) 與高槓桿點 (Leverage h_i)
+stud_res <- studres(best_lin)
+lev_hat  <- hatvalues(best_lin)
+p_num    <- length(coef(best_lin)) - 1
+n_obs    <- nrow(train_data)
+lev_ref  <- (p_num + 1) / n_obs
+
+n_outliers <- sum(abs(stud_res) > 3)
+n_high_lev <- sum(lev_hat > 2 * lev_ref)
+
+cat("\n================ 離群值與高槓桿點診斷 ================\n")
+cat(sprintf("學生化殘差 |Studentized Residual| > 3 的觀測值數量: %d 筆\n", n_outliers))
+cat(sprintf("槓桿統計量基準值 (p+1)/n: %.5f | 超過 2*(p+1)/n 的筆數: %d 筆\n", lev_ref, n_high_lev))
+
+df_lev <- data.frame(
+  Leverage = lev_hat,
+  StudRes  = stud_res
+)
+
+linR_p2 <- ggplot(df_lev, aes(x = Leverage, y = StudRes)) +
+  geom_point(alpha = 0.25, color = "#1f78b4", size = 1.2) +
+  geom_hline(yintercept = c(-3, 3), linetype = "dashed", color = "#d95f02", linewidth = 0.8) +
+  geom_vline(xintercept = lev_ref, linetype = "dotted", color = "black", linewidth = 0.8) +
+  labs(
+    title = "Studentized Residuals vs. Leverage",
+    x = "Leverage Statistic (h_i)",
+    y = "Studentized Residuals"
+  ) +
+  theme_bw() +
+  theme(
+    panel.border = element_rect(color = "black", linewidth = 0.8),
+    plot.title = element_text(hjust = 0.5, face = "bold", size = 13),
+    axis.title = element_text(size = 11, color = "black"),
+    axis.text = element_text(size = 10, color = "black")
+  )
+
+print(linR_p2)
+ggsave("01_linear_regression_p2_leverage_outliers.png", plot = linR_p2, width = 6.67, height = 5.33, dpi = 300)
+
+# 4. 多重共線性檢定 (VIF < 5 代表無嚴重共線性問題)
+cat("\n================ 最終模型 VIF 檢定 ================\n")
+print(vif(best_lin))
+```

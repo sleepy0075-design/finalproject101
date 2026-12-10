@@ -4,46 +4,46 @@ title: "About"
 
 ## 阮垂玲（Annie）
 
-- Major: International Business
+-   Major: International Business
 
-- Country: Viet Nam
+-   Country: Viet Nam
 
-- Hobbies: Eating, Slepping, Music
+-   Hobbies: Eating, Slepping, Music
 
-- Experience: Very very basically level in programing like R, Python. But I'll try my best.
+-   Experience: Very very basically level in programing like R, Python. But I'll try my best.
 
-- [IG](https://www.instagram.com/hnil_einna?stkn=bmZ3MnIxczI5eHA2&utm_source=qr)
+-   [IG](https://www.instagram.com/hnil_einna?stkn=bmZ3MnIxczI5eHA2&utm_source=qr)
 
-- 
+-   
 
-  ![Photo](Annie_%20photo.jpg)
+    ![Photo](Annie_%20photo.jpg)
 
 ## 蔡孟君（Claire）
 
-- Major: International Business
+-   Major: International Business
 
-- country: Taiwan
+-   country: Taiwan
 
-- hobbies: reading, sleeping, singing, listening to songs.
+-   hobbies: reading, sleeping, singing, listening to songs.
 
-- Experience: I took two R courses and one Python Course before.
+-   Experience: I took two R courses and one Python Course before.
 
-- [IG](https://www.instagram.com/clairetsai4926/)
+-   [IG](https://www.instagram.com/clairetsai4926/)
 
-- 
+-   
 
-  ![Photo](my_photo.jpg)
+    ![Photo](my_photo.jpg)
 
-## 黃宛琪
+## 黃宛琪（Winnie）
 
-- Major: Risk Management and Insurance
+-   Major: Risk Management and Insurance
 
-- country: Taiwan
+-   country: Taiwan
 
-- hobbies: painting
+-   hobbies: painting
 
-- [IG](https://www.instagram.com/exciled.wenshan_4years)
+-   [IG](https://www.instagram.com/exciled.wenshan_4years)
 
-- 
+-   
 
-  ![photo](3_photo.jpg)
+    ![photo](3_photo.jpg)

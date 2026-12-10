@@ -40,5 +40,54 @@
     "title": "templateproject",
     "section": "",
     "text": "Quarto enables you to weave together content and executable code into a finished document. To learn more about Quarto see https://quarto.org.\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "RScript/finalproject.html#question",
+    "href": "RScript/finalproject.html#question",
+    "title": "Report",
+    "section": "3-1.Question",
+    "text": "3-1.Question\nWhat variables increase the number of Customer care calls?"
+  },
+  {
+    "objectID": "RScript/finalproject.html#assumption",
+    "href": "RScript/finalproject.html#assumption",
+    "title": "Report",
+    "section": "3-2.Assumption",
+    "text": "3-2.Assumption\nCore Theoretical Assumption：Var(Y) = E(Y) = lambda\nData Check：\n\n\n  Dataset     Mean Variance\n1   Train 4.055592 1.301664\n2    Test 4.051818 1.306499\n3    Full 4.054459 1.302999\n\n\n\nSample Mean: ~4.05 calls\nSample Variance: ~1.30 calls\n\n\n3-2-1.Under dispersion (Variance &lt; Mean)\nNot equal → Standard Poisson SEs will overestimate\nSolution：We run Quasi-Poisson SEs, which confirms robustness.\n\n\n[1] \"Standard Poisson\"\n                  Variable Estimate Z_value P_value Significant\n1              (Intercept)   1.2788  32.044  0.0000         Yes\n2      Cost_of_the_Product   0.0014  11.413  0.0000         Yes\n3          Prior_purchases   0.0168   4.386  0.0000         Yes\n4            Weight_in_gms   0.0000 -12.712  0.0000         Yes\n5         Discount_offered  -0.0034  -8.272  0.0000         Yes\n6 Product_importancemedium  -0.0049  -0.411  0.6811          No\n7   Product_importancehigh  -0.0219  -1.009  0.3129          No\n8     Mode_of_ShipmentRoad  -0.0086  -0.436  0.6632          No\n9     Mode_of_ShipmentShip  -0.0193  -1.240  0.2150          No\n\n\n\n\n[1] \"Quasi-Poisson\"\nSingle term deletions\n\nModel:\nCustomer_care_calls ~ Cost_of_the_Product + Prior_purchases + \n    Weight_in_gms + Discount_offered + Product_importance + Mode_of_Shipment\n                    Df Deviance  F value  Pr(&gt;F)    \n&lt;none&gt;                   1964.8                     \nCost_of_the_Product  1   2096.0 513.4947 &lt; 2e-16 ***\nPrior_purchases      1   1983.8  74.0895 &lt; 2e-16 ***\nWeight_in_gms        1   2125.4 628.4173 &lt; 2e-16 ***\nDiscount_offered     1   2035.1 274.8293 &lt; 2e-16 ***\nProduct_importance   2   1965.9   2.0454 0.12940    \nMode_of_Shipment     2   1966.6   3.3943 0.03361 *  \n---\nSignif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1"
+  },
+  {
+    "objectID": "RScript/finalproject.html#model",
+    "href": "RScript/finalproject.html#model",
+    "title": "Report",
+    "section": "3-3.Model",
+    "text": "3-3.Model\n\n\n\n\n\n\nFigure 1: model\n\n\n\n\nPR1：all candidate variables\nPR2：variables kept after significance screening of PR1\nPR3：PR1 + interaction (Cost_of_the_Product * Product_importance)\n\nCandidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment\nSelection Steps：\n\nFit a GLM (family=poisson) model using MLE method.\nExamine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)"
+  },
+  {
+    "objectID": "RScript/finalproject.html#interpretation-of-the-log-link",
+    "href": "RScript/finalproject.html#interpretation-of-the-log-link",
+    "title": "Report",
+    "section": "3-4.Interpretation of the Log Link",
+    "text": "3-4.Interpretation of the Log Link\nFormula：log(lambda(X)) = Beta_0 + Beta_1*X_1 + … + Beta_p*X_p\nMultiplicative Effect：A 1-unit increase in X multiplies expected calls by exp(Beta)\nIRR：Interpreting the percentage change in calls per 100-unit increase in product cost.\n\n\n\n==================== PR1: All Candidate Variables ====================\n\nIncidence Rate Ratios (IRR) with 95% CI:\n                           IRR 2.5 % 97.5 %\n(Intercept)              3.592 3.322  3.885\nCost_of_the_Product      1.001 1.001  1.002\nPrior_purchases          1.017 1.009  1.025\nWeight_in_gms            1.000 1.000  1.000\nDiscount_offered         0.997 0.996  0.997\nProduct_importancemedium 0.995 0.972  1.019\nProduct_importancehigh   0.978 0.938  1.021\nMode_of_ShipmentRoad     0.991 0.954  1.031\nMode_of_ShipmentShip     0.981 0.951  1.011\n\nExpected change in customer care calls for every 100-unit (NT$100) increase in product cost: 15.02 %\n\n==================== PR2: Significant Variables ====================\n\nIncidence Rate Ratios (IRR) with 95% CI:\n                      IRR 2.5 % 97.5 %\n(Intercept)         3.537 3.285  3.809\nCost_of_the_Product 1.001 1.001  1.002\nPrior_purchases     1.017 1.009  1.024\nWeight_in_gms       1.000 1.000  1.000\nDiscount_offered    0.997 0.996  0.997\n\nExpected change in customer care calls for every 100-unit (NT$100) increase in product cost: 15.03 %\n\n==================== PR3: Interaction Model ====================\n\nIncidence Rate Ratios (IRR) with 95% CI:\n                                               IRR 2.5 % 97.5 %\n(Intercept)                                  3.443 3.134  3.782\nCost_of_the_Product                          1.002 1.001  1.002\nProduct_importancemedium                     1.055 0.948  1.173\nProduct_importancehigh                       1.171 0.965  1.421\nPrior_purchases                              1.017 1.009  1.024\nWeight_in_gms                                1.000 1.000  1.000\nDiscount_offered                             0.997 0.996  0.997\nMode_of_ShipmentRoad                         0.992 0.954  1.031\nMode_of_ShipmentShip                         0.981 0.952  1.011\nCost_of_the_Product:Product_importancemedium 1.000 0.999  1.000\nCost_of_the_Product:Product_importancehigh   0.999 0.998  1.000\n\nExpected change in customer care calls for every 100-unit (NT$100) increase in product cost: 17.17 %"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "about page",
+    "section": "",
+    "text": "This is a Quarto website.\nTo learn more about Quarto websites visit https://quarto.org/docs/websites.\n\n1 + 1\n\n[1] 2"
+  },
+  {
+    "objectID": "about.html#黃宛琪winnie",
+    "href": "about.html#黃宛琪winnie",
+    "title": "About",
+    "section": "黃宛琪（Winnie）",
+    "text": "黃宛琪（Winnie）\n\nMajor: Risk Management and Insurance\ncountry: Taiwan\nhobbies: painting\nIG\n\n\n\nphoto"
+  },
+  {
+    "objectID": "RScript/finalproject.html#model-fit",
+    "href": "RScript/finalproject.html#model-fit",
+    "title": "Report",
+    "section": "3-5.Model Fit",
+    "text": "3-5.Model Fit\nCompare\n\nthe Reduction Deviance\nthe Mean Squared Error (MSE)\n\nParsimony wins：PR2 achieves comparable Test MSE to PR1 with fewer variables.\n\n#|echo: false\nwith(env3, {\n  print(comparison %&gt;% mutate(across(where(is.numeric), ~ round(.x, 4))),\n      row.names = FALSE)})\n\n             Model      AIC Null_Deviance Resid_Deviance Deviance_Reduction_Pct\n               PR1 26941.83       2461.71       1964.835                20.1842\n               PR2 26936.59       2461.71       1967.598                20.0719\n               PR3 26941.94       2461.71       1960.953                20.3418\n Null (train mean)       NA            NA             NA                     NA\n Dispersion Test_MSE Test_RMSE Test_MAE Test_Deviance\n     0.2525   1.0216    1.0108   0.8187      848.6366\n     0.2527   1.0203    1.0101   0.8185      847.7628\n     0.2522   1.0210    1.0104   0.8183      848.0998\n         NA   1.3061    1.1429   0.8855     1061.3565"
   }
 ]

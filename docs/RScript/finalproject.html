@@ -2,29 +2,58 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.8.25">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Untitled – about page</title>
+<title>Report – about page</title>
 <style>
-/* Default styles provided by pandoc.
-** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-*/
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
   width: 0.8em;
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
 }
 </style>
 
@@ -38,14 +67,15 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-e31584831b205ffbb2d98406f31c2a5b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -85,6 +115,8 @@ ul.task-list li input[type="checkbox"] {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
+    <a href="../index.html" class="navbar-brand navbar-brand-logo">
+    </a>
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">about page</span>
     </a>
@@ -114,15 +146,40 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#introduction" id="toc-introduction" class="nav-link active" data-scroll-target="#introduction">0.Introduction</a>
+  <ul class="collapse">
+  <li><a href="#the-project-topic-and-why-it-is-important" id="toc-the-project-topic-and-why-it-is-important" class="nav-link" data-scroll-target="#the-project-topic-and-why-it-is-important">0-1.The project topic and why it is important</a></li>
+  <li><a href="#data-and-methods" id="toc-data-and-methods" class="nav-link" data-scroll-target="#data-and-methods">0-2.Data and Methods</a></li>
+  </ul></li>
+  <li><a href="#linear-regression" id="toc-linear-regression" class="nav-link" data-scroll-target="#linear-regression">1.Linear Regression</a></li>
+  <li><a href="#logistic-regression" id="toc-logistic-regression" class="nav-link" data-scroll-target="#logistic-regression">2.Logistic Regression</a></li>
+  <li><a href="#poisson-regression" id="toc-poisson-regression" class="nav-link" data-scroll-target="#poisson-regression">3.Poisson Regression</a>
+  <ul class="collapse">
+  <li><a href="#question" id="toc-question" class="nav-link" data-scroll-target="#question">3-1.Question</a></li>
+  <li><a href="#assumption" id="toc-assumption" class="nav-link" data-scroll-target="#assumption">3-2.Assumption</a>
+  <ul class="collapse">
+  <li><a href="#under-dispersion-variance-mean" id="toc-under-dispersion-variance-mean" class="nav-link" data-scroll-target="#under-dispersion-variance-mean">3-2-1.Under dispersion (Variance &lt; Mean)</a></li>
+  </ul></li>
+  <li><a href="#model" id="toc-model" class="nav-link" data-scroll-target="#model">3-3.Model</a></li>
+  <li><a href="#interpretation-of-the-log-link" id="toc-interpretation-of-the-log-link" class="nav-link" data-scroll-target="#interpretation-of-the-log-link">3-4.Interpretation of the Log Link</a></li>
+  <li><a href="#model-fit" id="toc-model-fit" class="nav-link" data-scroll-target="#model-fit">3-5.Model Fit</a></li>
+  </ul></li>
+  <li><a href="#result" id="toc-result" class="nav-link" data-scroll-target="#result">4.Result</a></li>
+  <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">5.Conclusion</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Untitled</h1>
+<h1 class="title">Report</h1>
 </div>
 
 
@@ -139,8 +196,200 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="introduction" class="level1">
+<h1>0.Introduction</h1>
+<section id="the-project-topic-and-why-it-is-important" class="level2">
+<h2 class="anchored" data-anchor-id="the-project-topic-and-why-it-is-important">0-1.The project topic and why it is important</h2>
+</section>
+<section id="data-and-methods" class="level2">
+<h2 class="anchored" data-anchor-id="data-and-methods">0-2.Data and Methods</h2>
+</section>
+</section>
+<section id="linear-regression" class="level1">
+<h1>1.Linear Regression</h1>
+</section>
+<section id="logistic-regression" class="level1">
+<h1>2.Logistic Regression</h1>
+</section>
+<section id="poisson-regression" class="level1">
+<h1>3.Poisson Regression</h1>
+<section id="question" class="level2">
+<h2 class="anchored" data-anchor-id="question">3-1.Question</h2>
+<p>What variables increase the number of Customer care calls?</p>
+</section>
+<section id="assumption" class="level2">
+<h2 class="anchored" data-anchor-id="assumption">3-2.Assumption</h2>
+<p>Core Theoretical Assumption：Var(Y) = E(Y) = lambda</p>
+<p>Data Check：</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>  Dataset     Mean Variance
+1   Train 4.055592 1.301664
+2    Test 4.051818 1.306499
+3    Full 4.054459 1.302999</code></pre>
+</div>
+</div>
+<ul>
+<li><p>Sample Mean: ~4.05 calls</p></li>
+<li><p>Sample Variance: ~1.30 calls</p></li>
+</ul>
+<section id="under-dispersion-variance-mean" class="level3">
+<h3 class="anchored" data-anchor-id="under-dispersion-variance-mean">3-2-1.Under dispersion (Variance &lt; Mean)</h3>
+<p>Not equal → Standard Poisson SEs will overestimate</p>
+<p>Solution：We run Quasi-Poisson SEs, which confirms robustness.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Standard Poisson"
+                  Variable Estimate Z_value P_value Significant
+1              (Intercept)   1.2788  32.044  0.0000         Yes
+2      Cost_of_the_Product   0.0014  11.413  0.0000         Yes
+3          Prior_purchases   0.0168   4.386  0.0000         Yes
+4            Weight_in_gms   0.0000 -12.712  0.0000         Yes
+5         Discount_offered  -0.0034  -8.272  0.0000         Yes
+6 Product_importancemedium  -0.0049  -0.411  0.6811          No
+7   Product_importancehigh  -0.0219  -1.009  0.3129          No
+8     Mode_of_ShipmentRoad  -0.0086  -0.436  0.6632          No
+9     Mode_of_ShipmentShip  -0.0193  -1.240  0.2150          No</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Quasi-Poisson"
+Single term deletions
+
+Model:
+Customer_care_calls ~ Cost_of_the_Product + Prior_purchases + 
+    Weight_in_gms + Discount_offered + Product_importance + Mode_of_Shipment
+                    Df Deviance  F value  Pr(&gt;F)    
+&lt;none&gt;                   1964.8                     
+Cost_of_the_Product  1   2096.0 513.4947 &lt; 2e-16 ***
+Prior_purchases      1   1983.8  74.0895 &lt; 2e-16 ***
+Weight_in_gms        1   2125.4 628.4173 &lt; 2e-16 ***
+Discount_offered     1   2035.1 274.8293 &lt; 2e-16 ***
+Product_importance   2   1965.9   2.0454 0.12940    
+Mode_of_Shipment     2   1966.6   3.3943 0.03361 *  
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="model" class="level2">
+<h2 class="anchored" data-anchor-id="model">3-3.Model</h2>
+<div id="fig-chart" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="PR_model.png" class="img-fluid quarto-figure quarto-figure-center figure-img">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-chart-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: model
+</figcaption>
+</figure>
+</div>
+<ul>
+<li><p>PR1：all candidate variables</p></li>
+<li><p>PR2：variables kept after significance screening of PR1</p></li>
+<li><p>PR3：PR1 + interaction (Cost_of_the_Product * Product_importance)</p></li>
+</ul>
+<p><em>Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment</em></p>
+<p><em>Selection Steps：</em></p>
+<ul>
+<li><p><em>Fit a GLM (family=poisson) model using MLE method.</em></p></li>
+<li><p><em>Examine the z-statistic and p-value for each variable, and retain features that is significant.</em>(alpha = 0.05)</p></li>
+</ul>
+</section>
+<section id="interpretation-of-the-log-link" class="level2">
+<h2 class="anchored" data-anchor-id="interpretation-of-the-log-link">3-4.Interpretation of the Log Link</h2>
+<p>Formula：log(lambda(X)) = Beta_0 + Beta_1*X_1 + … + Beta_p*X_p</p>
+<p>Multiplicative Effect：A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
+<p>IRR：Interpreting the percentage change in calls per 100-unit increase in product cost.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code>
+==================== PR1: All Candidate Variables ====================
+
+Incidence Rate Ratios (IRR) with 95% CI:
+                           IRR 2.5 % 97.5 %
+(Intercept)              3.592 3.322  3.885
+Cost_of_the_Product      1.001 1.001  1.002
+Prior_purchases          1.017 1.009  1.025
+Weight_in_gms            1.000 1.000  1.000
+Discount_offered         0.997 0.996  0.997
+Product_importancemedium 0.995 0.972  1.019
+Product_importancehigh   0.978 0.938  1.021
+Mode_of_ShipmentRoad     0.991 0.954  1.031
+Mode_of_ShipmentShip     0.981 0.951  1.011
+
+Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 15.02 %
+
+==================== PR2: Significant Variables ====================
+
+Incidence Rate Ratios (IRR) with 95% CI:
+                      IRR 2.5 % 97.5 %
+(Intercept)         3.537 3.285  3.809
+Cost_of_the_Product 1.001 1.001  1.002
+Prior_purchases     1.017 1.009  1.024
+Weight_in_gms       1.000 1.000  1.000
+Discount_offered    0.997 0.996  0.997
+
+Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 15.03 %
+
+==================== PR3: Interaction Model ====================
+
+Incidence Rate Ratios (IRR) with 95% CI:
+                                               IRR 2.5 % 97.5 %
+(Intercept)                                  3.443 3.134  3.782
+Cost_of_the_Product                          1.002 1.001  1.002
+Product_importancemedium                     1.055 0.948  1.173
+Product_importancehigh                       1.171 0.965  1.421
+Prior_purchases                              1.017 1.009  1.024
+Weight_in_gms                                1.000 1.000  1.000
+Discount_offered                             0.997 0.996  0.997
+Mode_of_ShipmentRoad                         0.992 0.954  1.031
+Mode_of_ShipmentShip                         0.981 0.952  1.011
+Cost_of_the_Product:Product_importancemedium 1.000 0.999  1.000
+Cost_of_the_Product:Product_importancehigh   0.999 0.998  1.000
+
+Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 17.17 %</code></pre>
+</div>
+</div>
+</section>
+<section id="model-fit" class="level2">
+<h2 class="anchored" data-anchor-id="model-fit">3-5.Model Fit</h2>
+<p>Compare</p>
+<ul>
+<li><p>the Reduction Deviance</p></li>
+<li><p>the Mean Squared Error (MSE)</p></li>
+</ul>
+<p>Parsimony wins：PR2 achieves comparable Test MSE to PR1 with fewer variables.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">#|echo: false</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(env3, {</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">print</span>(comparison <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="fu">across</span>(<span class="fu">where</span>(is.numeric), <span class="sc">~</span> <span class="fu">round</span>(.x, <span class="dv">4</span>))),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">row.names =</span> <span class="cn">FALSE</span>)})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>             Model      AIC Null_Deviance Resid_Deviance Deviance_Reduction_Pct
+               PR1 26941.83       2461.71       1964.835                20.1842
+               PR2 26936.59       2461.71       1967.598                20.0719
+               PR3 26941.94       2461.71       1960.953                20.3418
+ Null (train mean)       NA            NA             NA                     NA
+ Dispersion Test_MSE Test_RMSE Test_MAE Test_Deviance
+     0.2525   1.0216    1.0108   0.8187      848.6366
+     0.2527   1.0203    1.0101   0.8185      847.7628
+     0.2522   1.0210    1.0104   0.8183      848.0998
+         NA   1.3061    1.1429   0.8855     1061.3565</code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="result" class="level1">
+<h1>4.Result</h1>
+</section>
+<section id="conclusion" class="level1">
+<h1>5.Conclusion</h1>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

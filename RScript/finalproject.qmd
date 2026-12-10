@@ -1,5 +1,5 @@
 ---
-title: "Untitled"
+title: "Report"
 format: html
 ---
 
@@ -34,3 +34,126 @@ source("03_poisson_regression.R", local = env3)
 # • 如果希望在整個第一部分的多個文字段落與行內程式碼（`r var`）中都能直接打變數名稱，可以在第一部分開頭 attach(env1)，並在第一部分最末尾立刻 detach(env1)：
 
 ```
+
+# 0.Introduction
+
+## 0-1.The project topic and why it is important
+
+## 0-2.Data and Methods
+
+# 1.Linear Regression
+
+# 2.Logistic Regression
+
+# 3.Poisson Regression
+
+## 3-1.Question
+
+What variables increase the number of Customer care calls?
+
+## 3-2.Assumption
+
+Core Theoretical Assumption：Var(Y) = E(Y) = lambda
+
+Data Check：
+
+```{r}
+#| echo: false
+with(env3, {
+print(data.frame(
+  Dataset  = c("Train", "Test", "Full"),
+  Mean     = c(mean(train_data[[y_name]]), mean(test_data[[y_name]]),
+               mean(full_data[[y_name]])),
+  Variance = c(var(train_data[[y_name]]), var(test_data[[y_name]]),
+               var(full_data[[y_name]]))
+))})
+```
+
+-    Sample Mean: \~4.05 calls
+
+-    Sample Variance: \~1.30 calls
+
+### 3-2-1.Under dispersion (Variance \< Mean)
+
+Not equal → Standard Poisson SEs will overestimate
+
+Solution：We run Quasi-Poisson SEs, which confirms robustness.
+
+```{r}
+#| echo: false
+with(env3, {
+print("Standard Poisson")
+print(significance_PR1)
+})
+```
+
+```{r}
+#| echo: false
+with(env3, {print("Quasi-Poisson")
+print(drop1(glm(formula(PR1), data = train_data, family = quasipoisson),
+            test = "F"))})
+```
+
+## 3-3.Model
+
+![model](PR_model.png){#fig-chart fig-align="center"}
+
+-   PR1：all candidate variables
+
+-   PR2：variables kept after significance screening of PR1
+
+-   PR3：PR1 + interaction (Cost_of_the_Product \* Product_importance)
+
+*Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment*
+
+*Selection Steps：*
+
+-   *Fit a GLM (family=poisson) model using MLE method.*
+
+-   *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
+
+## 3-4.Interpretation of the Log Link
+
+Formula：log(lambda(X)) = Beta_0 + Beta_1\*X_1 + ... + Beta_p\*X_p
+
+Multiplicative Effect：A 1-unit increase in X multiplies expected calls by exp(Beta)
+
+IRR：Interpreting the percentage change in calls per 100-unit increase in product cost.
+
+```{r}
+#| echo: false
+with(env3, {
+  report_model2 <- function(model, name) {
+  cat("\n==================== ", name, " ====================\n", sep = "")
+  cat("\nIncidence Rate Ratios (IRR) with 95% CI:\n")
+  print(round(exp(cbind(IRR = coef(model), confint.default(model))), 3))
+  
+  cat("\nExpected change in customer care calls for every 100-unit (NT$100)",
+      "increase in product cost:", round(pct_change(model), 2), "%\n")
+}
+report_model2(PR1, "PR1: All Candidate Variables")
+report_model2(PR2, "PR2: Significant Variables")
+report_model2(PR3, "PR3: Interaction Model")
+  })
+```
+
+## 3-5.Model Fit
+
+Compare
+
+-   the Reduction Deviance
+
+-   the Mean Squared Error (MSE)
+
+Parsimony wins：PR2 achieves comparable Test MSE to PR1 with fewer variables.
+
+```{r}
+#|echo: false
+with(env3, {
+  print(comparison %>% mutate(across(where(is.numeric), ~ round(.x, 4))),
+      row.names = FALSE)})
+```
+
+# 4.Result
+
+# 5.Conclusion

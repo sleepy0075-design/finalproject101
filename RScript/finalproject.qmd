@@ -1,6 +1,14 @@
 ---
-title: "Report"
-format: html
+title: "Final Project"
+subtitle: "The Hidden Cost of Promotions: Supply Chain Risk Diagnosis via Linear, Logistic, and Poisson Regression"
+author: "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)"
+format:
+  revealjs:
+    width: 1450
+    height: 850
+    margin: 0.04
+    scrollable: true
+    smaller: true
 ---
 
 ```{r}
@@ -35,15 +43,262 @@ source("03_poisson_regression.R", local = env3)
 
 ```
 
-# 0.Introduction
+# 0. Introduction
 
-## 0-1.The project topic and why it is important
+## 0-1. The Project Topic and Why It Is Important
 
-## 0-2.Data and Methods
+- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies trigger a chain reaction across logistics delays and customer service workloads.
+- **Why It Matters**:
+  - Aggressive discounting boosts sales volume, but uncoordinated promotions can overwhelm warehouse fulfillment.
+  - Delivery delays erode customer satisfaction and drive up costly support calls.
+  - Diagnosing this end-to-end chain enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
+
+## 0-2. Data and Methods
+
+- **Dataset**: Kaggle *E-Commerce Shipping Data* (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
+- **Three-Stage Analytical Framework**:
+  1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
+  2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
+  3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
 
 # 1.Linear Regression
 
 # 2.Logistic Regression
+
+## 2-1. Question
+
+What variables increase the risk of order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`), and is there an interaction between **discount and product weight**?
+
+## 2-2. Candidate Models & Multicollinearity Check
+
+- **LogR1**: Full model (10 candidate variables)
+- **LogR2**: Reduced model (6 significant variables after removing `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+- **LogR3a**: `LogR2` + interaction (`Discount_offered:Weight_in_gms`, $p = 3.77 \times 10^{-12}$ \*\*\*)
+- **LogR3b**: `LogR2` + interaction (`Discount_offered * Mode_of_Shipment`, insignificant with $p > 0.52$)
+
+**Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
+
+```{r}
+#| echo: false
+with(env2, {
+  # 格式化函數：顯示係數 (p-value 與顯著星號)
+  fmt_coef <- function(mod) {
+    s <- summary(mod)$coefficients
+    est <- ifelse(abs(s[, 1]) < 0.001, sprintf("%.2e", s[, 1]), sprintf("%.4f", s[, 1]))
+    pval <- s[, 4]
+    stars <- ifelse(pval < 0.001, "***",
+             ifelse(pval < 0.01,  "**",
+             ifelse(pval < 0.05,  "*", "")))
+    p_str <- ifelse(pval < 0.001, "<0.001", sprintf("%.3f", pval))
+    res <- sprintf("%s (p=%s %s)", est, p_str, stars)
+    res <- gsub(" \\)", ")", res)
+    names(res) <- rownames(s)
+    return(res)
+  }
+
+  c1 <- fmt_coef(LogR1)
+  c2 <- fmt_coef(LogR2)
+  c3a <- fmt_coef(LogR3a)
+  c3b <- fmt_coef(LogR3b)
+
+  # 聯集所有變數名稱並保持合理順序
+  all_terms <- unique(c(names(c1), names(c3a), names(c3b)))
+
+  comp_tbl <- data.frame(
+    Variable = all_terms,
+    LogR1_Full = ifelse(all_terms %in% names(c1), c1[all_terms], "—"),
+    LogR2_Reduced = ifelse(all_terms %in% names(c2), c2[all_terms], "—"),
+    LogR3a_Disc_Wt = ifelse(all_terms %in% names(c3a), c3a[all_terms], "—"),
+    LogR3b_Disc_Mode = ifelse(all_terms %in% names(c3b), c3b[all_terms], "—"),
+    row.names = NULL
+  )
+  kable(comp_tbl, col.names = c("Variable", "LogR1 (Full)", "LogR2 (Reduced)", "LogR3a (Disc × Wt)", "LogR3b (Disc × Mode)"))
+})
+```
+
+**Multicollinearity Check (VIF)**:
+
+- All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity among main effects.
+
+```{r}
+#| echo: false
+
+vif_tbl <- with(env2, {
+  v <- as.data.frame(vif(LogR2))
+  data.frame(
+    Variable = rownames(v),
+    GVIF = round(v[, 1], 4),
+    Df = v[, 2],
+    Adjusted_GVIF = round(v[, 3], 4),
+    row.names = NULL
+  )
+})
+kable(vif_tbl, col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align = c("l", "r", "c", "r"))
+```
+
+## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+
+- **Step 1 — Objective Selection on Training Set (**$n = 7,699$): To prevent data leakage and overfitting, models were compared strictly within the training data. **`LogR3a` is selected** as our final model for achieving the lowest **Train AIC (`8444.4`)** and lowest **10-Fold CV Error (`36.19%` at 0.5 threshold)**.
+- **Step 2 — Independent Test Validation (**$n = 3,300$): Evaluating `LogR3a` on the unseen test set confirms its strong generalization performance, achieving the lowest **Test Error (`34.45%`)** at the standard `0.5` threshold.
+
+```{r}
+#| echo: false
+t_train <- env2[["train_comparison"]]
+t_test  <- env2[["test_comparison"]]
+```
+
+**Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
+
+```{r}
+#| echo: false
+kable(t_train)
+```
+
+**Step 2: Independent Test Set Validation Table**
+
+```{r}
+#| echo: false
+kable(t_test)
+```
+
+## 2-4. Interpretation of Log-Odds (`LogR3a`)
+
+Formula: $\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})$
+
+**Statistical Evidence (`LogR3a` Coefficients,** $z$-values, $p$-values & Odds Ratios):
+
+```{r}
+#| echo: false
+tbl_3a <- with(env2, {
+  s3a <- summary(LogR3a)$coefficients
+  or3a <- exp(coef(LogR3a))
+  data.frame(
+    Variable = rownames(s3a),
+    Estimate = ifelse(abs(s3a[, 1]) < 0.001, sprintf("%.3e", s3a[, 1]), sprintf("%.4f", s3a[, 1])),
+    Std_Error = ifelse(abs(s3a[, 2]) < 0.001, sprintf("%.3e", s3a[, 2]), sprintf("%.4f", s3a[, 2])),
+    z_value = sprintf("%.3f", s3a[, 3]),
+    p_value = ifelse(s3a[, 4] < 0.001, sprintf("%.2e ***", s3a[, 4]),
+                     ifelse(s3a[, 4] < 0.05,  sprintf("%.4f *", s3a[, 4]), sprintf("%.4f (ns)", s3a[, 4]))),
+    Odds_Ratio = sprintf("%.4f", or3a),
+    row.names = NULL
+  )
+})
+kable(tbl_3a, col.names = c("Variable", "Estimate (β)", "Std. Error", "z value", "p-value", "Odds Ratio (e^β)"))
+```
+
+```{r}
+#| echo: false
+with(env2, {
+  b_disc <- coef(LogR3a)["Discount_offered"]
+  b_int  <- coef(LogR3a)["Discount_offered:Weight_in_gms"]
+  cat(sprintf("Conditional Discount OR (+1%%) at 1kg (1,000g): %.4f (+19.8%%)\n", exp(b_disc + b_int * 1000)))
+  cat(sprintf("Conditional Discount OR (+1%%) at 5kg (5,000g): %.4f (+6.3%%)\n", exp(b_disc + b_int * 5000)))
+  cat(sprintf("Product Cost OR (+$100): %.4f (-15.3%%)\n", exp(coef(LogR3a)["Cost_of_the_Product"] * 100)))
+})
+
+```
+
+- **Interaction (`Discount × Weight`)**: Significant negative interaction ($\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}$), while `Weight_in_gms` main effect becomes insignificant ($\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680$). Weight alone does not cause delays—**lightweight + high-discount** orders drive warehouse bottlenecks.
+- **Conditional Discount Effect**: Each +1% discount increases delay odds by **+19.8%** for **1kg** items (surging **36.9x** at 20% discount), vs. only **+6.3%** for **5kg** heavy items.
+- **Other Significant Factors**: High product importance increases delay odds (**+24.5%**, $\text{OR} = 1.2445$), while customer care calls ($\text{OR} = 0.8919$), prior purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
+
+## 2-5. Interaction Visualization (`LogR3a`)
+
+- **Divergence Beyond 5% Discount**: Confidence intervals (95% CI) separate completely once discount exceeds **5%**.
+- **Risk Surge**: **1kg lightweight items** exceed the `0.5` delay threshold at just **2%–3% discount** and surpass **95% delay probability** at 20% discount, whereas **5kg heavy items** buffer the promotional surge.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-asp: 0.75
+with(env2, {
+  print(logR_p4)
+})
+```
+
+## 2-6. Confusion Matrix, Threshold Optimization & ROC Curve
+
+```{r}
+#| echo: false
+make_cm <- function(thresh_val) {
+  p_vec <- env2[["prob_test"]] >= thresh_val
+  a_vec <- env2[["actual"]] == 1
+  p_fac <- factor(p_vec, c(FALSE, TRUE), c("Pred: OnTime(0)", "Pred: Delayed(1)"))
+  a_fac <- factor(a_vec, c(FALSE, TRUE), c("True: OnTime(0)", "True: Delayed(1)"))
+  res <- addmargins(table(p_fac, a_fac))
+  rownames(res)[3] <- "Total"
+  colnames(res)[3] <- "Total"
+  res
+}
+
+calc_metrics <- function(thresh_val) {
+  p_vec <- env2[["prob_test"]] >= thresh_val
+  a_vec <- env2[["actual"]] == 1
+  sprintf("%.2f%%", c(
+    mean(p_vec != a_vec),
+    mean(p_vec[a_vec]),
+    mean(!p_vec[!a_vec]),
+    mean(p_vec[!a_vec]),
+    mean(!p_vec[a_vec])
+  ) * 100)
+}
+
+metrics_tbl <- data.frame(
+  Metric = c(
+    "Overall Error (vs 39.79% Benchmark)",
+    "Sensitivity / TPR (Delayed Caught)",
+    "Specificity / TNR (On-Time Caught)",
+    "False Positive Rate (Type 1)",
+    "False Negative Rate (Type 2)"
+  ),
+  `Threshold = 0.5` = calc_metrics(0.5),
+  `Threshold = 0.4` = calc_metrics(0.4),
+  check.names = FALSE
+)
+```
+
+::::: columns
+::: {.column width="50%"}
+**Standard Threshold = 0.5**
+
+```{r}
+#| echo: false
+kable(make_cm(0.5))
+```
+:::
+
+::: {.column width="50%"}
+**Business Alert Threshold = 0.4**
+
+```{r}
+#| echo: false
+kable(make_cm(0.4))
+```
+:::
+:::::
+
+<br>
+
+```{r}
+#| echo: false
+kable(metrics_tbl, align = c("l", "r", "r"))
+```
+
+- **Threshold Adjustment (`0.5`** $\rightarrow$ `0.4`): Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught, FNR reduced to `10.97%`) while keeping Test Error (`37.97%`) below the naive benchmark (`39.79%`).
+
+- **ROC Curve Comparison**: `LogR1` (`0.734`), `LogR2` (`0.734`), and `LogR3a` (`0.731`) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve **parsimony** and significantly improve **probability calibration** at actionable decision thresholds (`0.5` and `0.4`).
+
+- **Decisive Role of Discount**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount included, the curve shoots vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$, catching over 40% of delays with near-zero false alarms.
+
+```{r}
+#| echo: false
+#| layout-ncol: 2
+#| fig-asp: 0.8
+with(env2, {
+  print(logR_p1)
+  print(logR_p3)
+})
+```
 
 # 3.Poisson Regression
 
@@ -69,9 +324,9 @@ print(data.frame(
 ))})
 ```
 
--    Sample Mean: \~4.05 calls
+- Sample Mean: ≈4.05 calls
 
--    Sample Variance: \~1.30 calls
+- Sample Variance: ≈1.30 calls
 
 ### 3-2-1.Under dispersion (Variance \< Mean)
 
@@ -98,19 +353,19 @@ print(drop1(glm(formula(PR1), data = train_data, family = quasipoisson),
 
 ![model](PR_model.png){#fig-chart fig-align="center"}
 
--   PR1：all candidate variables
+- PR1：all candidate variables
 
--   PR2：variables kept after significance screening of PR1
+- PR2：variables kept after significance screening of PR1
 
--   PR3：PR1 + interaction (Cost_of_the_Product \* Product_importance)
+- PR3：PR1 + interaction (Cost_of_the_Product \* Product_importance)
 
 *Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment*
 
 *Selection Steps：*
 
--   *Fit a GLM (family=poisson) model using MLE method.*
+- *Fit a GLM (family=poisson) model using MLE method.*
 
--   *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
+- *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
 
 ## 3-4.Interpretation of the Log Link
 
@@ -141,9 +396,9 @@ report_model2(PR3, "PR3: Interaction Model")
 
 Compare
 
--   the Reduction Deviance
+- the Reduction Deviance
 
--   the Mean Squared Error (MSE)
+- the Mean Squared Error (MSE)
 
 Parsimony wins：PR2 achieves comparable Test MSE to PR1 with fewer variables.
 

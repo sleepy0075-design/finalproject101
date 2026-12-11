@@ -26,9 +26,9 @@ print(vif(LogR2))
 
 # 4. 商業單位勝算比 (Odds Ratio) 換算 (以精簡模型主效果為例)
 exp(coef(LogR2))
-cat("\n=== 商業單位勝算比換算 (LogR2) ===\n")
 or_weight_1kg <- exp(coef(LogR2)["Weight_in_gms"] * 1000)
 or_cost_100   <- exp(coef(LogR2)["Cost_of_the_Product"] * 100)
+cat("\n=== 商業單位勝算比換算 (LogR2) ===\n")
 cat(sprintf("重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n", or_weight_1kg))
 cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n", or_cost_100))
 
@@ -38,57 +38,97 @@ cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f �
 # 模型 3a：檢驗「折扣 × 重量」加乘效應 (輕量商品給高折扣是否更容易延遲？)
 LogR3a <- update(LogR2, . ~ . + Discount_offered:Weight_in_gms)
 summary(LogR3a)
+print(vif(LogR3a))
+exp(coef(LogR3a))
+or_weight_1kg <- exp(coef(LogR3a)["Weight_in_gms"] * 1000)
+or_cost_100   <- exp(coef(LogR3a)["Cost_of_the_Product"] * 100)
+cat("\n=== 商業單位勝算比換算 (LogR3a) ===\n")
+cat(sprintf("重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n", or_weight_1kg))
+cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n", or_cost_100))
 
 # 模型 3b：檢驗「折扣 × 運輸方式」加乘效應 (依據階層原則保留 Mode_of_Shipment 主效果)
 LogR3b <- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)
 summary(LogR3b)
+print(vif(LogR3b))
+exp(coef(LogR3b))
+or_weight_1kg <- exp(coef(LogR3b)["Weight_in_gms"] * 1000)
+or_cost_100   <- exp(coef(LogR3b)["Cost_of_the_Product"] * 100)
+cat("\n=== 商業單位勝算比換算 (LogR3b) ===\n")
+cat(sprintf("重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n", or_weight_1kg))
+cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n", or_cost_100))
 
 # ==============================================================================
-# 三、 多模型績效比較表 (選出最終最佳模型)
+# 三、 階段一（選模）：訓練集配適度與 10-Fold Cross-Validation 比較表
+# ==============================================================================
+library(boot)
+set.seed(123)
+
+cost_05 <- function(r, pi = 0) mean((pi >= 0.5) != r)
+cost_04 <- function(r, pi = 0) mean((pi >= 0.4) != r)
+
+eval_train <- function(model, model_name) {
+  cv_05 <- cv.glm(train_data, model, cost = cost_05, K = 10)$delta[1]
+  cv_04 <- cv.glm(train_data, model, cost = cost_04, K = 10)$delta[1]
+  
+  return(data.frame(
+    Model          = model_name,
+    Train_Deviance = round(deviance(model), 1),
+    Train_DF       = df.residual(model),
+    Train_AIC      = round(AIC(model), 1),
+    CV_Err_0.5     = sprintf("%.2f%%", cv_05 * 100),
+    CV_Err_0.4     = sprintf("%.2f%%", cv_04 * 100)
+  ))
+}
+
+train_comparison <- rbind(
+  eval_train(LogR1,  "1. Full model (LogR1)"),
+  eval_train(LogR2,  "2. Reduced model (LogR2)"),
+  eval_train(LogR3a, "3a. Interaction model: discount x weight (LogR3a)"),
+  eval_train(LogR3b, "3b. Interaction model: discount x mode of shipment (LogR3b)")
+)
+
+cat("\n================ 階段一：訓練集選模比較表 (AIC & 10-Fold CV) ================\n")
+print(train_comparison, row.names = FALSE)
+
+# ==============================================================================
+# 四、 階段二（驗證）：獨立測試集泛化表現比較表
 # ==============================================================================
 actual <- test_data$Reached.on.Time_Y.N
 
-eval_model <- function(model, model_name) {
-  aic_val <- AIC(model)
-  dev_val <- deviance(model)
-  df_res  <- df.residual(model)
-  
+eval_test <- function(model, model_name) {
   probs   <- predict(model, newdata = test_data, type = "response")
   auc_val <- as.numeric(auc(roc(actual, probs, quiet = TRUE)))
   
   pred_05 <- ifelse(probs >= 0.5, 1, 0)
   err_05  <- mean(pred_05 != actual)
+  sens_05 <- sum(pred_05 == 1 & actual == 1) / sum(actual == 1)
   
   pred_04 <- ifelse(probs >= 0.4, 1, 0)
   err_04  <- mean(pred_04 != actual)
-  sens_05 <- sum(pred_05 == 1 & actual == 1) / sum(actual == 1)
   sens_04 <- sum(pred_04 == 1 & actual == 1) / sum(actual == 1)
   
   return(data.frame(
-    Model             = model_name,
-    Residual_Deviance = round(dev_val, 1),
-    DF                = df_res,
-    AIC               = round(aic_val, 1),
-    Test_AUC          = round(auc_val, 4),
-    Test_Err_0.5      = sprintf("%.2f%%", err_05 * 100),
-    Test_Err_0.4      = sprintf("%.2f%%", err_04 * 100),
-    Sensitivity_0.5   = sprintf("%.2f%%", sens_05 * 100),
-    Sensitivity_0.4   = sprintf("%.2f%%", sens_04 * 100)
+    Model                = model_name,
+    Test_AUC             = round(auc_val, 4),
+    Test_Err_0.5         = sprintf("%.2f%%", err_05 * 100),
+    Test_Err_0.4         = sprintf("%.2f%%", err_04 * 100),
+    Test_Sensitivity_0.5 = sprintf("%.2f%%", sens_05 * 100),
+    Test_Sensitivity_0.4 = sprintf("%.2f%%", sens_04 * 100)
   ))
 }
 
-model_comparison <- rbind(
-  eval_model(LogR1,  "1. 全變數模型 (Full)"),
-  eval_model(LogR2,  "2. 精簡模型 (Reduced)"),
-  eval_model(LogR3a, "3a. 交互作用 (折扣x重量)"),
-  eval_model(LogR3b, "3b. 交互作用 (折扣x運輸)")
+test_comparison <- rbind(
+  eval_test(LogR1,  "1. Full model (LogR1)"),
+  eval_test(LogR2,  "2. Reduced model (LogR2)"),
+  eval_test(LogR3a, "3a. Interaction model: discount x weight (LogR3a)"),
+  eval_test(LogR3b, "3b. Interaction model: discount x mode of shipment (LogR3b)")
 )
 
-cat("\n================ 多模型績效比較表 ================\n")
-print(model_comparison, row.names = FALSE)
+cat("\n================ 階段二：獨立測試集驗證比較表 ================\n")
+print(test_comparison, row.names = FALSE)
 
 # ==============================================================================
-# 四、 使用最終選定模型 (LogR3a) 進行測試集預測與混淆矩陣評估 (ISLR Ch4.4.3)
+# 五、 使用最終選定模型 (LogR3a) 進行測試集預測與混淆矩陣評估 (ISLR Ch4.4.3)
 # ==============================================================================
 # 根據比較表，LogR3a 具有最低 AIC (8444.4) 與最低測試集誤判率 (34.45%)，選為最終模型
 best_model <- LogR3a
@@ -118,7 +158,7 @@ Confusion_Matrix <- function(thresh) {
   TPR <- TP / (TP + FN) # Sensitivity
   TNR <- TN / (TN + FP) # Specificity
   
-  cat(sprintf("\n================ Final Model (LogR3a) | Threshold = %.1f ================\n", thresh))
+  cat(sprintf("\n====== Final Model (LogR3a) | Threshold = %.1f ======\n", thresh))
   print(cm_with_total)
   cat(sprintf("Overall Misclassification Rate : %.2f%% (vs Benchmark %.2f%%)\n", overall_err * 100, benchmark_err * 100))
   cat(sprintf("False Positive Rate (Type 1) : %.2f%% (Specificity = %.2f%%)\n", FPR * 100, TNR * 100))
@@ -129,7 +169,7 @@ Confusion_Matrix(0.5)
 Confusion_Matrix(0.4)
 
 # ==============================================================================
-# 五、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
+# 六、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
 # ==============================================================================
 # 圖一：Varying the threshold 錯誤率變化圖
 actual  <- test_data$Reached.on.Time_Y.N
@@ -183,8 +223,8 @@ logR_p1
 
 ggsave("02_logistic_regression_p1_varying_threshold.png", plot = logR_p1, width = 6.67, height = 5.33, dpi = 300)
 
-# 圖二存成變數 p2：單一最終模型 ROC Curve 
-# 1. 重新抓取 LogR3a 的真實值與預測機率 
+# 圖二：單一最終模型 ROC Curve 
+# 1. 抓取 LogR3a 的真實值與預測機率 
 roc_obj <- roc(actual, prob_log3a, quiet = TRUE)
 auc_val <- as.numeric(auc(roc_obj))
 
@@ -206,7 +246,7 @@ df_roc_p2 <- rbind(
 
 df_roc_p2$Model <- factor(df_roc_p2$Model, levels = c(label_model, "Random model"))
 
-# 3. 繪製單一圖例、保留網格線的 ROC 圖
+# 3. 繪製 ROC 圖
 logR_p2 <- ggplot(df_roc_p2, aes(x = FPR, y = TPR, color = Model, linetype = Model)) +
   geom_path(linewidth = 0.9) +
   scale_color_manual(values = c("#1f78b4", "#33a02c")) +
@@ -236,7 +276,7 @@ logR_p2
 ggsave("02_logistic_regression_p2_roc_curve.png", plot = logR_p2, width = 6.67, height = 5.33, dpi = 300)
 
 # ==============================================================================
-# 六、 進階視覺化：多模型 ROC Curve 比較圖 (呼應講義 Ch4 p.35)
+# 七、 進階視覺化：多模型 ROC Curve 比較圖 (呼應講義 Ch4 p.35)
 # ==============================================================================
 
 # 1. 計算各模型的 ROC 物件
@@ -278,41 +318,74 @@ logR_p3 <- ggroc(roc_list, legacy.axes = TRUE, linewidth = 0.9) +
 logR_p3
 
 ggsave("02_logistic_regression_p3_roc_comparison.png", plot = logR_p3, width = 6.67, height = 5.33, dpi = 300)
+
 # ==============================================================================
-# 七、 進階嚴謹度驗證：訓練集內部 10-Fold Cross-Validation (ISLR Ch5.1.3)
+# 八、交互作用視覺化：不同商品重量下的「折扣 vs. 延遲機率」預測曲線 (含 95% CI)
 # ==============================================================================
-# 目的：在訓練集內部透過 k=10 交叉驗證客觀比較四個模型，避免直接依賴測試集挑模型造成過度配適
-library(boot)
 
-set.seed(123) # 固定隨機種子，確保每次跑出的 10-Fold CV 結果完全一致
-
-# 1. 定義羅吉斯回歸的誤判率成本函數 (Cost Function)
-# 課本 Ch5 說明：對於二元分類的 cv.glm()，預設 cost 是均方誤差，必須自訂為「分類錯誤率」
-cost_05 <- function(r, pi = 0) mean((pi >= 0.5) != r)   # 閾值 0.5 的分類錯誤率
-cost_04 <- function(r, pi = 0) mean((pi >= 0.4) != r)    # 閾值 0.4 的分類錯誤率
-## 1. pi >= 0.4（轉成預測類別）：把預測機率跟門檻 0.4 比大小。大於等於 0.4 變成 TRUE（代表預測為 1 延遲），小於 0.4 變成 FALSE（代表預測為 0 準時）。
-## 2. != r（比對有沒有猜錯）：把預測結果跟真實答案 r 比對。「不一樣（猜錯）」會得到 TRUE（在 R 裡等於數字 1），「一樣（猜對）」會得到 FALSE（等於數字 0）。
-## 3. mean(...)（算出錯誤率）：把整串 1（猜錯）和 0（猜對）取平均值，就是「猜錯的筆數 ÷ 總筆數」＝ 分類錯誤率。
-
-# 2. 對四個候選模型執行 10-Fold CV (K = 10)
-cv_res <- data.frame(
-  Model = c("1. 全變數模型 (LogR1)", 
-            "2. 精簡模型 (LogR2)", 
-            "3a. 交互作用: 折扣x重量 (LogR3a)", 
-            "3b. 交互作用: 折扣x運輸 (LogR3b)"),
-  CV_Err_0.5 = sprintf("%.2f%%", c(
-    cv.glm(train_data, LogR1,  cost = cost_05, K = 10)$delta[1],
-    cv.glm(train_data, LogR2,  cost = cost_05, K = 10)$delta[1],
-    cv.glm(train_data, LogR3a, cost = cost_05, K = 10)$delta[1],
-    cv.glm(train_data, LogR3b, cost = cost_05, K = 10)$delta[1]
-  ) * 100),
-  CV_Err_0.4 = sprintf("%.2f%%", c(
-    cv.glm(train_data, LogR1,  cost = cost_04, K = 10)$delta[1],
-    cv.glm(train_data, LogR2,  cost = cost_04, K = 10)$delta[1],
-    cv.glm(train_data, LogR3a, cost = cost_04, K = 10)$delta[1],
-    cv.glm(train_data, LogR3b, cost = cost_04, K = 10)$delta[1]
-  ) * 100)
+# 1. 建立模擬預測資料網格 (固定其他控制變數為中位數或基準類別)
+grid_interaction <- expand.grid(
+  Discount_offered    = seq(min(train_data$Discount_offered), max(train_data$Discount_offered), by = 1),
+  Weight_in_gms       = c(1000, 3000, 5000), # 比較三種典型重量：1kg(輕量)、3kg(中等)、5kg(重量級)
+  Customer_care_calls = median(train_data$Customer_care_calls),
+  Cost_of_the_Product = median(train_data$Cost_of_the_Product),
+  Prior_purchases     = median(train_data$Prior_purchases),
+  Product_importance  = factor("low", levels = levels(train_data$Product_importance))
 )
 
-cat("\n================ 訓練集 10-Fold CV 錯誤率比較 ================\n")
-print(cv_res, row.names = FALSE)
+# 2. 使用最終模型 LogR3a 計算預測值與 95% 信賴區間
+# 嚴謹做法：先在 link (log-odds) 尺度計算 fit ± 1.96*se.fit，再用 plogis() 轉回 [0, 1] 機率
+pred_link <- predict(LogR3a, newdata = grid_interaction, type = "link", se.fit = TRUE)
+
+grid_interaction$Pred_Prob <- plogis(pred_link$fit)
+grid_interaction$CI_Lower  <- plogis(pred_link$fit - 1.96 * pred_link$se.fit)
+grid_interaction$CI_Upper  <- plogis(pred_link$fit + 1.96 * pred_link$se.fit)
+
+# 3. 將重量轉為易讀標籤因子 
+grid_interaction$Weight_Label <- factor(
+  grid_interaction$Weight_in_gms,
+  levels = c(1000, 3000, 5000),
+  labels = c("Light (1,000g / 1kg)", "Medium (3,000g / 3kg)", "Heavy (5,000g / 5kg)")
+)
+
+# 4. 繪製交互作用曲線與 95% 信賴區間陰影圖
+logR_p4 <- ggplot(grid_interaction, aes(x = Discount_offered, y = Pred_Prob, 
+                                        color = Weight_Label, fill = Weight_Label, linetype = Weight_Label)) +
+  geom_ribbon(aes(ymin = CI_Lower, ymax = CI_Upper), alpha = 0.15, color = NA) +
+  geom_line(linewidth = 1.0) +
+  geom_hline(yintercept = c(0.4, 0.5), linetype = "dotted", color = "gray50", linewidth = 0.6) +
+  # 稍微調整文字標籤 x 座標至 38 左右，避開左側密集的曲線交會區，畫面更乾淨
+  annotate("text", x = 38, y = 0.42, 
+           label = "Alert Threshold = 0.4", color = "gray35", size = 3.2, hjust = 0) +
+  annotate("text", x = 38, y = 0.52, 
+           label = "Standard Threshold = 0.5", color = "gray35", size = 3.2, hjust = 0) +
+  scale_color_manual(values = c("#d95f02", "#7570b3", "#1f78b4")) +
+  scale_fill_manual(values = c("#d95f02", "#7570b3", "#1f78b4")) +
+  scale_linetype_manual(values = c("solid", "longdash", "dashed")) +
+  
+  # 將 X 軸切分為每 5% 一個主刻度 (0, 5, 10, ..., 65)
+  scale_x_continuous(breaks = seq(0, 65, by = 5)) +
+  
+  scale_y_continuous(breaks = seq(0, 1, by = 0.2), limits = c(0, 1)) +
+  labs(
+    title = "Interaction Effect: Discount vs. Weight on Delay Probability (LogR3a)",
+    x = "Discount Offered (%)",
+    y = "Predicted Probability of Delay (95% CI)"
+  ) +
+  theme_bw() +
+  theme(
+    panel.border      = element_rect(color = "black", linewidth = 0.8),
+    plot.title        = element_text(hjust = 0.5, face = "bold", size = 12.5),
+    axis.title        = element_text(size = 11, color = "black"),
+    axis.text         = element_text(size = 10, color = "black"),
+    legend.position   = c(0.78, 0.20),
+    legend.background = element_rect(fill = "white", color = "black", linewidth = 0.5),
+    legend.title      = element_blank(),
+    legend.text       = element_text(size = 9),
+    legend.key.width  = unit(1.2, "cm")
+  )
+
+logR_p4
+
+# 5. 匯出高解析度圖片
+ggsave("02_logistic_regression_p4_interaction.png", plot = logR_p4, width = 6.67, height = 5.33, dpi = 300)

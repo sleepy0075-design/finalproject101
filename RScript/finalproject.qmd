@@ -300,6 +300,34 @@ with(env2, {
 })
 ```
 
+## 2-7. Key R Code (Modeling, Validation & Testing)
+
+```{r}
+#| eval: false
+#| echo: true
+
+# 1. Model Building & Variable Selection 
+LogR1  <- glm(Reached.on.Time_Y.N ~ ., data = train_data, family = binomial)
+LogR2  <- update(LogR1, . ~ . - Warehouse_block - Mode_of_Shipment - Customer_rating - Gender)
+LogR3a <- update(LogR2, . ~ . + Discount_offered:Weight_in_gms)      # Final selected model
+LogR3b <- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment) # Alternative interaction (ns)
+
+# 2. Multicollinearity Check (VIF) & 10-Fold Cross-Validation on Training Set 
+vif(LogR2)
+set.seed(123)
+cost_05 <- function(r, pi = 0) mean((pi >= 0.5) != r)
+cv_err  <- cv.glm(train_data, LogR3a, cost = cost_05, K = 10)$delta[1]
+
+# 3. Independent Test Set Evaluation & Threshold Classification 
+prob_test <- predict(LogR3a, newdata = test_data, type = "response")
+roc_obj   <- roc(test_data$Reached.on.Time_Y.N, prob_test, quiet = TRUE)
+auc_val   <- as.numeric(auc(roc_obj))
+
+pred_04   <- ifelse(prob_test >= 0.4, 1, 0)  # Optimized alert threshold
+table(Predicted = pred_04, Actual = test_data$Reached.on.Time_Y.N)
+```
+
+
 # 3.Poisson Regression
 
 ## 3-1.Question

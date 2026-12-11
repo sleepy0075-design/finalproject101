@@ -56,6 +56,30 @@ source("03_poisson_regression.R", local = env3)
 ## 0-2. Data and Methods
 
 - **Dataset**: Kaggle *E-Commerce Shipping Data* (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
+
+```{r}
+#| eval: false
+#| echo: true
+
+# Data Preprocessing & Train/Test Split (00_data_prep.R)
+raw_data <- read.csv("Train.csv", stringsAsFactors = FALSE)
+raw_data$ID <- NULL
+
+# Standardize factors and set the reference level
+raw_data$Warehouse_block <- factor(raw_data$Warehouse_block)
+raw_data$Mode_of_Shipment <- factor(raw_data$Mode_of_Shipment)
+raw_data$Gender <- factor(raw_data$Gender)
+raw_data$Product_importance <- factor(raw_data$Product_importance, levels = c("low", "medium", "high"))
+raw_data$Reached.on.Time_Y.N <- as.integer(raw_data$Reached.on.Time_Y.N)
+
+# Reproducible 70% Train / 30% Test Split
+set.seed(2026)
+n <- nrow(raw_data)
+train_idx <- sample(1:n, size = floor(0.7 * n)) 
+train_data <- raw_data[train_idx, ]
+test_data  <- raw_data[-train_idx, ]
+```
+
 - **Three-Stage Analytical Framework**:
   1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
   2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
@@ -326,7 +350,6 @@ auc_val   <- as.numeric(auc(roc_obj))
 pred_04   <- ifelse(prob_test >= 0.4, 1, 0)  # Optimized alert threshold
 table(Predicted = pred_04, Actual = test_data$Reached.on.Time_Y.N)
 ```
-
 
 # 3.Poisson Regression
 

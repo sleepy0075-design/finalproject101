@@ -47,15 +47,15 @@ source("03_poisson_regression.R", local = env3)
 
 ## 0-1. The Project Topic and Why It Is Important
 
-- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies trigger a chain reaction across logistics delays and customer service workloads.
-- **Why It Matters**:
-  - Aggressive discounting boosts sales volume, but uncoordinated promotions can overwhelm warehouse fulfillment.
-  - Delivery delays erode customer satisfaction and drive up costly support calls.
-  - Diagnosing this end-to-end chain enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
+-   **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies trigger a chain reaction across logistics delays and customer service workloads.
+-   **Why It Matters**:
+    -   Aggressive discounting boosts sales volume, but uncoordinated promotions can overwhelm warehouse fulfillment.
+    -   Delivery delays erode customer satisfaction and drive up costly support calls.
+    -   Diagnosing this end-to-end chain enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
 
 ## 0-2. Data and Methods
 
-- **Dataset**: Kaggle *E-Commerce Shipping Data* (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
+-   **Dataset**: [Kaggle *E-Commerce Shipping Data*](https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input) (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
 
 ```{r}
 #| eval: false
@@ -80,10 +80,10 @@ train_data <- raw_data[train_idx, ]
 test_data  <- raw_data[-train_idx, ]
 ```
 
-- **Three-Stage Analytical Framework**:
-  1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
-  2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
-  3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
+-   **Three-Stage Analytical Framework**:
+    1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
+    2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
+    3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
 
 # 1.Linear Regression
 
@@ -95,10 +95,10 @@ What variables increase the risk of order delivery delays (`Reached.on.Time_Y.N`
 
 ## 2-2. Candidate Models & Multicollinearity Check
 
-- **LogR1**: Full model (10 candidate variables)
-- **LogR2**: Reduced model (6 significant variables after removing `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
-- **LogR3a**: `LogR2` + interaction (`Discount_offered:Weight_in_gms`, $p = 3.77 \times 10^{-12}$ \*\*\*)
-- **LogR3b**: `LogR2` + interaction (`Discount_offered * Mode_of_Shipment`, insignificant with $p > 0.52$)
+-   **LogR1**: Full model (10 candidate variables)
+-   **LogR2**: Reduced model (6 significant variables after removing `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+-   **LogR3a**: `LogR2` + interaction (`Discount_offered:Weight_in_gms`, $p = 3.77 \times 10^{-12}$ \*\*\*)
+-   **LogR3b**: `LogR2` + interaction (`Discount_offered * Mode_of_Shipment`, insignificant with $p > 0.52$)
 
 **Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
 
@@ -142,7 +142,7 @@ with(env2, {
 
 **Multicollinearity Check (VIF)**:
 
-- All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity among main effects.
+-   All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity among main effects.
 
 ```{r}
 #| echo: false
@@ -162,8 +162,8 @@ kable(vif_tbl, col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align
 
 ## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
 
-- **Step 1 — Objective Selection on Training Set (**$n = 7,699$): To prevent data leakage and overfitting, models were compared strictly within the training data. **`LogR3a` is selected** as our final model for achieving the lowest **Train AIC (`8444.4`)** and lowest **10-Fold CV Error (`36.19%` at 0.5 threshold)**.
-- **Step 2 — Independent Test Validation (**$n = 3,300$): Evaluating `LogR3a` on the unseen test set confirms its strong generalization performance, achieving the lowest **Test Error (`34.45%`)** at the standard `0.5` threshold.
+-   **Step 1 — Objective Selection on Training Set (**$n = 7,699$): To prevent data leakage and overfitting, models were compared strictly within the training data. **`LogR3a` is selected** as our final model for achieving the lowest **Train AIC (`8444.4`)** and lowest **10-Fold CV Error (`36.19%` at 0.5 threshold)**.
+-   **Step 2 — Independent Test Validation (**$n = 3,300$): Evaluating `LogR3a` on the unseen test set confirms its strong generalization performance, achieving the lowest **Test Error (`34.45%`)** at the standard `0.5` threshold.
 
 ```{r}
 #| echo: false
@@ -222,14 +222,14 @@ with(env2, {
 
 ```
 
-- **Interaction (`Discount × Weight`)**: Significant negative interaction ($\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}$), while `Weight_in_gms` main effect becomes insignificant ($\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680$). Weight alone does not cause delays—**lightweight + high-discount** orders drive warehouse bottlenecks.
-- **Conditional Discount Effect**: Each +1% discount increases delay odds by **+19.8%** for **1kg** items (surging **36.9x** at 20% discount), vs. only **+6.3%** for **5kg** heavy items.
-- **Other Significant Factors**: High product importance increases delay odds (**+24.5%**, $\text{OR} = 1.2445$), while customer care calls ($\text{OR} = 0.8919$), prior purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
+-   **Interaction (`Discount × Weight`)**: Significant negative interaction ($\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}$), while `Weight_in_gms` main effect becomes insignificant ($\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680$). Weight alone does not cause delays—**lightweight + high-discount** orders drive warehouse bottlenecks.
+-   **Conditional Discount Effect**: Each +1% discount increases delay odds by **+19.8%** for **1kg** items (surging **36.9x** at 20% discount), vs. only **+6.3%** for **5kg** heavy items.
+-   **Other Significant Factors**: High product importance increases delay odds (**+24.5%**, $\text{OR} = 1.2445$), while customer care calls ($\text{OR} = 0.8919$), prior purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
 
 ## 2-5. Interaction Visualization (`LogR3a`)
 
-- **Divergence Beyond 5% Discount**: Confidence intervals (95% CI) separate completely once discount exceeds **5%**.
-- **Risk Surge**: **1kg lightweight items** exceed the `0.5` delay threshold at just **2%–3% discount** and surpass **95% delay probability** at 20% discount, whereas **5kg heavy items** buffer the promotional surge.
+-   **Divergence Beyond 5% Discount**: Confidence intervals (95% CI) separate completely once discount exceeds **5%**.
+-   **Risk Surge**: **1kg lightweight items** exceed the `0.5` delay threshold at just **2%–3% discount** and surpass **95% delay probability** at 20% discount, whereas **5kg heavy items** buffer the promotional surge.
 
 ```{r}
 #| echo: false
@@ -308,11 +308,11 @@ kable(make_cm(0.4))
 kable(metrics_tbl, align = c("l", "r", "r"))
 ```
 
-- **Threshold Adjustment (`0.5`** $\rightarrow$ `0.4`): Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught, FNR reduced to `10.97%`) while keeping Test Error (`37.97%`) below the naive benchmark (`39.79%`).
+-   **Threshold Adjustment (`0.5`** $\rightarrow$ `0.4`): Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught, FNR reduced to `10.97%`) while keeping Test Error (`37.97%`) below the naive benchmark (`39.79%`).
 
-- **ROC Curve Comparison**: `LogR1` (`0.734`), `LogR2` (`0.734`), and `LogR3a` (`0.731`) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve **parsimony** and significantly improve **probability calibration** at actionable decision thresholds (`0.5` and `0.4`).
+-   **ROC Curve Comparison**: `LogR1` (`0.734`), `LogR2` (`0.734`), and `LogR3a` (`0.731`) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve **parsimony** and significantly improve **probability calibration** at actionable decision thresholds (`0.5` and `0.4`).
 
-- **Decisive Role of Discount**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount included, the curve shoots vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$, catching over 40% of delays with near-zero false alarms.
+-   **Decisive Role of Discount**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount included, the curve shoots vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$, catching over 40% of delays with near-zero false alarms.
 
 ```{r}
 #| echo: false
@@ -357,6 +357,8 @@ table(Predicted = pred_04, Actual = test_data$Reached.on.Time_Y.N)
 
 What variables increase the number of Customer care calls?
 
+(`Customer_care_calls` Predicting)
+
 ## 3-2.Assumption
 
 Core Theoretical Assumption：Var(Y) = E(Y) = lambda
@@ -375,9 +377,9 @@ print(data.frame(
 ))})
 ```
 
-- Sample Mean: ≈4.05 calls
+-   Sample Mean: ≈4.05 calls
 
-- Sample Variance: ≈1.30 calls
+-   Sample Variance: ≈1.30 calls
 
 ### 3-2-1.Under dispersion (Variance \< Mean)
 
@@ -404,19 +406,19 @@ print(drop1(glm(formula(PR1), data = train_data, family = quasipoisson),
 
 ![model](PR_model.png){#fig-chart fig-align="center"}
 
-- PR1：all candidate variables
+-   PR1：all candidate variables
 
-- PR2：variables kept after significance screening of PR1
+-   PR2：variables kept after significance screening of PR1
 
-- PR3：PR1 + interaction (Cost_of_the_Product \* Product_importance)
+-   PR3：PR1 + interaction (Cost_of_the_Product \* Product_importance)
 
 *Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment*
 
 *Selection Steps：*
 
-- *Fit a GLM (family=poisson) model using MLE method.*
+-   *Fit a GLM (family=poisson) model using MLE method.*
 
-- *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
+-   *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
 
 ## 3-4.Interpretation of the Log Link
 
@@ -447,9 +449,9 @@ report_model2(PR3, "PR3: Interaction Model")
 
 Compare
 
-- the Reduction Deviance
+-   the Reduction Deviance
 
-- the Mean Squared Error (MSE)
+-   the Mean Squared Error (MSE)
 
 Parsimony wins：PR2 achieves comparable Test MSE to PR1 with fewer variables.
 
@@ -461,5 +463,136 @@ with(env3, {
 ```
 
 # 4.Result
+
+```{r}
+#| label: result-setup
+#| include: false
+#| echo: false
+library(tidyverse)
+library(pROC)
+
+alpha <- 0.05
+
+# Models already fitted by the three scripts (no refitting)
+LinR1 <- env1$LinR1;  LinR2 <- env1$LinR2
+LogR2 <- env2$LogR2;  LogR3a <- env2$LogR3a;  LogR3b <- env2$LogR3b;  LogR1 <- env2$LogR1
+PR1 <- env3$PR1;  PR2 <- env3$PR2;  PR3 <- env3$PR3
+
+# train_data / test_data come from 00_data_prep.R (global environment)
+act    <- test_data$Reached.on.Time_Y.N
+y_test <- test_data$Customer_care_calls
+imp_levels <- c("low", "medium", "high")
+
+fmt_p <- function(p) ifelse(p < 2e-16, "<2e-16", formatC(p, format = "g", digits = 3))
+fmt_b <- function(b) formatC(b, format = "g", digits = 3)
+```
+
+## 4-1. Same Variable Across the Three Models
+
+Estimate (p-value) from the full candidate model of each stage (LinR1, LogR1, PR1); `*` = p \< 0.05. Scales differ: log-discount, log-odds of delay, log call rate.
+
+```{r}
+#| echo: false
+coef_tbl <- function(m, label) {
+  cs <- coef(summary(m))
+  data.frame(Variable = rownames(cs), Est = cs[, 1], P = cs[, ncol(cs)],
+             Model = label, row.names = NULL)
+}
+
+keep <- c("Weight_in_gms", "Cost_of_the_Product", "Prior_purchases", "Discount_offered",
+          "Customer_care_calls", "Product_importancemedium", "Product_importancehigh",
+          "Customer_rating", "Mode_of_ShipmentRoad", "Mode_of_ShipmentShip")
+
+all_coef <- bind_rows(coef_tbl(LinR1, "Linear"), coef_tbl(env2$LogR1, "Logistic"), coef_tbl(PR1, "Poisson")) %>%
+  filter(Variable %in% keep) %>%
+  mutate(Cell = paste0(fmt_b(Est), " (p ", ifelse(P < 2e-16, "<2e-16", paste0("= ", fmt_p(P))), ")",
+                       ifelse(P < alpha, " *", "")))
+
+models <- c("Linear", "Logistic", "Poisson")
+est_w <- all_coef %>% dplyr::select(Variable, Model, Est) %>% pivot_wider(names_from = Model, values_from = Est)
+p_w   <- all_coef %>% dplyr::select(Variable, Model, P)   %>% pivot_wider(names_from = Model, values_from = P)
+for (m in models) if (!m %in% names(est_w)) { est_w[[m]] <- NA_real_; p_w[[m]] <- NA_real_ }
+
+classify <- function(e, p) {
+  ok <- !is.na(e); sig <- ok & p < alpha
+  if (sum(ok) == 1) return(paste0("One model only (", ifelse(sig[ok], "sig.", "n.s."), ")"))
+  if (sum(sig) == 0) return("Not significant")
+  if (length(unique(sign(e[sig]))) > 1) return("Opposite directions")
+  if (sum(sig) == sum(ok)) return("Same direction, all significant")
+  "Same direction, some significant"
+}
+
+all_coef %>%
+  dplyr::select(Variable, Model, Cell) %>%
+  pivot_wider(names_from = Model, values_from = Cell, values_fill = "not in model") %>%
+  mutate(
+    Linear  = if_else(Variable == "Discount_offered",    "outcome", Linear),
+    Poisson = if_else(Variable == "Customer_care_calls", "outcome", Poisson),
+    Consistency = map_chr(seq_len(nrow(est_w)), function(i) classify(unlist(est_w[i, models]), unlist(p_w[i, models])))
+  ) %>%
+  knitr::kable()
+```
+
+## 4-2. Effect Sizes on a Common Scale
+
+Multiplicative effect with Wald 95% CI: Linear (LinR2) = ratio of expected discount; Logistic (LogR2) = odds ratio of delay; Poisson (PR1) = rate ratio of calls.
+
+```{r}
+#| echo: false
+ratio_ci <- function(m, var, unit) {
+  b <- coef(m)
+  if (!var %in% names(b)) return("not in model")
+  ci <- confint.default(m)[var, ]
+  sprintf("%.3f [%.3f, %.3f]", exp(b[var] * unit), exp(ci[1] * unit), exp(ci[2] * unit))
+}
+
+tribble(
+  ~Variable,                  ~Unit,                  ~unit,
+  "Weight_in_gms",            "per +1,000 g",          1000,
+  "Cost_of_the_Product",      "per +NT$100",            100,
+  "Prior_purchases",          "per +1 purchase",          1,
+  "Discount_offered",         "per +1 discount unit",     1,
+  "Customer_care_calls",      "per +1 call",              1,
+  "Product_importancehigh",   "high vs low",              1
+) %>%
+  mutate(
+    `Linear: discount ratio`  = map2_chr(Variable, unit, ~ ratio_ci(LinR2, .x, .y)),
+    `Logistic: odds ratio`    = map2_chr(Variable, unit, ~ ratio_ci(LogR2, .x, .y)),
+    `Poisson: rate ratio`     = map2_chr(Variable, unit, ~ ratio_ci(PR1, .x, .y)),
+    `Linear: discount ratio`  = if_else(Variable == "Discount_offered",    "outcome", `Linear: discount ratio`),
+    `Poisson: rate ratio`     = if_else(Variable == "Customer_care_calls", "outcome", `Poisson: rate ratio`)
+  ) %>%
+  dplyr::select(-unit) %>%
+  knitr::kable()
+```
+
+## 4-3. Interaction Terms in Each Stage
+
+Wald p-value of the term and likelihood-ratio test (LRT) against the same model without the interaction.
+
+```{r}
+#| echo: false
+int_rows <- function(model, base, terms, label) {
+  cs  <- coef(summary(model))
+  lrt <- anova(base, model, test = "Chisq")
+  data.frame(Model = label, Term = terms, Estimate = fmt_b(cs[terms, 1]),
+             Wald_p = fmt_p(cs[terms, ncol(cs)]), LRT_df = lrt$Df[2],
+             LRT_p = fmt_p(lrt$`Pr(>Chi)`[2]),
+             Delta_AIC = round(AIC(model) - AIC(base), 1), row.names = NULL)
+}
+
+bind_rows(
+  int_rows(LogR3a, LogR2, "Discount_offered:Weight_in_gms", "LogR3a vs LogR2"),
+  int_rows(LogR3b, LogR2, c("Discount_offered:Mode_of_ShipmentRoad", "Discount_offered:Mode_of_ShipmentShip"), "LogR3b vs LogR2"),
+  int_rows(PR3, PR1, c("Cost_of_the_Product:Product_importancemedium", "Cost_of_the_Product:Product_importancehigh"), "PR3 vs PR1")
+) %>% knitr::kable()
+```
+
+## 4-4. What the Three Models Do and Do Not Connect
+
+-   The three models are estimated **separately** on the same 70/30 split; no model uses another model's prediction as an input.
+-   `Discount_offered`: outcome in Stage 1, predictor in Stages 2 and 3.
+-   `Customer_care_calls`: predictor in Stage 2, outcome in Stage 3.
+-   `Reached.on.Time_Y.N`: outcome in Stage 2 only; **not** a predictor in `PR1`–`PR3`.
 
 # 5.Conclusion

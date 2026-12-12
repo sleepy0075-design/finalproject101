@@ -1,12 +1,14 @@
-
 #   PR1: 全部
 #   PR2: 顯著變數
 #   PR3: PR1與交互作用
+#   (本版本: PR1-PR3 皆加入 Reached.on.Time_Y.N，轉為因子 Delayed)
 
 # Poisson Regression (ISLR Ch4.6): Predicting Customer_care_calls----
 #   PR1: all candidate variables
 #   PR2: variables kept after significance screening of PR1
 #   PR3: PR1 + interaction  Cost_of_the_Product * Product_importance
+# THIS VERSION: all three models also include the delivery outcome
+#   Reached.on.Time_Y.N, coded as factor `Delayed` (OnTime = reference, Delayed).
 # Run the whole script top to bottom in ONE R session.
 # =====================================================================
 
@@ -76,6 +78,17 @@ evaluate_model <- function(model, name) {
 
 train_data <- readRDS("train_data.rds")
 test_data  <- readRDS("test_data.rds")
+
+# Delivery outcome as a factor: 0 = on time (reference level), 1 = delayed
+stopifnot(all(train_data$Reached.on.Time_Y.N %in% c(0, 1)),
+          all(test_data$Reached.on.Time_Y.N  %in% c(0, 1)))
+add_delay <- function(d) {
+  d$Delayed <- factor(d$Reached.on.Time_Y.N,
+                      levels = c(0, 1), labels = c("OnTime", "Delayed"))
+  d
+}
+train_data <- add_delay(train_data)
+test_data  <- add_delay(test_data)
 full_data  <- bind_rows(train_data, test_data)
 
 ## 1-1. Confirm the 70/30 split----
@@ -87,13 +100,18 @@ print(data.frame(
 ))
 
 ## 1-2. Categorical variables must have the same levels in train and test----
-for (v in c("Product_importance", "Mode_of_Shipment")) {
+for (v in c("Product_importance", "Mode_of_Shipment", "Delayed")) {
   stopifnot(identical(levels(factor(train_data[[v]])),
                       levels(factor(test_data[[v]]))))
 }
 # The FIRST level is the reference group in every model below
 cat("Levels of Product_importance (first = reference):",
     levels(factor(train_data$Product_importance)), "\n")
+cat("Levels of Delayed (first = reference):", levels(train_data$Delayed), "\n")
+
+## 1-3. Delivery status in train and test----
+print(rbind(Train = table(train_data$Delayed),
+            Test  = table(test_data$Delayed)))
 
 
 
@@ -110,6 +128,14 @@ print(data.frame(
 ))
 # Variance < Mean  ->  under-dispersion (Poisson standard errors are too large)
 
+## 2-1. Customer_care_calls by delivery status (train)----
+print(train_data %>%
+        group_by(Delayed) %>%
+        summarise(N        = n(),
+                  Mean     = mean(.data[[y_name]]),
+                  Variance = var(.data[[y_name]]),
+                  .groups  = "drop"))
+
 
 
 
@@ -121,7 +147,8 @@ PR1 <- glm(Customer_care_calls ~ Cost_of_the_Product +
              Weight_in_gms +
              Discount_offered +
              Product_importance +
-             Mode_of_Shipment,
+             Mode_of_Shipment +
+             Delayed,
            data = train_data,
            family = poisson(link = "log"))
 
@@ -179,7 +206,8 @@ PR3 <- glm(Customer_care_calls ~ Cost_of_the_Product * Product_importance +
              Prior_purchases +
              Weight_in_gms +
              Discount_offered +
-             Mode_of_Shipment,
+             Mode_of_Shipment +
+             Delayed,
            data = train_data,
            family = poisson(link = "log"))
 
@@ -199,6 +227,38 @@ effect_by_level <- sapply(imp_levels, function(lv) {
 print(data.frame(Product_importance = imp_levels,
                  Pct_change_per_100_cost = round(effect_by_level, 2),
                  row.names = NULL))
+
+
+
+
+
+## 5-3. Effect of delivery delay (Delayed vs OnTime) in each model----
+#      IRR = ratio of expected calls, delayed vs on-time, other variables held fixed.
+#      LRT_p tests the Delayed term alone (drop1); if PR2 dropped Delayed in the
+#      screening step it is reported as "not in model".
+delay_effect <- function(model, name) {
+  if (!"DelayedDelayed" %in% names(coef(model))) {
+    return(data.frame(Model = name, Note = "Delayed not in model"))
+  }
+  b   <- unname(coef(model)["DelayedDelayed"])
+  ci  <- confint.default(model)["DelayedDelayed", ]
+  lrt <- drop1(model, scope = "Delayed", test = "Chisq")
+  data.frame(
+    Model       = name,
+    Coefficient = b,
+    IRR         = exp(b),
+    IRR_CI_low  = unname(exp(ci[1])),
+    IRR_CI_high = unname(exp(ci[2])),
+    Pct_change  = (exp(b) - 1) * 100,
+    Wald_p      = coef(summary(model))["DelayedDelayed", "Pr(>|z|)"],
+    LRT_p       = lrt$`Pr(>Chi)`[2]
+  )
+}
+print(bind_rows(delay_effect(PR1, "PR1"),
+                delay_effect(PR2, "PR2"),
+                delay_effect(PR3, "PR3")) %>%
+        mutate(across(where(is.numeric), ~ round(.x, 4))),
+      row.names = FALSE)
 
 
 
@@ -249,9 +309,9 @@ pred_wide <- tibble(
   PR3 = predict(PR3, newdata = test_data, type = "response")
 )
 
-plot_titles <- c(PR1 = "Poisson Regression1: All Candidate Variables",
-                 PR2 = "Poisson Regression2: Significant Independent Variables",
-                 PR3 = "Poisson Regression 3: Model with Interaction Term")
+plot_titles <- c(PR1 = "Poisson Regression1 (with Delay): All Candidate Variables",
+                 PR2 = "Poisson Regression2 (with Delay): Significant Independent Variables",
+                 PR3 = "Poisson Regression 3 (with Delay): Model with Interaction Term")
 
 ## Same y-axis range for every model, so the plots are directly comparable----
 pred_range <- range(unlist(pred_wide[c("PR1", "PR2", "PR3")])) + c(-0.05, 0.05)
@@ -295,11 +355,11 @@ plot_scatter <- function(id) {
 for (id in c("PR1", "PR2", "PR3")) {
   p_box <- plot_box(id)
   print(p_box)
-  ggsave(paste0(id, ".png"), plot = p_box, width = 8, height = 5, dpi = 300)
+  ggsave(paste0(id, "_delay.png"), plot = p_box, width = 8, height = 5, dpi = 300)
   
   p_sc <- plot_scatter(id)
   print(p_sc)
-  ggsave(paste0(id, "vs.png"), plot = p_sc, width = 8, height = 5, dpi = 300)
+  ggsave(paste0(id, "vs_delay.png"), plot = p_sc, width = 8, height = 5, dpi = 300)
 }
 
 ## Side-by-side comparison of the three models----
@@ -324,7 +384,7 @@ p_all <- ggplot(pred_long, aes(x = factor(Actual), y = Predicted,
        x = "Actual Number", y = "Predicted Number") +
   base_theme
 print(p_all)
-ggsave("PR_compare.png", plot = p_all, width = 12, height = 5, dpi = 300)
+ggsave("PR_compare_delay.png", plot = p_all, width = 12, height = 5, dpi = 300)
 
 
 
@@ -343,4 +403,3 @@ print(pred_long %>%
 
 ## Correlation between the predictions of the three models----
 print(round(cor(pred_wide[c("PR1", "PR2", "PR3")]), 4))
-

@@ -87,6 +87,234 @@ test_data  <- raw_data[-train_idx, ]
 
 # 1.Linear Regression
 
+# 2.Logistic Regression
+
+## 2-1. Question
+
+Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`), and is there an interaction between **discount and product weight**?
+
+## 2-2. Candidate Models & Multicollinearity Check
+
+- **LogR1**: Full model (10 variables)
+- **LogR2**: Reduced model (6 variables; dropped `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+- **LogR3a**: `LogR2` + `Discount_offered:Weight_in_gms` ($p = 3.77 \times 10^{-12}$ \*\*\*)
+- **LogR3b**: `LogR2` + `Discount_offered * Mode_of_Shipment` ($p > 0.52$, ns)
+
+**Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
+
+```{r}
+#| eval: false
+#| echo: true
+
+LogR1  <- glm(Reached.on.Time_Y.N ~ ., data = train_data, family = binomial)
+LogR2  <- update(LogR1, . ~ . - Warehouse_block - Mode_of_Shipment - Customer_rating - Gender)
+LogR3a <- update(LogR2, . ~ . + Discount_offered:Weight_in_gms)
+LogR3b <- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)
+```
+
+```{r}
+#| echo: false
+kable(env2[["comp_tbl"]], col.names = c("Variable", "LogR1 (Full)", "LogR2 (Reduced)", "LogR3a (Disc × Wt)", "LogR3b (Disc × Mode)"))
+```
+
+**Multicollinearity Check (VIF)**: All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity.
+
+```{r}
+#| eval: false
+#| echo: true
+
+vif(LogR2)
+```
+
+```{r}
+#| echo: false
+kable(env2[["vif_tbl"]], col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align = c("l", "r", "c", "r"))
+```
+
+## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+
+- **Step 1 — Training Selection ($n = 7,699$)**: **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)**.
+- **Step 2 — Test Validation ($n = 3,300$)**: Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
+
+**Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
+
+```{r}
+#| eval: false
+#| echo: true
+
+set.seed(123)
+cost_05 <- function(r, pi = 0) mean((pi >= 0.5) != r)
+cost_04 <- function(r, pi = 0) mean((pi >= 0.4) != r)
+
+deviance(model); df.residual(model); AIC(model)
+cv_05 <- cv.glm(train_data, model, cost = cost_05, K = 10)$delta[1] cv_04 <- cv.glm(train_data, model, cost = cost_04, K = 10)$delta[1]
+```
+
+```{r}
+#| echo: false
+kable(env2[["train_comparison"]])
+```
+
+**Step 2: Independent Test Set Validation Table**
+
+```{r}
+#| eval: false
+#| echo: true
+
+probs   <- predict(model, newdata = test_data, type = "response")
+auc_val <- as.numeric(auc(roc(actual, probs, quiet = TRUE)))
+
+pred_05 <- ifelse(probs >= 0.5, 1, 0)
+err_05  <- mean(pred_05 != actual)
+sens_05 <- sum(pred_05 == 1 & actual == 1) / sum(actual == 1)
+
+pred_04 <- ifelse(probs >= 0.4, 1, 0)
+err_04  <- mean(pred_04 != actual)
+sens_04 <- sum(pred_04 == 1 & actual == 1) / sum(actual == 1)
+```
+
+```{r}
+#| echo: false
+kable(env2[["test_comparison"]])
+```
+
+## 2-4. Interpretation of Log-Odds (`LogR3a`)
+
+$$\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})$$
+
+**Statistical Evidence (`LogR3a` Coefficients, $z$-values, $p$-values & Odds Ratios):**
+
+```{r}
+#| eval: false
+#| echo: true
+
+summary(LogR3a)$coefficients
+exp(coef(LogR3a))
+```
+
+```{r}
+#| echo: false
+kable(env2[["tbl_3a"]], col.names = c("Variable", "Estimate (β)", "Std. Error", "z value", "p-value", "Odds Ratio (e^β)"), align = c("l", "r", "r", "r", "r", "r"))
+```
+
+<br>
+
+**Conditional Odds Ratios (Business Units):**
+
+```{r}
+#| eval: false
+#| echo: true
+
+b_disc <- coef(LogR3a)["Discount_offered"]
+b_int  <- coef(LogR3a)["Discount_offered:Weight_in_gms"]
+
+exp(b_disc + b_int * 1000)                           # +1% discount at 1kg (1,000g)
+exp(b_disc + b_int * 5000)                           # +1% discount at 5kg (5,000g)
+exp(coef(LogR3a)["Cost_of_the_Product"] * 100)       # +$100 product cost
+```
+
+```{r}
+#| echo: false
+kable(env2[["cond_tbl"]], col.names = c("Business Unit Scenario", "Odds Ratio", "Impact on Delay Odds"), align = c("l", "r", "l"))
+```
+
+- **Interaction (`Discount × Weight`)**: Significantly negative interaction ($p = 3.77 \times 10^{-12}$), while `Weight_in_gms` alone becomes insignificant ($p = 0.1680$). **Lightweight + high-discount** orders drive delays.
+- **Conditional Discount (+1%)**: Delay odds surge **+19.8%** for **1kg** items (**36.9x** at 20% discount) vs. only **+6.3%** for **5kg** items.
+- **Other Factors**: High importance increases delay odds (**+24.5%**); customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce risk.
+
+## 2-5. Interaction Visualization (`LogR3a`)
+
+- **Divergence > 5% Discount**: 95% confidence intervals separate completely once discount exceeds **5%**.
+- **Risk Surge**: **1kg items** cross the `0.5` threshold at **2%–3% discount** and exceed **95% delay probability** at 20% discount; **5kg items** buffer the promotional surge.
+
+```{r}
+#| eval: false
+#| echo: true
+
+pred_link <- predict(LogR3a, newdata = grid_interaction, type = "link", se.fit = TRUE)
+grid_interaction$Pred_Prob <- plogis(pred_link$fit)
+grid_interaction$CI_Lower  <- plogis(pred_link$fit - 1.96 * pred_link$se.fit)
+grid_interaction$CI_Upper  <- plogis(pred_link$fit + 1.96 * pred_link$se.fit)
+
+ggplot(grid_interaction, aes(x = Discount_offered, y = Pred_Prob, color = Weight_Label, fill = Weight_Label)) +
+  geom_ribbon(aes(ymin = CI_Lower, ymax = CI_Upper), alpha = 0.15) +
+  geom_line() +
+  geom_hline(yintercept = c(0.4, 0.5), linetype = "dotted")
+```
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-asp: 0.75
+print(env2[["logR_p4"]])
+```
+
+## 2-6. Confusion Matrix, Threshold Optimization & ROC Curve
+
+```{r}
+#| eval: false
+#| echo: true
+
+prob_test <- predict(LogR3a, newdata = test_data, type = "response")
+table(Predicted = ifelse(prob_test >= 0.5, 1, 0), Actual = actual)
+table(Predicted = ifelse(prob_test >= 0.4, 1, 0), Actual = actual)
+```
+
+::::: columns
+::: {.column width="50%"}
+**Standard Threshold = 0.5**
+
+```{r}
+#| echo: false
+kable(env2[["cm_05_tbl"]])
+```
+:::
+
+::: {.column width="50%"}
+**Business Alert Threshold = 0.4**
+
+```{r}
+#| echo: false
+kable(env2[["cm_04_tbl"]])
+```
+:::
+:::::
+
+<br>
+
+```{r}
+#| echo: false
+kable(env2[["metrics_tbl"]], align = c("l", "r", "r"))
+```
+
+- **Threshold (`0.5` $\rightarrow$ `0.4`)**: Boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught; FNR drops to `10.97%`) while keeping Test Error (`37.97%`) below the `39.79%` benchmark.
+- **ROC Comparison**: Overlapping curves (`AUC = 0.731–0.734`) show variable reduction and interaction terms in logR3a achieve **parsimony** and **more accurate probability estimates** (supported by a **52.8 drop in Train Deviance** and **50.8 drop in AIC**) without losing ranking power.
+- **Discount Impact**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount, the curve jumps vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$ (catching >40% of delays with near-zero false alarms).
+
+```{r}
+#| eval: false
+#| echo: true
+
+# Left: Error rates across thresholds (0.05 ~ 0.95)
+ggplot(df_thresh, aes(x = Threshold, y = ErrorRate, color = Type)) +
+  geom_line() +
+  geom_vline(xintercept = c(0.4, 0.5), linetype = "dotted")
+
+# Right: Multi-model ROC comparison (including model without discount)
+glm_no_disc <- update(LogR2, . ~ . - Discount_offered)
+ggroc(list(LogR3a = roc_logR3a, LogR1 = roc_logR1, LogR2 = roc_logR2, No_Disc = roc_no_disc), legacy.axes = TRUE) +
+  geom_abline(intercept = 0, slope = 1, linetype = "dashed")
+```
+
+```{r}
+#| echo: false
+#| layout-ncol: 2
+#| fig-asp: 0.8
+print(env2[["logR_p1"]])
+print(env2[["logR_p3"]])
+```
+
+
 # 3.Poisson Regression
 
 ## 3-1.Question

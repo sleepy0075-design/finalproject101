@@ -229,7 +229,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <section id="data-and-methods" class="slide level2 scrollable">
 <h2>0-2. Data and Methods</h2>
 <ul>
-<li><strong>Dataset</strong>: Kaggle <em>E-Commerce Shipping Data</em> (<code>10,999</code> orders, <code>11</code> variables after removing <code>ID</code>), split into <strong>70% Train (<code>7,699</code>)</strong> and <strong>30% Test (<code>3,300</code>)</strong>.</li>
+<li><strong>Dataset</strong>: <a href="https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input">Kaggle <em>E-Commerce Shipping Data</em></a> (<code>10,999</code> orders, <code>11</code> variables after removing <code>ID</code>), split into <strong>70% Train (<code>7,699</code>)</strong> and <strong>30% Test (<code>3,300</code>)</strong>.</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Data Preprocessing &amp; Train/Test Split (00_data_prep.R)</span></span>
@@ -271,17 +271,23 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </section>
 <section id="question" class="slide level2">
 <h2>2-1. Question</h2>
-<p>What variables increase the risk of order delivery delays (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>, <code>0 = On Time</code>), and is there an interaction between <strong>discount and product weight</strong>?</p>
+<p>Which factors drive order delivery delays (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>, <code>0 = On Time</code>), and is there an interaction between <strong>discount and product weight</strong>?</p>
 </section>
 <section id="candidate-models-multicollinearity-check" class="slide level2">
 <h2>2-2. Candidate Models &amp; Multicollinearity Check</h2>
 <ul>
-<li><strong>LogR1</strong>: Full model (10 candidate variables)</li>
-<li><strong>LogR2</strong>: Reduced model (6 significant variables after removing <code>Warehouse_block</code>, <code>Mode_of_Shipment</code>, <code>Customer_rating</code>, <code>Gender</code> with <span class="math inline">\(p &gt; 0.05\)</span>)</li>
-<li><strong>LogR3a</strong>: <code>LogR2</code> + interaction (<code>Discount_offered:Weight_in_gms</code>, <span class="math inline">\(p = 3.77 \times 10^{-12}\)</span> ***)</li>
-<li><strong>LogR3b</strong>: <code>LogR2</code> + interaction (<code>Discount_offered * Mode_of_Shipment</code>, insignificant with <span class="math inline">\(p &gt; 0.52\)</span>)</li>
+<li><strong>LogR1</strong>: Full model (10 variables)</li>
+<li><strong>LogR2</strong>: Reduced model (6 variables; dropped <code>Warehouse_block</code>, <code>Mode_of_Shipment</code>, <code>Customer_rating</code>, <code>Gender</code> with <span class="math inline">\(p &gt; 0.05\)</span>)</li>
+<li><strong>LogR3a</strong>: <code>LogR2</code> + <code>Discount_offered:Weight_in_gms</code> (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span> ***)</li>
+<li><strong>LogR3b</strong>: <code>LogR2</code> + <code>Discount_offered * Mode_of_Shipment</code> (<span class="math inline">\(p &gt; 0.52\)</span>, ns)</li>
 </ul>
 <p><strong>Candidate Models Regression Comparison (<code>Estimate</code> &amp; <code>p-value</code>)</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
+<span id="cb2-2"><a></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
+<span id="cb2-3"><a></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)</span>
+<span id="cb2-4"><a></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -439,10 +445,10 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </table>
 </div>
 </div>
-<p><strong>Multicollinearity Check (VIF)</strong>:</p>
-<ul>
-<li>All <span class="math inline">\(\text{GVIF}^{1/(2\cdot Df)}\)</span> in baseline <code>LogR2</code> are <strong>1.006 – 1.189</strong> (<span class="math inline">\(&lt; 2.24\)</span>), confirming no multicollinearity among main effects.</li>
-</ul>
+<p><strong>Multicollinearity Check (VIF)</strong>: All <span class="math inline">\(\text{GVIF}^{1/(2\cdot Df)}\)</span> in baseline <code>LogR2</code> are <strong>1.006 – 1.189</strong> (<span class="math inline">\(&lt; 2.24\)</span>), confirming no multicollinearity.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -499,10 +505,18 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <section id="model-selection-train-cv-final-validation-test-set" class="slide level2">
 <h2>2-3. Model Selection (Train CV) &amp; Final Validation (Test Set)</h2>
 <ul>
-<li><strong>Step 1 — Objective Selection on Training Set (</strong><span class="math inline">\(n = 7,699\)</span>): To prevent data leakage and overfitting, models were compared strictly within the training data. <strong><code>LogR3a</code> is selected</strong> as our final model for achieving the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and lowest <strong>10-Fold CV Error (<code>36.19%</code> at 0.5 threshold)</strong>.</li>
-<li><strong>Step 2 — Independent Test Validation (</strong><span class="math inline">\(n = 3,300\)</span>): Evaluating <code>LogR3a</code> on the unseen test set confirms its strong generalization performance, achieving the lowest <strong>Test Error (<code>34.45%</code>)</strong> at the standard <code>0.5</code> threshold.</li>
+<li><strong>Step 1 — Training Selection (<span class="math inline">\(n = 7,699\)</span>)</strong>: <strong><code>LogR3a</code> wins</strong> with the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and <strong>10-Fold CV Error (<code>36.19%</code>)</strong>.</li>
+<li><strong>Step 2 — Test Validation (<span class="math inline">\(n = 3,300\)</span>)</strong>: Confirmed on unseen test data with the lowest <strong>Test Error (<code>34.45%</code>)</strong> at threshold <code>0.5</code>.</li>
 </ul>
 <p><strong>Step 1: Training Set Selection Table (<code>Train AIC</code> &amp; <code>10-Fold CV</code>)</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb4-2"><a></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
+<span id="cb4-3"><a></a>cost_04 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.4</span>) <span class="sc">!=</span> r)</span>
+<span id="cb4-4"><a></a></span>
+<span id="cb4-5"><a></a><span class="fu">deviance</span>(model); <span class="fu">df.residual</span>(model); <span class="fu">AIC</span>(model)</span>
+<span id="cb4-6"><a></a>cv_05 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>] cv_04 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_04, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -562,6 +576,18 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </div>
 </div>
 <p><strong>Step 2: Independent Test Set Validation Table</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a>probs   <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb5-2"><a></a>auc_val <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(<span class="fu">roc</span>(actual, probs, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb5-3"><a></a></span>
+<span id="cb5-4"><a></a>pred_05 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb5-5"><a></a>err_05  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_05 <span class="sc">!=</span> actual)</span>
+<span id="cb5-6"><a></a>sens_05 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_05 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb5-7"><a></a></span>
+<span id="cb5-8"><a></a>pred_04 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb5-9"><a></a>err_04  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_04 <span class="sc">!=</span> actual)</span>
+<span id="cb5-10"><a></a>sens_04 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_04 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -623,8 +649,12 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </section>
 <section id="interpretation-of-log-odds-logr3a" class="slide level2">
 <h2>2-4. Interpretation of Log-Odds (<code>LogR3a</code>)</h2>
-<p>Formula: <span class="math inline">\(\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})\)</span></p>
-<p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients,</strong> <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</p>
+<p><span class="math display">\[\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})\]</span></p>
+<p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients, <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
+<span id="cb6-2"><a></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top">
@@ -639,113 +669,167 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <thead>
 <tr class="header">
 <th style="text-align: left;">Variable</th>
-<th style="text-align: left;">Estimate (β)</th>
-<th style="text-align: left;">Std. Error</th>
-<th style="text-align: left;">z value</th>
-<th style="text-align: left;">p-value</th>
-<th style="text-align: left;">Odds Ratio (e^β)</th>
+<th style="text-align: right;">Estimate (β)</th>
+<th style="text-align: right;">Std. Error</th>
+<th style="text-align: right;">z value</th>
+<th style="text-align: right;">p-value</th>
+<th style="text-align: right;">Odds Ratio (e^β)</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">(Intercept)</td>
-<td style="text-align: left;">0.6700</td>
-<td style="text-align: left;">0.2402</td>
-<td style="text-align: left;">2.789</td>
-<td style="text-align: left;">0.0053 *</td>
-<td style="text-align: left;">1.9542</td>
+<td style="text-align: right;">0.6700</td>
+<td style="text-align: right;">0.2402</td>
+<td style="text-align: right;">2.789</td>
+<td style="text-align: right;">0.0053 *</td>
+<td style="text-align: right;">1.9542</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Customer_care_calls</td>
-<td style="text-align: left;">-0.1144</td>
-<td style="text-align: left;">0.0258</td>
-<td style="text-align: left;">-4.442</td>
-<td style="text-align: left;">8.92e-06 ***</td>
-<td style="text-align: left;">0.8919</td>
+<td style="text-align: right;">-0.1144</td>
+<td style="text-align: right;">0.0258</td>
+<td style="text-align: right;">-4.442</td>
+<td style="text-align: right;">8.92e-06 ***</td>
+<td style="text-align: right;">0.8919</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cost_of_the_Product</td>
-<td style="text-align: left;">-0.0017</td>
-<td style="text-align: left;">5.982e-04</td>
-<td style="text-align: left;">-2.782</td>
-<td style="text-align: left;">0.0054 *</td>
-<td style="text-align: left;">0.9983</td>
+<td style="text-align: right;">-0.0017</td>
+<td style="text-align: right;">5.982e-04</td>
+<td style="text-align: right;">-2.782</td>
+<td style="text-align: right;">0.0054 *</td>
+<td style="text-align: right;">0.9983</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Prior_purchases</td>
-<td style="text-align: left;">-0.0668</td>
-<td style="text-align: left;">0.0182</td>
-<td style="text-align: left;">-3.664</td>
-<td style="text-align: left;">2.48e-04 ***</td>
-<td style="text-align: left;">0.9353</td>
+<td style="text-align: right;">-0.0668</td>
+<td style="text-align: right;">0.0182</td>
+<td style="text-align: right;">-3.664</td>
+<td style="text-align: right;">2.48e-04 ***</td>
+<td style="text-align: right;">0.9353</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Product_importancemedium</td>
-<td style="text-align: left;">0.0139</td>
-<td style="text-align: left;">0.0545</td>
-<td style="text-align: left;">0.255</td>
-<td style="text-align: left;">0.7990 (ns)</td>
-<td style="text-align: left;">1.0140</td>
+<td style="text-align: right;">0.0139</td>
+<td style="text-align: right;">0.0545</td>
+<td style="text-align: right;">0.255</td>
+<td style="text-align: right;">0.7990 (ns)</td>
+<td style="text-align: right;">1.0140</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Product_importancehigh</td>
-<td style="text-align: left;">0.2188</td>
-<td style="text-align: left;">0.0996</td>
-<td style="text-align: left;">2.196</td>
-<td style="text-align: left;">0.0281 *</td>
-<td style="text-align: left;">1.2445</td>
+<td style="text-align: right;">0.2188</td>
+<td style="text-align: right;">0.0996</td>
+<td style="text-align: right;">2.196</td>
+<td style="text-align: right;">0.0281 *</td>
+<td style="text-align: right;">1.2445</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Discount_offered</td>
-<td style="text-align: left;">0.2105</td>
-<td style="text-align: left;">0.0161</td>
-<td style="text-align: left;">13.075</td>
-<td style="text-align: left;">4.59e-39 ***</td>
-<td style="text-align: left;">1.2343</td>
+<td style="text-align: right;">0.2105</td>
+<td style="text-align: right;">0.0161</td>
+<td style="text-align: right;">13.075</td>
+<td style="text-align: right;">4.59e-39 ***</td>
+<td style="text-align: right;">1.2343</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Weight_in_gms</td>
-<td style="text-align: left;">-4.501e-05</td>
-<td style="text-align: left;">3.264e-05</td>
-<td style="text-align: left;">-1.379</td>
-<td style="text-align: left;">0.1680 (ns)</td>
-<td style="text-align: left;">1.0000</td>
+<td style="text-align: right;">-4.501e-05</td>
+<td style="text-align: right;">3.264e-05</td>
+<td style="text-align: right;">-1.379</td>
+<td style="text-align: right;">0.1680 (ns)</td>
+<td style="text-align: right;">1.0000</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Discount_offered:Weight_in_gms</td>
-<td style="text-align: left;">-2.988e-05</td>
-<td style="text-align: left;">4.302e-06</td>
-<td style="text-align: left;">-6.945</td>
-<td style="text-align: left;">3.77e-12 ***</td>
-<td style="text-align: left;">1.0000</td>
+<td style="text-align: right;">-2.988e-05</td>
+<td style="text-align: right;">4.302e-06</td>
+<td style="text-align: right;">-6.945</td>
+<td style="text-align: right;">3.77e-12 ***</td>
+<td style="text-align: right;">1.0000</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
+<p><br></p>
+<p><strong>Conditional Odds Ratios (Business Units):</strong></p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>Conditional Discount OR (+1%) at 1kg (1,000g): 1.1979 (+19.8%)
-Conditional Discount OR (+1%) at 5kg (5,000g): 1.0630 (+6.3%)
-Product Cost OR (+$100): 0.8467 (-15.3%)</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>b_disc <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered"</span>]</span>
+<span id="cb7-2"><a></a>b_int  <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered:Weight_in_gms"</span>]</span>
+<span id="cb7-3"><a></a></span>
+<span id="cb7-4"><a></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">1000</span>)                           <span class="co"># +1% discount at 1kg (1,000g)</span></span>
+<span id="cb7-5"><a></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">5000</span>)                           <span class="co"># +1% discount at 5kg (5,000g)</span></span>
+<span id="cb7-6"><a></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>)       <span class="co"># +$100 product cost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 12%">
+<col style="width: 36%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Business Unit Scenario</th>
+<th style="text-align: right;">Odds Ratio</th>
+<th style="text-align: left;">Impact on Delay Odds</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Discount (+1%) at Lightweight 1kg (1,000g)</td>
+<td style="text-align: right;">1.1979</td>
+<td style="text-align: left;">+19.8% (36.9x at 20% discount)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discount (+1%) at Heavyweight 5kg (5,000g)</td>
+<td style="text-align: right;">1.0630</td>
+<td style="text-align: left;">+6.3% (buffered by weight)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Product Cost (+$100)</td>
+<td style="text-align: right;">0.8467</td>
+<td style="text-align: left;">-15.3% (higher priority)</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <ul>
-<li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significant negative interaction (<span class="math inline">\(\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> main effect becomes insignificant (<span class="math inline">\(\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680\)</span>). Weight alone does not cause delays—<strong>lightweight + high-discount</strong> orders drive warehouse bottlenecks.</li>
-<li><strong>Conditional Discount Effect</strong>: Each +1% discount increases delay odds by <strong>+19.8%</strong> for <strong>1kg</strong> items (surging <strong>36.9x</strong> at 20% discount), vs.&nbsp;only <strong>+6.3%</strong> for <strong>5kg</strong> heavy items.</li>
-<li><strong>Other Significant Factors</strong>: High product importance increases delay odds (<strong>+24.5%</strong>, <span class="math inline">\(\text{OR} = 1.2445\)</span>), while customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), prior purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce delay risk.</li>
+<li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
+<li><strong>Conditional Discount (+1%)</strong>: Delay odds surge <strong>+19.8%</strong> for <strong>1kg</strong> items (<strong>36.9x</strong> at 20% discount) vs.&nbsp;only <strong>+6.3%</strong> for <strong>5kg</strong> items.</li>
+<li><strong>Other Factors</strong>: High importance increases delay odds (<strong>+24.5%</strong>); customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), repeat purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce risk.</li>
 </ul>
 </section>
 <section id="interaction-visualization-logr3a" class="slide level2">
 <h2>2-5. Interaction Visualization (<code>LogR3a</code>)</h2>
 <ul>
-<li><strong>Divergence Beyond 5% Discount</strong>: Confidence intervals (95% CI) separate completely once discount exceeds <strong>5%</strong>.</li>
-<li><strong>Risk Surge</strong>: <strong>1kg lightweight items</strong> exceed the <code>0.5</code> delay threshold at just <strong>2%–3% discount</strong> and surpass <strong>95% delay probability</strong> at 20% discount, whereas <strong>5kg heavy items</strong> buffer the promotional surge.</li>
+<li><strong>Divergence &gt; 5% Discount</strong>: 95% confidence intervals separate completely once discount exceeds <strong>5%</strong>.</li>
+<li><strong>Risk Surge</strong>: <strong>1kg items</strong> cross the <code>0.5</code> threshold at <strong>2%–3% discount</strong> and exceed <strong>95% delay probability</strong> at 20% discount; <strong>5kg items</strong> buffer the promotional surge.</li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a>pred_link <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> grid_interaction, <span class="at">type =</span> <span class="st">"link"</span>, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb8-2"><a></a>grid_interaction<span class="sc">$</span>Pred_Prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit)</span>
+<span id="cb8-3"><a></a>grid_interaction<span class="sc">$</span>CI_Lower  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb8-4"><a></a>grid_interaction<span class="sc">$</span>CI_Upper  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb8-5"><a></a></span>
+<span id="cb8-6"><a></a><span class="fu">ggplot</span>(grid_interaction, <span class="fu">aes</span>(<span class="at">x =</span> Discount_offered, <span class="at">y =</span> Pred_Prob, <span class="at">color =</span> Weight_Label, <span class="at">fill =</span> Weight_Label)) <span class="sc">+</span></span>
+<span id="cb8-7"><a></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> CI_Lower, <span class="at">ymax =</span> CI_Upper), <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb8-8"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb8-9"><a></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 
-<img data-src="finalproject_files/figure-revealjs/unnamed-chunk-9-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
+<img data-src="finalproject_files/figure-revealjs/unnamed-chunk-15-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
 <section id="confusion-matrix-threshold-optimization-roc-curve" class="slide level2">
 <h2>2-6. Confusion Matrix, Threshold Optimization &amp; ROC Curve</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb9-2"><a></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span>
+<span id="cb9-3"><a></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="columns">
 <div class="column" style="width:50%;">
 <p><strong>Standard Threshold = 0.5</strong></p>
@@ -862,43 +946,30 @@ Product Cost OR (+$100): 0.8467 (-15.3%)</code></pre>
 </div>
 </div>
 <ul>
-<li><p><strong>Threshold Adjustment (<code>0.5</code></strong> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>): Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught, FNR reduced to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the naive benchmark (<code>39.79%</code>).</p></li>
-<li><p><strong>ROC Curve Comparison</strong>: <code>LogR1</code> (<code>0.734</code>), <code>LogR2</code> (<code>0.734</code>), and <code>LogR3a</code> (<code>0.731</code>) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve <strong>parsimony</strong> and significantly improve <strong>probability calibration</strong> at actionable decision thresholds (<code>0.5</code> and <code>0.4</code>).</p></li>
-<li><p><strong>Decisive Role of Discount</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount included, the curve shoots vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span>, catching over 40% of delays with near-zero false alarms.</p></li>
+<li><strong>Threshold (<code>0.5</code> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>)</strong>: Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>
+<li><strong>ROC Comparison</strong>: Overlapping curves (<code>AUC = 0.731–0.734</code>) show variable reduction and interaction terms in logR3a achieve <strong>parsimony</strong> and <strong>more accurate probability estimates</strong> (supported by a <strong>52.8 drop in Train Deviance</strong> and <strong>50.8 drop in AIC</strong>) without losing ranking power.</li>
+<li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
+<span id="cb10-2"><a></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
+<span id="cb10-3"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb10-4"><a></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span>
+<span id="cb10-5"><a></a></span>
+<span id="cb10-6"><a></a><span class="co"># Right: Multi-model ROC comparison (including model without discount)</span></span>
+<span id="cb10-7"><a></a>glm_no_disc <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">-</span> Discount_offered)</span>
+<span id="cb10-8"><a></a><span class="fu">ggroc</span>(<span class="fu">list</span>(<span class="at">LogR3a =</span> roc_logR3a, <span class="at">LogR1 =</span> roc_logR1, <span class="at">LogR2 =</span> roc_logR2, <span class="at">No_Disc =</span> roc_no_disc), <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb10-9"><a></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 <div class="cell quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img data-src="finalproject_files/figure-revealjs/unnamed-chunk-14-1.png" width="960"></p>
+<p><img data-src="finalproject_files/figure-revealjs/unnamed-chunk-21-1.png" width="960"></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img data-src="finalproject_files/figure-revealjs/unnamed-chunk-14-2.png" width="960"></p>
+<p><img data-src="finalproject_files/figure-revealjs/unnamed-chunk-21-2.png" width="960"></p>
 </div>
 </div>
-</div>
-</section>
-<section id="key-r-code-modeling-validation-testing" class="slide level2">
-<h2>2-7. Key R Code (Modeling, Validation &amp; Testing)</h2>
-<div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a><span class="co"># 1. Model Building &amp; Variable Selection </span></span>
-<span id="cb3-2"><a></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
-<span id="cb3-3"><a></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
-<span id="cb3-4"><a></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)      <span class="co"># Final selected model</span></span>
-<span id="cb3-5"><a></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment) <span class="co"># Alternative interaction (ns)</span></span>
-<span id="cb3-6"><a></a></span>
-<span id="cb3-7"><a></a><span class="co"># 2. Multicollinearity Check (VIF) &amp; 10-Fold Cross-Validation on Training Set </span></span>
-<span id="cb3-8"><a></a><span class="fu">vif</span>(LogR2)</span>
-<span id="cb3-9"><a></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb3-10"><a></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
-<span id="cb3-11"><a></a>cv_err  <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, LogR3a, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span>
-<span id="cb3-12"><a></a></span>
-<span id="cb3-13"><a></a><span class="co"># 3. Independent Test Set Evaluation &amp; Threshold Classification </span></span>
-<span id="cb3-14"><a></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb3-15"><a></a>roc_obj   <span class="ot">&lt;-</span> <span class="fu">roc</span>(test_data<span class="sc">$</span>Reached.on.Time_Y.N, prob_test, <span class="at">quiet =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb3-16"><a></a>auc_val   <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(roc_obj))</span>
-<span id="cb3-17"><a></a></span>
-<span id="cb3-18"><a></a>pred_04   <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)  <span class="co"># Optimized alert threshold</span></span>
-<span id="cb3-19"><a></a><span class="fu">table</span>(<span class="at">Predicted =</span> pred_04, <span class="at">Actual =</span> test_data<span class="sc">$</span>Reached.on.Time_Y.N)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section></section>
 <section>
@@ -909,6 +980,7 @@ Product Cost OR (+$100): 0.8467 (-15.3%)</code></pre>
 <section id="question-1" class="slide level2">
 <h2>3-1.Question</h2>
 <p>What variables increase the number of Customer care calls?</p>
+<p>(<code>Customer_care_calls</code> Predicting)</p>
 </section>
 <section id="assumption" class="slide level2">
 <h2>3-2.Assumption</h2>
@@ -1061,11 +1133,265 @@ Expected change in customer care calls for every 100-unit (NT$100) increase in p
 </div>
 </div>
 </section></section>
+<section>
 <section id="result" class="title-slide slide level1 center">
 <h1>4.Result</h1>
 
 </section>
-
+<section id="same-variable-across-the-three-models" class="slide level2">
+<h2>4-1. Same Variable Across the Three Models</h2>
+<p>Estimate (p-value) from the full candidate model of each stage (LinR1, LogR1, PR1); <code>*</code> = p &lt; 0.05. Scales differ: log-discount, log-odds of delay, log call rate.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 19%">
+<col style="width: 17%">
+<col style="width: 19%">
+<col style="width: 18%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Linear</th>
+<th style="text-align: left;">Logistic</th>
+<th style="text-align: left;">Poisson</th>
+<th style="text-align: left;">Consistency</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Weight_in_gms</td>
+<td style="text-align: left;">-0.000258 (p &lt;2e-16) *</td>
+<td style="text-align: left;">-0.000233 (p &lt;2e-16) *</td>
+<td style="text-align: left;">-4.89e-05 (p &lt;2e-16) *</td>
+<td style="text-align: left;">Same direction, all significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cost_of_the_Product</td>
+<td style="text-align: left;">-0.0035 (p &lt;2e-16) *</td>
+<td style="text-align: left;">-0.00205 (p = 0.000567) *</td>
+<td style="text-align: left;">0.0014 (p &lt;2e-16) *</td>
+<td style="text-align: left;">Opposite directions</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prior_purchases</td>
+<td style="text-align: left;">-0.088 (p &lt;2e-16) *</td>
+<td style="text-align: left;">-0.0727 (p = 6.59e-05) *</td>
+<td style="text-align: left;">0.0168 (p = 1.16e-05) *</td>
+<td style="text-align: left;">Opposite directions</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Customer_rating</td>
+<td style="text-align: left;">0.00217 (p = 0.783)</td>
+<td style="text-align: left;">0.0127 (p = 0.491)</td>
+<td style="text-align: left;">not in model</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Product_importancemedium</td>
+<td style="text-align: left;">0.052 (p = 0.0268) *</td>
+<td style="text-align: left;">0.0174 (p = 0.749)</td>
+<td style="text-align: left;">-0.00488 (p = 0.681)</td>
+<td style="text-align: left;">Same direction, some significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Product_importancehigh</td>
+<td style="text-align: left;">0.176 (p = 2.53e-05) *</td>
+<td style="text-align: left;">0.245 (p = 0.014) *</td>
+<td style="text-align: left;">-0.0219 (p = 0.313)</td>
+<td style="text-align: left;">Same direction, some significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mode_of_ShipmentRoad</td>
+<td style="text-align: left;">not in model</td>
+<td style="text-align: left;">0.00193 (p = 0.983)</td>
+<td style="text-align: left;">-0.00861 (p = 0.663)</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mode_of_ShipmentShip</td>
+<td style="text-align: left;">not in model</td>
+<td style="text-align: left;">-0.00448 (p = 0.95)</td>
+<td style="text-align: left;">-0.0193 (p = 0.215)</td>
+<td style="text-align: left;">Not significant</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Customer_care_calls</td>
+<td style="text-align: left;">not in model</td>
+<td style="text-align: left;">-0.12 (p = 3.09e-06) *</td>
+<td style="text-align: left;">outcome</td>
+<td style="text-align: left;">One model only (sig.)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discount_offered</td>
+<td style="text-align: left;">outcome</td>
+<td style="text-align: left;">0.111 (p &lt;2e-16) *</td>
+<td style="text-align: left;">-0.00335 (p &lt;2e-16) *</td>
+<td style="text-align: left;">Opposite directions</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="effect-sizes-on-a-common-scale" class="slide level2">
+<h2>4-2. Effect Sizes on a Common Scale</h2>
+<p>Multiplicative effect with Wald 95% CI: Linear (LinR2) = ratio of expected discount; Logistic (LogR2) = odds ratio of delay; Poisson (PR1) = rate ratio of calls.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 21%">
+<col style="width: 19%">
+<col style="width: 21%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: left;">Unit</th>
+<th style="text-align: left;">Linear: discount ratio</th>
+<th style="text-align: left;">Logistic: odds ratio</th>
+<th style="text-align: left;">Poisson: rate ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Weight_in_gms</td>
+<td style="text-align: left;">per +1,000 g</td>
+<td style="text-align: left;">0.772 [0.762, 0.783]</td>
+<td style="text-align: left;">0.793 [0.763, 0.823]</td>
+<td style="text-align: left;">0.952 [0.945, 0.960]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Cost_of_the_Product</td>
+<td style="text-align: left;">per +NT$100</td>
+<td style="text-align: left;">0.705 [0.673, 0.738]</td>
+<td style="text-align: left;">0.817 [0.727, 0.918]</td>
+<td style="text-align: left;">1.150 [1.123, 1.178]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Prior_purchases</td>
+<td style="text-align: left;">per +1 purchase</td>
+<td style="text-align: left;">0.916 [0.902, 0.929]</td>
+<td style="text-align: left;">0.930 [0.897, 0.964]</td>
+<td style="text-align: left;">1.017 [1.009, 1.025]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discount_offered</td>
+<td style="text-align: left;">per +1 discount unit</td>
+<td style="text-align: left;">outcome</td>
+<td style="text-align: left;">1.118 [1.106, 1.129]</td>
+<td style="text-align: left;">0.997 [0.996, 0.997]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Customer_care_calls</td>
+<td style="text-align: left;">per +1 call</td>
+<td style="text-align: left;">not in model</td>
+<td style="text-align: left;">0.887 [0.843, 0.932]</td>
+<td style="text-align: left;">outcome</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Product_importancehigh</td>
+<td style="text-align: left;">high vs low</td>
+<td style="text-align: left;">1.193 [1.099, 1.295]</td>
+<td style="text-align: left;">1.280 [1.053, 1.556]</td>
+<td style="text-align: left;">0.978 [0.938, 1.021]</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="interaction-terms-in-each-stage" class="slide level2">
+<h2>4-3. Interaction Terms in Each Stage</h2>
+<p>Wald p-value of the term and likelihood-ratio test (LRT) against the same model without the interaction.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top" style="width:100%;">
+<colgroup>
+<col style="width: 15%">
+<col style="width: 42%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 8%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: left;">Term</th>
+<th style="text-align: left;">Estimate</th>
+<th style="text-align: left;">Wald_p</th>
+<th style="text-align: right;">LRT_df</th>
+<th style="text-align: left;">LRT_p</th>
+<th style="text-align: right;">Delta_AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">LogR3a vs LogR2</td>
+<td style="text-align: left;">Discount_offered:Weight_in_gms</td>
+<td style="text-align: left;">-2.99e-05</td>
+<td style="text-align: left;">3.77e-12</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: left;">3.67e-13</td>
+<td style="text-align: right;">-50.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">LogR3b vs LogR2</td>
+<td style="text-align: left;">Discount_offered:Mode_of_ShipmentRoad</td>
+<td style="text-align: left;">-0.0116</td>
+<td style="text-align: left;">0.523</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">0.98</td>
+<td style="text-align: right;">7.6</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">LogR3b vs LogR2</td>
+<td style="text-align: left;">Discount_offered:Mode_of_ShipmentShip</td>
+<td style="text-align: left;">-0.00734</td>
+<td style="text-align: left;">0.624</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">0.98</td>
+<td style="text-align: right;">7.6</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PR3 vs PR1</td>
+<td style="text-align: left;">Cost_of_the_Product:Product_importancemedium</td>
+<td style="text-align: left;">-0.000271</td>
+<td style="text-align: left;">0.271</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.144</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PR3 vs PR1</td>
+<td style="text-align: left;">Cost_of_the_Product:Product_importancehigh</td>
+<td style="text-align: left;">-0.00086</td>
+<td style="text-align: left;">0.0636</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: left;">0.144</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="what-the-three-models-do-and-do-not-connect" class="slide level2">
+<h2>4-4. What the Three Models Do and Do Not Connect</h2>
+<ul>
+<li>The three models are estimated <strong>separately</strong> on the same 70/30 split; no model uses another model’s prediction as an input.</li>
+<li><code>Discount_offered</code>: outcome in Stage 1, predictor in Stages 2 and 3.</li>
+<li><code>Customer_care_calls</code>: predictor in Stage 2, outcome in Stage 3.</li>
+<li><code>Reached.on.Time_Y.N</code>: outcome in Stage 2 only; <strong>not</strong> a predictor in <code>PR1</code>–<code>PR3</code>.</li>
+</ul>
+</section></section>
 <section id="conclusion" class="title-slide slide level1 center">
 <h1>5.Conclusion</h1>
 

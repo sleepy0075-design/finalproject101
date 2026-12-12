@@ -11,7 +11,7 @@
 
 <meta name="author" content="caimengjun" />
 
-<meta name="date" content="2026-12-11" />
+<meta name="date" content="2026-12-12" />
 
 <title>02_logistic_regression.R</title>
 
@@ -352,7 +352,7 @@ display: none;
 
 <h1 class="title toc-ignore">02_logistic_regression.R</h1>
 <h4 class="author">caimengjun</h4>
-<h4 class="date">2026-12-11</h4>
+<h4 class="date">2026-12-12</h4>
 
 </div>
 
@@ -454,10 +454,11 @@ summary(LogR2)</code></pre>
 ## 
 ## Number of Fisher Scoring iterations: 6</code></pre>
 <pre class="r"><code># 3. 檢查精簡模型 (LogR2) 的多重共線性 (VIF &lt; 5 代表無共線性問題)
-cat(&quot;\n=== LogR2VIF 檢定 ===\n&quot;)</code></pre>
+cat(&quot;\n=== LogR2 VIF 檢定 ===\n&quot;)</code></pre>
 <pre><code>## 
-## === LogR2VIF 檢定 ===</code></pre>
-<pre class="r"><code>print(vif(LogR2))</code></pre>
+## === LogR2 VIF 檢定 ===</code></pre>
+<pre class="r"><code>vif_logR2 &lt;- vif(LogR2)
+print(vif_logR2)</code></pre>
 <pre><code>##                         GVIF Df GVIF^(1/(2*Df))
 ## Customer_care_calls 1.317200  1        1.147694
 ## Cost_of_the_Product 1.203054  1        1.096838
@@ -465,6 +466,22 @@ cat(&quot;\n=== LogR2VIF 檢定 ===\n&quot;)</code></pre>
 ## Product_importance  1.025393  2        1.006289
 ## Discount_offered    1.031973  1        1.015861
 ## Weight_in_gms       1.413275  1        1.188813</code></pre>
+<pre class="r"><code># 【整合進 QMD 表格 2-2】直接沿用 vif_logR2 整理成表格物件
+vif_tbl &lt;- data.frame(
+  Variable      = rownames(vif_logR2),
+  GVIF          = round(vif_logR2[, 1], 4),
+  Df            = vif_logR2[, 2],
+  Adjusted_GVIF = round(vif_logR2[, 3], 4),
+  row.names     = NULL
+)
+vif_tbl</code></pre>
+<pre><code>##              Variable   GVIF Df Adjusted_GVIF
+## 1 Customer_care_calls 1.3172  1        1.1477
+## 2 Cost_of_the_Product 1.2031  1        1.0968
+## 3     Prior_purchases 1.0975  1        1.0476
+## 4  Product_importance 1.0254  2        1.0063
+## 5    Discount_offered 1.0320  1        1.0159
+## 6       Weight_in_gms 1.4133  1        1.1888</code></pre>
 <pre class="r"><code># 4. 商業單位勝算比 (Odds Ratio) 換算 (以精簡模型主效果為例)
 exp(coef(LogR2))</code></pre>
 <pre><code>##              (Intercept)      Customer_care_calls      Cost_of_the_Product 
@@ -538,15 +555,22 @@ summary(LogR3a)</code></pre>
 ##                      1.2342678                      0.9999550 
 ## Discount_offered:Weight_in_gms 
 ##                      0.9999701</code></pre>
-<pre class="r"><code>or_weight_1kg &lt;- exp(coef(LogR3a)[&quot;Weight_in_gms&quot;] * 1000)
-or_cost_100   &lt;- exp(coef(LogR3a)[&quot;Cost_of_the_Product&quot;] * 100)
+<pre class="r"><code># 【整合進 QMD 表格 2-4】直接沿用 LogR3a 結果計算條件勝算比與係數總表
+b_disc      &lt;- coef(LogR3a)[&quot;Discount_offered&quot;]
+b_int       &lt;- coef(LogR3a)[&quot;Discount_offered:Weight_in_gms&quot;]
+or_disc_1kg &lt;- exp(b_disc + b_int * 1000)
+or_disc_5kg &lt;- exp(b_disc + b_int * 5000)
+or_cost_100 &lt;- exp(coef(LogR3a)[&quot;Cost_of_the_Product&quot;] * 100)
+
 cat(&quot;\n=== 商業單位勝算比換算 (LogR3a) ===\n&quot;)</code></pre>
 <pre><code>## 
 ## === 商業單位勝算比換算 (LogR3a) ===</code></pre>
-<pre class="r"><code>cat(sprintf(&quot;重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n&quot;, or_weight_1kg))</code></pre>
-<pre><code>## 重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: 0.9560 倍</code></pre>
-<pre class="r"><code>cat(sprintf(&quot;商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n&quot;, or_cost_100))</code></pre>
-<pre><code>## 商品成本每增加 100 元，延遲勝算變為原來的: 0.8467 倍</code></pre>
+<pre class="r"><code>cat(sprintf(&quot;1kg 輕量商品折扣每增 1%%，延遲勝算變為原來的: %.4f 倍 (+19.8%%)\n&quot;, or_disc_1kg))</code></pre>
+<pre><code>## 1kg 輕量商品折扣每增 1%，延遲勝算變為原來的: 1.1979 倍 (+19.8%)</code></pre>
+<pre class="r"><code>cat(sprintf(&quot;5kg 重量商品折扣每增 1%%，延遲勝算變為原來的: %.4f 倍 (+6.3%%)\n&quot;, or_disc_5kg))</code></pre>
+<pre><code>## 5kg 重量商品折扣每增 1%，延遲勝算變為原來的: 1.0630 倍 (+6.3%)</code></pre>
+<pre class="r"><code>cat(sprintf(&quot;商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍 (-15.3%%)\n&quot;, or_cost_100))</code></pre>
+<pre><code>## 商品成本每增加 100 元，延遲勝算變為原來的: 0.8467 倍 (-15.3%)</code></pre>
 <pre class="r"><code># 模型 3b：檢驗「折扣 × 運輸方式」加乘效應 (依據階層原則保留 Mode_of_Shipment 主效果)
 LogR3b &lt;- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)
 summary(LogR3b)</code></pre>
@@ -628,6 +652,114 @@ cat(&quot;\n=== 商業單位勝算比換算 (LogR3b) ===\n&quot;)</code></pre>
 <pre><code>## 重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: 0.7925 倍</code></pre>
 <pre class="r"><code>cat(sprintf(&quot;商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n&quot;, or_cost_100))</code></pre>
 <pre><code>## 商品成本每增加 100 元，延遲勝算變為原來的: 0.8175 倍</code></pre>
+<pre class="r"><code># 【QMD 表格物件】整理四大候選模型係數與 p-value 並排比較表 (2-2)
+fmt_coef &lt;- function(mod) {
+  s &lt;- summary(mod)$coefficients
+  est &lt;- ifelse(abs(s[, 1]) &lt; 0.001, sprintf(&quot;%.2e&quot;, s[, 1]), sprintf(&quot;%.4f&quot;, s[, 1]))
+  pval &lt;- s[, 4]
+  stars &lt;- ifelse(pval &lt; 0.001, &quot;***&quot;,
+                  ifelse(pval &lt; 0.01,  &quot;**&quot;,
+                         ifelse(pval &lt; 0.05,  &quot;*&quot;, &quot;&quot;)))
+  p_str &lt;- ifelse(pval &lt; 0.001, &quot;&lt;0.001&quot;, sprintf(&quot;%.3f&quot;, pval))
+  res &lt;- sprintf(&quot;%s (p=%s %s)&quot;, est, p_str, stars)
+  res &lt;- gsub(&quot; \\)&quot;, &quot;)&quot;, res)
+  names(res) &lt;- rownames(s)
+  return(res)
+}
+
+c1 &lt;- fmt_coef(LogR1); c2 &lt;- fmt_coef(LogR2); c3a &lt;- fmt_coef(LogR3a); c3b &lt;- fmt_coef(LogR3b)
+all_terms &lt;- unique(c(names(c1), names(c3a), names(c3b)))
+
+comp_tbl &lt;- data.frame(
+  Variable         = all_terms,
+  LogR1_Full       = ifelse(all_terms %in% names(c1),  c1[all_terms],  &quot;—&quot;),
+  LogR2_Reduced    = ifelse(all_terms %in% names(c2),  c2[all_terms],  &quot;—&quot;),
+  LogR3a_Disc_Wt   = ifelse(all_terms %in% names(c3a), c3a[all_terms], &quot;—&quot;),
+  LogR3b_Disc_Mode = ifelse(all_terms %in% names(c3b), c3b[all_terms], &quot;—&quot;),
+  row.names        = NULL
+)
+comp_tbl</code></pre>
+<pre><code>##                                 Variable               LogR1_Full
+## 1                            (Intercept)    1.3536 (p=&lt;0.001 ***)
+## 2                       Warehouse_blockB         0.1037 (p=0.250)
+## 3                       Warehouse_blockC         0.0655 (p=0.467)
+## 4                       Warehouse_blockD         0.0648 (p=0.467)
+## 5                       Warehouse_blockF         0.0143 (p=0.855)
+## 6                   Mode_of_ShipmentRoad         0.0019 (p=0.983)
+## 7                   Mode_of_ShipmentShip        -0.0045 (p=0.950)
+## 8                    Customer_care_calls   -0.1199 (p=&lt;0.001 ***)
+## 9                        Customer_rating         0.0127 (p=0.491)
+## 10                   Cost_of_the_Product   -0.0021 (p=&lt;0.001 ***)
+## 11                       Prior_purchases   -0.0727 (p=&lt;0.001 ***)
+## 12              Product_importancemedium         0.0174 (p=0.749)
+## 13                Product_importancehigh       0.2453 (p=0.014 *)
+## 14                               GenderM         0.0119 (p=0.818)
+## 15                      Discount_offered    0.1112 (p=&lt;0.001 ***)
+## 16                         Weight_in_gms -2.33e-04 (p=&lt;0.001 ***)
+## 17        Discount_offered:Weight_in_gms                        —
+## 18 Discount_offered:Mode_of_ShipmentRoad                        —
+## 19 Discount_offered:Mode_of_ShipmentShip                        —
+##               LogR2_Reduced           LogR3a_Disc_Wt         LogR3b_Disc_Mode
+## 1     1.4322 (p=&lt;0.001 ***)      0.6700 (p=0.005 **)    1.3920 (p=&lt;0.001 ***)
+## 2                         —                        —                        —
+## 3                         —                        —                        —
+## 4                         —                        —                        —
+## 5                         —                        —                        —
+## 6                         —                        —         0.0759 (p=0.609)
+## 7                         —                        —         0.0420 (p=0.725)
+## 8    -0.1202 (p=&lt;0.001 ***)   -0.1144 (p=&lt;0.001 ***)   -0.1206 (p=&lt;0.001 ***)
+## 9                         —                        —                        —
+## 10   -0.0020 (p=&lt;0.001 ***)     -0.0017 (p=0.005 **)   -0.0020 (p=&lt;0.001 ***)
+## 11   -0.0728 (p=&lt;0.001 ***)   -0.0668 (p=&lt;0.001 ***)   -0.0728 (p=&lt;0.001 ***)
+## 12         0.0183 (p=0.736)         0.0139 (p=0.799)         0.0183 (p=0.737)
+## 13       0.2469 (p=0.013 *)       0.2188 (p=0.028 *)       0.2480 (p=0.013 *)
+## 14                        —                        —                        —
+## 15    0.1112 (p=&lt;0.001 ***)    0.2105 (p=&lt;0.001 ***)    0.1181 (p=&lt;0.001 ***)
+## 16 -2.32e-04 (p=&lt;0.001 ***)      -4.50e-05 (p=0.168) -2.33e-04 (p=&lt;0.001 ***)
+## 17                        — -2.99e-05 (p=&lt;0.001 ***)                        —
+## 18                        —                        —        -0.0116 (p=0.523)
+## 19                        —                        —        -0.0073 (p=0.624)</code></pre>
+<pre class="r"><code># 【QMD 表格物件】整理最終模型 LogR3a 統計檢定表與商業情境條件勝算比表 (2-4)
+s3a &lt;- summary(LogR3a)$coefficients
+or3a &lt;- exp(coef(LogR3a))
+tbl_3a &lt;- data.frame(
+  Variable   = rownames(s3a),
+  Estimate   = ifelse(abs(s3a[, 1]) &lt; 0.001, sprintf(&quot;%.3e&quot;, s3a[, 1]), sprintf(&quot;%.4f&quot;, s3a[, 1])),
+  Std_Error  = ifelse(abs(s3a[, 2]) &lt; 0.001, sprintf(&quot;%.3e&quot;, s3a[, 2]), sprintf(&quot;%.4f&quot;, s3a[, 2])),
+  z_value    = sprintf(&quot;%.3f&quot;, s3a[, 3]),
+  p_value    = ifelse(s3a[, 4] &lt; 0.001, sprintf(&quot;%.2e ***&quot;, s3a[, 4]),
+                      ifelse(s3a[, 4] &lt; 0.05,  sprintf(&quot;%.4f *&quot;, s3a[, 4]), sprintf(&quot;%.4f (ns)&quot;, s3a[, 4]))),
+  Odds_Ratio = sprintf(&quot;%.4f&quot;, or3a),
+  row.names  = NULL
+)
+
+cond_tbl &lt;- data.frame(
+  Scenario = c(
+    &quot;Discount (+1%) at Lightweight 1kg (1,000g)&quot;,
+    &quot;Discount (+1%) at Heavyweight 5kg (5,000g)&quot;,
+    &quot;Product Cost (+$100)&quot;
+  ),
+  Conditional_OR = sprintf(&quot;%.4f&quot;, c(
+    exp(b_disc + b_int * 1000),
+    exp(b_disc + b_int * 5000),
+    exp(coef(LogR3a)[&quot;Cost_of_the_Product&quot;] * 100)
+  )),
+  Odds_Change = c(
+    &quot;+19.8% (36.9x at 20% discount)&quot;,
+    &quot;+6.3% (buffered by weight)&quot;,
+    &quot;-15.3% (higher priority)&quot;
+  ),
+  row.names = NULL
+)
+cond_tbl</code></pre>
+<pre><code>##                                     Scenario Conditional_OR
+## 1 Discount (+1%) at Lightweight 1kg (1,000g)         1.1979
+## 2 Discount (+1%) at Heavyweight 5kg (5,000g)         1.0630
+## 3                       Product Cost (+$100)         0.8467
+##                      Odds_Change
+## 1 +19.8% (36.9x at 20% discount)
+## 2     +6.3% (buffered by weight)
+## 3       -15.3% (higher priority)</code></pre>
 <pre class="r"><code># ==============================================================================
 # 三、 階段一（選模）：訓練集配適度與 10-Fold Cross-Validation 比較表
 # ==============================================================================
@@ -739,15 +871,17 @@ benchmark_err &lt;- min(prior_table) / sum(prior_table)
 cat(sprintf(&quot;\n=== Prior Benchmark (全猜會延遲的錯誤率): %.2f%% ===\n&quot;, benchmark_err * 100))</code></pre>
 <pre><code>## 
 ## === Prior Benchmark (全猜會延遲的錯誤率): 39.79% ===</code></pre>
-<pre class="r"><code># 建立混淆矩陣與兩類錯誤率計算函數
+<pre class="r"><code># 【整合進 QMD 表格 2-6】改寫 Confusion_Matrix() 使其同時印出報表並回傳表格物件
 Confusion_Matrix &lt;- function(thresh) {
   pred &lt;- ifelse(prob_test &gt;= thresh, 1, 0) 
   
-  pred_fac &lt;- factor(pred, levels = c(0, 1), labels = c(&quot;OnTime(0)&quot;, &quot;Delayed(1)&quot;))
-  act_fac  &lt;- factor(actual, levels = c(0, 1), labels = c(&quot;OnTime(0)&quot;, &quot;Delayed(1)&quot;))
+  pred_fac &lt;- factor(pred, levels = c(0, 1), labels = c(&quot;Pred: OnTime(0)&quot;, &quot;Pred: Delayed(1)&quot;))
+  act_fac  &lt;- factor(actual, levels = c(0, 1), labels = c(&quot;True: OnTime(0)&quot;, &quot;True: Delayed(1)&quot;))
   
-  cm &lt;- table(Predicted = pred_fac, True_Status = act_fac)
+  cm &lt;- table(pred_fac, act_fac)
   cm_with_total &lt;- addmargins(cm)
+  rownames(cm_with_total)[3] &lt;- &quot;Total&quot;
+  colnames(cm_with_total)[3] &lt;- &quot;Total&quot;
   
   TN &lt;- cm[1, 1]; FN &lt;- cm[1, 2]
   FP &lt;- cm[2, 1]; TP &lt;- cm[2, 2]
@@ -763,30 +897,56 @@ Confusion_Matrix &lt;- function(thresh) {
   cat(sprintf(&quot;Overall Misclassification Rate : %.2f%% (vs Benchmark %.2f%%)\n&quot;, overall_err * 100, benchmark_err * 100))
   cat(sprintf(&quot;False Positive Rate (Type 1) : %.2f%% (Specificity = %.2f%%)\n&quot;, FPR * 100, TNR * 100))
   cat(sprintf(&quot;False Negative Rate (Type 2) : %.2f%% (Sensitivity = %.2f%%)\n&quot;, FNR * 100, TPR * 100))
+  
+  invisible(list(
+    cm      = cm_with_total,
+    metrics = sprintf(&quot;%.2f%%&quot;, c(overall_err, TPR, TNR, FPR, FNR) * 100)
+  ))
 }
 
-Confusion_Matrix(0.5)</code></pre>
+res_05 &lt;- Confusion_Matrix(0.5)</code></pre>
 <pre><code>## 
 ## ====== Final Model (LogR3a) | Threshold = 0.5 ======
-##             True_Status
-## Predicted    OnTime(0) Delayed(1)  Sum
-##   OnTime(0)        905        729 1634
-##   Delayed(1)       408       1258 1666
-##   Sum             1313       1987 3300
+##                   act_fac
+## pred_fac           True: OnTime(0) True: Delayed(1) Total
+##   Pred: OnTime(0)              905              729  1634
+##   Pred: Delayed(1)             408             1258  1666
+##   Total                       1313             1987  3300
 ## Overall Misclassification Rate : 34.45% (vs Benchmark 39.79%)
 ## False Positive Rate (Type 1) : 31.07% (Specificity = 68.93%)
 ## False Negative Rate (Type 2) : 36.69% (Sensitivity = 63.31%)</code></pre>
-<pre class="r"><code>Confusion_Matrix(0.4)</code></pre>
+<pre class="r"><code>res_04 &lt;- Confusion_Matrix(0.4)</code></pre>
 <pre><code>## 
 ## ====== Final Model (LogR3a) | Threshold = 0.4 ======
-##             True_Status
-## Predicted    OnTime(0) Delayed(1)  Sum
-##   OnTime(0)        278        218  496
-##   Delayed(1)      1035       1769 2804
-##   Sum             1313       1987 3300
+##                   act_fac
+## pred_fac           True: OnTime(0) True: Delayed(1) Total
+##   Pred: OnTime(0)              278              218   496
+##   Pred: Delayed(1)            1035             1769  2804
+##   Total                       1313             1987  3300
 ## Overall Misclassification Rate : 37.97% (vs Benchmark 39.79%)
 ## False Positive Rate (Type 1) : 78.83% (Specificity = 21.17%)
 ## False Negative Rate (Type 2) : 10.97% (Sensitivity = 89.03%)</code></pre>
+<pre class="r"><code>cm_05_tbl   &lt;- res_05$cm
+cm_04_tbl   &lt;- res_04$cm
+metrics_tbl &lt;- data.frame(
+  Metric = c(
+    &quot;Overall Error (vs 39.79% Benchmark)&quot;,
+    &quot;Sensitivity / TPR (Delayed Caught)&quot;,
+    &quot;Specificity / TNR (On-Time Caught)&quot;,
+    &quot;False Positive Rate (Type 1)&quot;,
+    &quot;False Negative Rate (Type 2)&quot;
+  ),
+  `Threshold = 0.5` = res_05$metrics,
+  `Threshold = 0.4` = res_04$metrics,
+  check.names = FALSE
+)
+metrics_tbl</code></pre>
+<pre><code>##                                Metric Threshold = 0.5 Threshold = 0.4
+## 1 Overall Error (vs 39.79% Benchmark)          34.45%          37.97%
+## 2  Sensitivity / TPR (Delayed Caught)          63.31%          89.03%
+## 3  Specificity / TNR (On-Time Caught)          68.93%          21.17%
+## 4        False Positive Rate (Type 1)          31.07%          78.83%
+## 5        False Negative Rate (Type 2)          36.69%          10.97%</code></pre>
 <pre class="r"><code># ==============================================================================
 # 六、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
 # ==============================================================================
@@ -895,7 +1055,7 @@ logR_p2</code></pre>
 <pre class="r"><code>ggsave(&quot;02_logistic_regression_p2_roc_curve.png&quot;, plot = logR_p2, width = 6.67, height = 5.33, dpi = 300)
 
 # ==============================================================================
-# 七、 進階視覺化：多模型 ROC Curve 比較圖 (呼應講義 Ch4 p.35)
+# 七、 進階視覺化：多模型 ROC Curve 比較圖 
 # ==============================================================================
 
 # 1. 計算各模型的 ROC 物件

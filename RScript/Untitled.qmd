@@ -1,0 +1,315 @@
+---
+title: "Final Project"
+format:
+  revealjs:
+    scrollable: true
+    smaller: true
+---
+
+```{r}
+#| label: load-script
+#| include: false
+
+library(knitr)
+
+# 把第二個人的所有變數關進 env2 盒子裡
+env2 <- new.env()
+source("02_logistic_regression.R", local = env2)
+# 呼叫方式：env2\$logR_p1、env2\(logR_p2、env2\)logR_p3、env2\(logR_p4、env2\)cv_res
+```
+
+# 2.Logistic Regression
+
+## 2-1. Question
+
+What variables increase the risk of order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`), and is there an interaction between **discount and product weight**?
+
+## 2-2. Candidate Models & Multicollinearity Check
+
+- **LogR1**: Full model (10 candidate variables)
+- **LogR2**: Reduced model (6 significant variables after removing `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+- **LogR3a**: `LogR2` + interaction (`Discount_offered:Weight_in_gms`, $p = 3.77 \times 10^{-12}$ \*\*\*)
+- **LogR3b**: `LogR2` + interaction (`Discount_offered * Mode_of_Shipment`, insignificant with $p > 0.52$)
+
+**Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
+
+```{r}
+#| echo: false
+kable(env2[["comp_tbl"]], col.names = c("Variable", "LogR1 (Full)", "LogR2 (Reduced)", "LogR3a (Disc × Wt)", "LogR3b (Disc × Mode)"))
+```
+
+**Multicollinearity Check (VIF)**:
+
+- All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity among main effects.
+
+```{r}
+#| echo: false
+kable(env2[["vif_tbl"]], col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align = c("l", "r", "c", "r"))
+```
+
+## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+
+- **Step 1 — Objective Selection on Training Set (**$n = 7,699$): To prevent data leakage and overfitting, models were compared strictly within the training data. **`LogR3a` is selected** as our final model for achieving the lowest **Train AIC (`8444.4`)** and lowest **10-Fold CV Error (`36.19%` at 0.5 threshold)**.
+- **Step 2 — Independent Test Validation (**$n = 3,300$): Evaluating `LogR3a` on the unseen test set confirms its strong generalization performance, achieving the lowest **Test Error (`34.45%`)** at the standard `0.5` threshold.
+
+**Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
+
+```{r}
+#| echo: false
+kable(env2[["train_comparison"]])
+```
+
+<br>
+
+**Step 2: Independent Test Set Validation Table**
+
+```{r}
+#| echo: false
+kable(env2[["test_comparison"]])
+```
+
+## 2-4. Interpretation of Log-Odds (`LogR3a`)
+
+Formula: $\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})$
+
+**Statistical Evidence (`LogR3a` Coefficients,** $z$-values, $p$-values & Odds Ratios):
+
+```{r}
+#| echo: false
+kable(env2[["tbl_3a"]], col.names = c("Variable", "Estimate (β)", "Std. Error", "z value", "p-value", "Odds Ratio (e^β)"), align = c("l", "r", "r", "r", "r", "r"))
+```
+
+<br>
+
+**Conditional Odds Ratios (Business Units):**
+
+```{r}
+#| echo: false
+kable(env2[["cond_tbl"]], col.names = c("Business Unit Scenario", "Odds Ratio", "Impact on Delay Odds"), align = c("l", "r", "l"))
+```
+
+<br>
+
+- **Interaction (`Discount × Weight`)**: Significant negative interaction ($\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}$), while `Weight_in_gms` main effect becomes insignificant ($\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680$). Weight alone does not cause delays—**lightweight + high-discount** orders drive warehouse bottlenecks.
+- **Conditional Discount Effect**: Each +1% discount increases delay odds by **+19.8%** for **1kg** items (surging **36.9x** at 20% discount), vs. only **+6.3%** for **5kg** heavy items.
+- **Other Significant Factors**: High product importance increases delay odds (**+24.5%**, $\text{OR} = 1.2445$), while customer care calls ($\text{OR} = 0.8919$), prior purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
+
+## 2-5. Interaction Visualization (`LogR3a`)
+
+- **Divergence Beyond 5% Discount**: Confidence intervals (95% CI) separate completely once discount exceeds **5%**.
+- **Risk Surge**: **1kg lightweight items** exceed the `0.5` delay threshold at just **2%–3% discount** and surpass **95% delay probability** at 20% discount, whereas **5kg heavy items** buffer the promotional surge.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-asp: 0.75
+print(env2[["logR_p4"]])
+```
+
+## 2-6. Confusion Matrix, Threshold Optimization & ROC Curve
+
+::::: columns
+::: {.column width="50%"}
+**Standard Threshold = 0.5**
+
+```{r}
+#| echo: false
+kable(env2[["cm_05_tbl"]])
+```
+:::
+
+::: {.column width="50%"}
+**Business Alert Threshold = 0.4**
+
+```{r}
+#| echo: false
+kable(env2[["cm_04_tbl"]])
+```
+:::
+:::::
+
+<br>
+
+```{r}
+#| echo: false
+kable(env2[["metrics_tbl"]], align = c("l", "r", "r"))
+```
+
+<br>
+
+- **Threshold Adjustment (`0.5`** $\rightarrow$ `0.4`): Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught, FNR reduced to `10.97%`) while keeping Test Error (`37.97%`) below the naive benchmark (`39.79%`).
+
+- **ROC Curve Comparison**: `LogR1` (`0.734`), `LogR2` (`0.734`), and `LogR3a` (`0.731`) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve **parsimony** and significantly improve **probability calibration** at actionable decision thresholds (`0.5` and `0.4`).
+
+- **Decisive Role of Discount**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount included, the curve shoots vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$, catching over 40% of delays with near-zero false alarms.
+
+```{r}
+#| echo: false
+#| layout-ncol: 2
+#| fig-asp: 0.8
+print(env2[["logR_p1"]])
+print(env2[["logR_p3"]])
+```
+
+## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+
+- **Step 1 — Objective Selection on Training Set (**$n = 7,699$): To prevent data leakage and overfitting, models were compared strictly within the training data. **`LogR3a` is selected** as our final model for achieving the lowest **Train AIC (`8444.4`)** and lowest **10-Fold CV Error (`36.19%` at 0.5 threshold)**.
+- **Step 2 — Independent Test Validation (**$n = 3,300$): Evaluating `LogR3a` on the unseen test set confirms its strong generalization performance, achieving the lowest **Test Error (`34.45%`)** at the standard `0.5` threshold.
+
+```{r}
+#| echo: false
+t_train <- env2[["train_comparison"]]
+t_test  <- env2[["test_comparison"]]
+```
+
+**Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
+
+```{r}
+#| echo: false
+kable(t_train)
+```
+
+**Step 2: Independent Test Set Validation Table**
+
+```{r}
+#| echo: false
+kable(t_test)
+```
+
+## 2-4. Interpretation of Log-Odds (`LogR3a`)
+
+Formula: $\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})$
+
+**Statistical Evidence (`LogR3a` Coefficients,** $z$-values, $p$-values & Odds Ratios):
+
+```{r}
+#| echo: false
+tbl_3a <- with(env2, {
+  s3a <- summary(LogR3a)$coefficients
+  or3a <- exp(coef(LogR3a))
+  data.frame(
+    Variable = rownames(s3a),
+    Estimate = ifelse(abs(s3a[, 1]) < 0.001, sprintf("%.3e", s3a[, 1]), sprintf("%.4f", s3a[, 1])),
+    Std_Error = ifelse(abs(s3a[, 2]) < 0.001, sprintf("%.3e", s3a[, 2]), sprintf("%.4f", s3a[, 2])),
+    z_value = sprintf("%.3f", s3a[, 3]),
+    p_value = ifelse(s3a[, 4] < 0.001, sprintf("%.2e ***", s3a[, 4]),
+                     ifelse(s3a[, 4] < 0.05,  sprintf("%.4f *", s3a[, 4]), sprintf("%.4f (ns)", s3a[, 4]))),
+    Odds_Ratio = sprintf("%.4f", or3a),
+    row.names = NULL
+  )
+})
+kable(tbl_3a, col.names = c("Variable", "Estimate (β)", "Std. Error", "z value", "p-value", "Odds Ratio (e^β)"))
+```
+
+```{r}
+#| echo: false
+with(env2, {
+  b_disc <- coef(LogR3a)["Discount_offered"]
+  b_int  <- coef(LogR3a)["Discount_offered:Weight_in_gms"]
+  cat(sprintf("Conditional Discount OR (+1%%) at 1kg (1,000g): %.4f (+19.8%%)\n", exp(b_disc + b_int * 1000)))
+  cat(sprintf("Conditional Discount OR (+1%%) at 5kg (5,000g): %.4f (+6.3%%)\n", exp(b_disc + b_int * 5000)))
+  cat(sprintf("Product Cost OR (+$100): %.4f (-15.3%%)\n", exp(coef(LogR3a)["Cost_of_the_Product"] * 100)))
+})
+
+```
+
+- **Interaction (`Discount × Weight`)**: Significant negative interaction ($\beta = -2.988 \times 10^{-5}, z = -6.945, p = 3.77 \times 10^{-12}$), while `Weight_in_gms` main effect becomes insignificant ($\beta = -4.501 \times 10^{-5}, z = -1.379, p = 0.1680$). Weight alone does not cause delays—**lightweight + high-discount** orders drive warehouse bottlenecks.
+- **Conditional Discount Effect**: Each +1% discount increases delay odds by **+19.8%** for **1kg** items (surging **36.9x** at 20% discount), vs. only **+6.3%** for **5kg** heavy items.
+- **Other Significant Factors**: High product importance increases delay odds (**+24.5%**, $\text{OR} = 1.2445$), while customer care calls ($\text{OR} = 0.8919$), prior purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
+
+## 2-5. Interaction Visualization (`LogR3a`)
+
+- **Divergence Beyond 5% Discount**: Confidence intervals (95% CI) separate completely once discount exceeds **5%**.
+- **Risk Surge**: **1kg lightweight items** exceed the `0.5` delay threshold at just **2%–3% discount** and surpass **95% delay probability** at 20% discount, whereas **5kg heavy items** buffer the promotional surge.
+
+```{r}
+#| echo: false
+#| fig-align: center
+#| fig-asp: 0.75
+with(env2, {
+  print(logR_p4)
+})
+```
+
+## 2-6. Confusion Matrix, Threshold Optimization & ROC Curve
+
+```{r}
+#| echo: false
+make_cm <- function(thresh_val) {
+  p_vec <- env2[["prob_test"]] >= thresh_val
+  a_vec <- env2[["actual"]] == 1
+  p_fac <- factor(p_vec, c(FALSE, TRUE), c("Pred: OnTime(0)", "Pred: Delayed(1)"))
+  a_fac <- factor(a_vec, c(FALSE, TRUE), c("True: OnTime(0)", "True: Delayed(1)"))
+  res <- addmargins(table(p_fac, a_fac))
+  rownames(res)[3] <- "Total"
+  colnames(res)[3] <- "Total"
+  res
+}
+
+calc_metrics <- function(thresh_val) {
+  p_vec <- env2[["prob_test"]] >= thresh_val
+  a_vec <- env2[["actual"]] == 1
+  sprintf("%.2f%%", c(
+    mean(p_vec != a_vec),
+    mean(p_vec[a_vec]),
+    mean(!p_vec[!a_vec]),
+    mean(p_vec[!a_vec]),
+    mean(!p_vec[a_vec])
+  ) * 100)
+}
+
+metrics_tbl <- data.frame(
+  Metric = c(
+    "Overall Error (vs 39.79% Benchmark)",
+    "Sensitivity / TPR (Delayed Caught)",
+    "Specificity / TNR (On-Time Caught)",
+    "False Positive Rate (Type 1)",
+    "False Negative Rate (Type 2)"
+  ),
+  `Threshold = 0.5` = calc_metrics(0.5),
+  `Threshold = 0.4` = calc_metrics(0.4),
+  check.names = FALSE
+)
+```
+
+::::: columns
+::: {.column width="50%"}
+**Standard Threshold = 0.5**
+```{r}
+#| echo: false
+kable(make_cm(0.5))
+```
+:::
+
+::: {.column width="50%"}
+**Business Alert Threshold = 0.4**
+```{r}
+#| echo: false
+kable(make_cm(0.4))
+```
+:::
+:::::
+
+<br>
+
+```{r}
+#| echo: false
+kable(metrics_tbl, align = c("l", "r", "r"))
+```
+
+
+
+- **Threshold Adjustment (`0.5` $\rightarrow$ `0.4`)**: Missing a delayed order (False Negative) costs far more in customer complaints than sending a proactive alert (False Positive). Lowering the threshold boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught, FNR reduced to `10.97%`) while keeping Test Error (`37.97%`) below the naive benchmark (`39.79%`).
+- **ROC Curve Comparison**: `LogR1` (`0.734`), `LogR2` (`0.734`), and `LogR3a` (`0.731`) overlap closely. While variable reduction and the interaction term do not increase overall ranking discrimination (AUC), they achieve **parsimony** and significantly improve **probability calibration** at actionable decision thresholds (`0.5` and `0.4`).
+
+- **Decisive Role of Discount**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount included, the curve shoots vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$, catching over 40% of delays with near-zero false alarms.
+
+```{r}
+#| echo: false
+#| layout-ncol: 2
+#| fig-asp: 0.8
+with(env2, {
+  print(logR_p1)
+  print(logR_p3)
+})
+```

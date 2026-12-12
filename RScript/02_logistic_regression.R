@@ -21,8 +21,19 @@ LogR2<- update(LogR1, . ~ . - Warehouse_block - Mode_of_Shipment - Customer_rati
 summary(LogR2)
 
 # 3. 檢查精簡模型 (LogR2) 的多重共線性 (VIF < 5 代表無共線性問題)
-cat("\n=== LogR2VIF 檢定 ===\n")
-print(vif(LogR2))
+cat("\n=== LogR2 VIF 檢定 ===\n")
+vif_logR2 <- vif(LogR2)
+print(vif_logR2)
+
+# 【整合進 QMD 表格 2-2】直接沿用 vif_logR2 整理成表格物件
+vif_tbl <- data.frame(
+  Variable      = rownames(vif_logR2),
+  GVIF          = round(vif_logR2[, 1], 4),
+  Df            = vif_logR2[, 2],
+  Adjusted_GVIF = round(vif_logR2[, 3], 4),
+  row.names     = NULL
+)
+vif_tbl
 
 # 4. 商業單位勝算比 (Odds Ratio) 換算 (以精簡模型主效果為例)
 exp(coef(LogR2))
@@ -40,11 +51,18 @@ LogR3a <- update(LogR2, . ~ . + Discount_offered:Weight_in_gms)
 summary(LogR3a)
 print(vif(LogR3a))
 exp(coef(LogR3a))
-or_weight_1kg <- exp(coef(LogR3a)["Weight_in_gms"] * 1000)
-or_cost_100   <- exp(coef(LogR3a)["Cost_of_the_Product"] * 100)
+
+# 【整合進 QMD 表格 2-4】直接沿用 LogR3a 結果計算條件勝算比與係數總表
+b_disc      <- coef(LogR3a)["Discount_offered"]
+b_int       <- coef(LogR3a)["Discount_offered:Weight_in_gms"]
+or_disc_1kg <- exp(b_disc + b_int * 1000)
+or_disc_5kg <- exp(b_disc + b_int * 5000)
+or_cost_100 <- exp(coef(LogR3a)["Cost_of_the_Product"] * 100)
+
 cat("\n=== 商業單位勝算比換算 (LogR3a) ===\n")
-cat(sprintf("重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n", or_weight_1kg))
-cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n", or_cost_100))
+cat(sprintf("1kg 輕量商品折扣每增 1%%，延遲勝算變為原來的: %.4f 倍 (+19.8%%)\n", or_disc_1kg))
+cat(sprintf("5kg 重量商品折扣每增 1%%，延遲勝算變為原來的: %.4f 倍 (+6.3%%)\n", or_disc_5kg))
+cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍 (-15.3%%)\n", or_cost_100))
 
 # 模型 3b：檢驗「折扣 × 運輸方式」加乘效應 (依據階層原則保留 Mode_of_Shipment 主效果)
 LogR3b <- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)
@@ -56,6 +74,68 @@ or_cost_100   <- exp(coef(LogR3b)["Cost_of_the_Product"] * 100)
 cat("\n=== 商業單位勝算比換算 (LogR3b) ===\n")
 cat(sprintf("重量每增加 1 公斤 (1000g)，延遲勝算變為原來的: %.4f 倍\n", or_weight_1kg))
 cat(sprintf("商品成本每增加 100 元，延遲勝算變為原來的: %.4f 倍\n", or_cost_100))
+
+# 【QMD 表格物件】整理四大候選模型係數與 p-value 並排比較表 (2-2)
+fmt_coef <- function(mod) {
+  s <- summary(mod)$coefficients
+  est <- ifelse(abs(s[, 1]) < 0.001, sprintf("%.2e", s[, 1]), sprintf("%.4f", s[, 1]))
+  pval <- s[, 4]
+  stars <- ifelse(pval < 0.001, "***",
+                  ifelse(pval < 0.01,  "**",
+                         ifelse(pval < 0.05,  "*", "")))
+  p_str <- ifelse(pval < 0.001, "<0.001", sprintf("%.3f", pval))
+  res <- sprintf("%s (p=%s %s)", est, p_str, stars)
+  res <- gsub(" \\)", ")", res)
+  names(res) <- rownames(s)
+  return(res)
+}
+
+c1 <- fmt_coef(LogR1); c2 <- fmt_coef(LogR2); c3a <- fmt_coef(LogR3a); c3b <- fmt_coef(LogR3b)
+all_terms <- unique(c(names(c1), names(c3a), names(c3b)))
+
+comp_tbl <- data.frame(
+  Variable         = all_terms,
+  LogR1_Full       = ifelse(all_terms %in% names(c1),  c1[all_terms],  "—"),
+  LogR2_Reduced    = ifelse(all_terms %in% names(c2),  c2[all_terms],  "—"),
+  LogR3a_Disc_Wt   = ifelse(all_terms %in% names(c3a), c3a[all_terms], "—"),
+  LogR3b_Disc_Mode = ifelse(all_terms %in% names(c3b), c3b[all_terms], "—"),
+  row.names        = NULL
+)
+comp_tbl
+
+# 【QMD 表格物件】整理最終模型 LogR3a 統計檢定表與商業情境條件勝算比表 (2-4)
+s3a <- summary(LogR3a)$coefficients
+or3a <- exp(coef(LogR3a))
+tbl_3a <- data.frame(
+  Variable   = rownames(s3a),
+  Estimate   = ifelse(abs(s3a[, 1]) < 0.001, sprintf("%.3e", s3a[, 1]), sprintf("%.4f", s3a[, 1])),
+  Std_Error  = ifelse(abs(s3a[, 2]) < 0.001, sprintf("%.3e", s3a[, 2]), sprintf("%.4f", s3a[, 2])),
+  z_value    = sprintf("%.3f", s3a[, 3]),
+  p_value    = ifelse(s3a[, 4] < 0.001, sprintf("%.2e ***", s3a[, 4]),
+                      ifelse(s3a[, 4] < 0.05,  sprintf("%.4f *", s3a[, 4]), sprintf("%.4f (ns)", s3a[, 4]))),
+  Odds_Ratio = sprintf("%.4f", or3a),
+  row.names  = NULL
+)
+
+cond_tbl <- data.frame(
+  Scenario = c(
+    "Discount (+1%) at Lightweight 1kg (1,000g)",
+    "Discount (+1%) at Heavyweight 5kg (5,000g)",
+    "Product Cost (+$100)"
+  ),
+  Conditional_OR = sprintf("%.4f", c(
+    exp(b_disc + b_int * 1000),
+    exp(b_disc + b_int * 5000),
+    exp(coef(LogR3a)["Cost_of_the_Product"] * 100)
+  )),
+  Odds_Change = c(
+    "+19.8% (36.9x at 20% discount)",
+    "+6.3% (buffered by weight)",
+    "-15.3% (higher priority)"
+  ),
+  row.names = NULL
+)
+cond_tbl
 
 # ==============================================================================
 # 三、 階段一（選模）：訓練集配適度與 10-Fold Cross-Validation 比較表
@@ -139,15 +219,18 @@ prior_table   <- table(actual)
 benchmark_err <- min(prior_table) / sum(prior_table)
 cat(sprintf("\n=== Prior Benchmark (全猜會延遲的錯誤率): %.2f%% ===\n", benchmark_err * 100))
 
-# 建立混淆矩陣與兩類錯誤率計算函數
+
+# 【整合進 QMD 表格 2-6】改寫 Confusion_Matrix() 使其同時印出報表並回傳表格物件
 Confusion_Matrix <- function(thresh) {
   pred <- ifelse(prob_test >= thresh, 1, 0) 
   
-  pred_fac <- factor(pred, levels = c(0, 1), labels = c("OnTime(0)", "Delayed(1)"))
-  act_fac  <- factor(actual, levels = c(0, 1), labels = c("OnTime(0)", "Delayed(1)"))
+  pred_fac <- factor(pred, levels = c(0, 1), labels = c("Pred: OnTime(0)", "Pred: Delayed(1)"))
+  act_fac  <- factor(actual, levels = c(0, 1), labels = c("True: OnTime(0)", "True: Delayed(1)"))
   
-  cm <- table(Predicted = pred_fac, True_Status = act_fac)
+  cm <- table(pred_fac, act_fac)
   cm_with_total <- addmargins(cm)
+  rownames(cm_with_total)[3] <- "Total"
+  colnames(cm_with_total)[3] <- "Total"
   
   TN <- cm[1, 1]; FN <- cm[1, 2]
   FP <- cm[2, 1]; TP <- cm[2, 2]
@@ -163,11 +246,31 @@ Confusion_Matrix <- function(thresh) {
   cat(sprintf("Overall Misclassification Rate : %.2f%% (vs Benchmark %.2f%%)\n", overall_err * 100, benchmark_err * 100))
   cat(sprintf("False Positive Rate (Type 1) : %.2f%% (Specificity = %.2f%%)\n", FPR * 100, TNR * 100))
   cat(sprintf("False Negative Rate (Type 2) : %.2f%% (Sensitivity = %.2f%%)\n", FNR * 100, TPR * 100))
+  
+  invisible(list(
+    cm      = cm_with_total,
+    metrics = sprintf("%.2f%%", c(overall_err, TPR, TNR, FPR, FNR) * 100)
+  ))
 }
 
-Confusion_Matrix(0.5)
-Confusion_Matrix(0.4)
+res_05 <- Confusion_Matrix(0.5)
+res_04 <- Confusion_Matrix(0.4)
 
+cm_05_tbl   <- res_05$cm
+cm_04_tbl   <- res_04$cm
+metrics_tbl <- data.frame(
+  Metric = c(
+    "Overall Error (vs 39.79% Benchmark)",
+    "Sensitivity / TPR (Delayed Caught)",
+    "Specificity / TNR (On-Time Caught)",
+    "False Positive Rate (Type 1)",
+    "False Negative Rate (Type 2)"
+  ),
+  `Threshold = 0.5` = res_05$metrics,
+  `Threshold = 0.4` = res_04$metrics,
+  check.names = FALSE
+)
+metrics_tbl
 # ==============================================================================
 # 六、 繪製「Varying the threshold」與「ROC Curve」 (基於最佳模型 LogR3a)
 # ==============================================================================
@@ -276,7 +379,7 @@ logR_p2
 ggsave("02_logistic_regression_p2_roc_curve.png", plot = logR_p2, width = 6.67, height = 5.33, dpi = 300)
 
 # ==============================================================================
-# 七、 進階視覺化：多模型 ROC Curve 比較圖 (呼應講義 Ch4 p.35)
+# 七、 進階視覺化：多模型 ROC Curve 比較圖 
 # ==============================================================================
 
 # 1. 計算各模型的 ROC 物件

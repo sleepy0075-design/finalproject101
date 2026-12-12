@@ -98,7 +98,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-2740581606dc327e82f18f789b69d8a0.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-0427d8d92a431aa6a6430e53ec02a470.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -271,7 +271,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </section>
 <section id="question" class="slide level2">
 <h2>2-1. Question</h2>
-<p>Which factors drive order delivery delays (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>, <code>0 = On Time</code>), and is there an interaction between <strong>discount and product weight</strong>?</p>
+<p>Which factors drive order delivery delays (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>, <code>0 = On Time</code>) ?</p>
 </section>
 <section id="candidate-models-multicollinearity-check" class="slide level2">
 <h2>2-2. Candidate Models &amp; Multicollinearity Check</h2>
@@ -502,11 +502,11 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </div>
 </div>
 </section>
-<section id="model-selection-train-cv-final-validation-test-set" class="slide level2">
-<h2>2-3. Model Selection (Train CV) &amp; Final Validation (Test Set)</h2>
+<section id="model-selection-final-validation" class="slide level2">
+<h2>2-3. Model Selection &amp; Final Validation</h2>
 <ul>
-<li><strong>Step 1 — Training Selection (<span class="math inline">\(n = 7,699\)</span>)</strong>: <strong><code>LogR3a</code> wins</strong> with the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and <strong>10-Fold CV Error (<code>36.19%</code>)</strong>.</li>
-<li><strong>Step 2 — Test Validation (<span class="math inline">\(n = 3,300\)</span>)</strong>: Confirmed on unseen test data with the lowest <strong>Test Error (<code>34.45%</code>)</strong> at threshold <code>0.5</code>.</li>
+<li><strong>Step 1 — Training Selection (</strong><span class="math inline">\(n = 7,699\)</span>): <strong><code>LogR3a</code> wins</strong> with the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and <strong>10-Fold CV Error (<code>36.19%</code>)</strong>.</li>
+<li><strong>Step 2 — Test Validation (</strong><span class="math inline">\(n = 3,300\)</span>): Confirmed on unseen test data with the lowest <strong>Test Error (<code>34.45%</code>)</strong> at threshold <code>0.5</code>.</li>
 </ul>
 <p><strong>Step 1: Training Set Selection Table (<code>Train AIC</code> &amp; <code>10-Fold CV</code>)</strong></p>
 <div class="cell">
@@ -650,7 +650,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <section id="interpretation-of-log-odds-logr3a" class="slide level2">
 <h2>2-4. Interpretation of Log-Odds (<code>LogR3a</code>)</h2>
 <p><span class="math display">\[\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})\]</span></p>
-<p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients, <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</strong></p>
+<p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients,</strong> <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
 <span id="cb6-2"><a></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -801,7 +801,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <ul>
 <li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
 <li><strong>Conditional Discount (+1%)</strong>: Delay odds surge <strong>+19.8%</strong> for <strong>1kg</strong> items (<strong>36.9x</strong> at 20% discount) vs.&nbsp;only <strong>+6.3%</strong> for <strong>5kg</strong> items.</li>
-<li><strong>Other Factors</strong>: High importance increases delay odds (<strong>+24.5%</strong>); customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), repeat purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce risk.</li>
+<li><strong>Other Factors</strong>: High importance (<strong>+24.5%</strong>) and discount_offered (+<strong>23.4%</strong>) increases delay odds; customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), repeat purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce delay risk.</li>
 </ul>
 </section>
 <section id="interaction-visualization-logr3a" class="slide level2">
@@ -946,7 +946,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </div>
 </div>
 <ul>
-<li><strong>Threshold (<code>0.5</code> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>)</strong>: Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>
+<li><strong>Threshold (<code>0.5</code></strong> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>): Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>
 <li><strong>ROC Comparison</strong>: Overlapping curves (<code>AUC = 0.731–0.734</code>) show variable reduction and interaction terms in logR3a achieve <strong>parsimony</strong> and <strong>more accurate probability estimates</strong> (supported by a <strong>52.8 drop in Train Deviance</strong> and <strong>50.8 drop in AIC</strong>) without losing ranking power.</li>
 <li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
 </ul>
@@ -1268,7 +1268,7 @@ Expected change in customer care calls for every 100-unit (NT$100) increase in p
 </tr>
 <tr class="even">
 <td style="text-align: left;">Cost_of_the_Product</td>
-<td style="text-align: left;">per +NT$100</td>
+<td style="text-align: left;">per +$100</td>
 <td style="text-align: left;">0.705 [0.673, 0.738]</td>
 <td style="text-align: left;">0.817 [0.727, 0.918]</td>
 <td style="text-align: left;">1.150 [1.123, 1.178]</td>
@@ -1453,7 +1453,7 @@ Expected change in customer care calls for every 100-unit (NT$100) increase in p
         progress: true,
 
         // Display the page number of the current slide
-        slideNumber: false,
+        slideNumber: 'c/t',
 
         // 'all', 'print', or 'speaker'
         showSlideNumber: 'all',

@@ -4,11 +4,18 @@ subtitle: "The Hidden Cost of Promotions: Supply Chain Risk Diagnosis via Linear
 author: "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)"
 format:
   revealjs:
+    theme: simple  
     width: 1450
     height: 850
     margin: 0.04
     scrollable: true
     smaller: true
+    slide-number: true
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: false
+    theme: cosmo
 ---
 
 ```{r}
@@ -91,7 +98,7 @@ test_data  <- raw_data[-train_idx, ]
 
 ## 2-1. Question
 
-Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`), and is there an interaction between **discount and product weight**?
+Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`) ?
 
 ## 2-2. Candidate Models & Multicollinearity Check
 
@@ -131,10 +138,10 @@ vif(LogR2)
 kable(env2[["vif_tbl"]], col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align = c("l", "r", "c", "r"))
 ```
 
-## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+## 2-3. Model Selection & Final Validation 
 
-- **Step 1 — Training Selection ($n = 7,699$)**: **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)**.
-- **Step 2 — Test Validation ($n = 3,300$)**: Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
+- **Step 1 — Training Selection (**$n = 7,699$): **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)**.
+- **Step 2 — Test Validation (**$n = 3,300$): Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
 
 **Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
 
@@ -182,7 +189,7 @@ kable(env2[["test_comparison"]])
 
 $$\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})$$
 
-**Statistical Evidence (`LogR3a` Coefficients, $z$-values, $p$-values & Odds Ratios):**
+**Statistical Evidence (`LogR3a` Coefficients,** $z$-values, $p$-values & Odds Ratios):
 
 ```{r}
 #| eval: false
@@ -220,11 +227,11 @@ kable(env2[["cond_tbl"]], col.names = c("Business Unit Scenario", "Odds Ratio", 
 
 - **Interaction (`Discount × Weight`)**: Significantly negative interaction ($p = 3.77 \times 10^{-12}$), while `Weight_in_gms` alone becomes insignificant ($p = 0.1680$). **Lightweight + high-discount** orders drive delays.
 - **Conditional Discount (+1%)**: Delay odds surge **+19.8%** for **1kg** items (**36.9x** at 20% discount) vs. only **+6.3%** for **5kg** items.
-- **Other Factors**: High importance increases delay odds (**+24.5%**); customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce risk.
+- **Other Factors**: High importance (**+24.5%**) and discount_offered (+**23.4%**) increases delay odds; customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
 
 ## 2-5. Interaction Visualization (`LogR3a`)
 
-- **Divergence > 5% Discount**: 95% confidence intervals separate completely once discount exceeds **5%**.
+- **Divergence \> 5% Discount**: 95% confidence intervals separate completely once discount exceeds **5%**.
 - **Risk Surge**: **1kg items** cross the `0.5` threshold at **2%–3% discount** and exceed **95% delay probability** at 20% discount; **5kg items** buffer the promotional surge.
 
 ```{r}
@@ -287,9 +294,9 @@ kable(env2[["cm_04_tbl"]])
 kable(env2[["metrics_tbl"]], align = c("l", "r", "r"))
 ```
 
-- **Threshold (`0.5` $\rightarrow$ `0.4`)**: Boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught; FNR drops to `10.97%`) while keeping Test Error (`37.97%`) below the `39.79%` benchmark.
+- **Threshold (`0.5`** $\rightarrow$ `0.4`): Boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught; FNR drops to `10.97%`) while keeping Test Error (`37.97%`) below the `39.79%` benchmark.
 - **ROC Comparison**: Overlapping curves (`AUC = 0.731–0.734`) show variable reduction and interaction terms in logR3a achieve **parsimony** and **more accurate probability estimates** (supported by a **52.8 drop in Train Deviance** and **50.8 drop in AIC**) without losing ranking power.
-- **Discount Impact**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount, the curve jumps vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$ (catching >40% of delays with near-zero false alarms).
+- **Discount Impact**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount, the curve jumps vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$ (catching \>40% of delays with near-zero false alarms).
 
 ```{r}
 #| eval: false
@@ -313,7 +320,6 @@ ggroc(list(LogR3a = roc_logR3a, LogR1 = roc_logR1, LogR2 = roc_logR2, No_Disc = 
 print(env2[["logR_p1"]])
 print(env2[["logR_p3"]])
 ```
-
 
 # 3.Poisson Regression
 
@@ -513,7 +519,7 @@ ratio_ci <- function(m, var, unit) {
 tribble(
   ~Variable,                  ~Unit,                  ~unit,
   "Weight_in_gms",            "per +1,000 g",          1000,
-  "Cost_of_the_Product",      "per +NT$100",            100,
+  "Cost_of_the_Product",      "per +$100",            100,
   "Prior_purchases",          "per +1 purchase",          1,
   "Discount_offered",         "per +1 discount unit",     1,
   "Customer_care_calls",      "per +1 call",              1,

@@ -75,7 +75,16 @@ evaluate_model <- function(model, name) {
 
 
 # 1. Read data and sanity checks----
-
+find_rds <- function(f) {
+  cand <- c(f, file.path("RScript", f), file.path("..", f),
+            file.path("data", f), file.path("..", "data", f))
+  hit <- cand[file.exists(cand)]
+  if (length(hit) == 0) {
+    stop("Cannot find ", f, ". Current directory: ", getwd(),
+         ". Run 00_data_prep.R first.")
+  }
+  hit[1]
+}
 train_data <- readRDS("train_data.rds")
 test_data  <- readRDS("test_data.rds")
 

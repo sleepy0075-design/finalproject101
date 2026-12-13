@@ -1,6 +1,6 @@
 # ==============================================================================
 # 01_linear_regression.R
-# 目標：找出促銷源頭，探討哪些商品屬性決定折扣金額 (Discount_offered)
+# 目標：找出促銷源頭，探討哪些商品與訂單屬性決定折扣金額 (Discount_offered)
 # ==============================================================================
 library(MASS)      # 用於 studres() 計算學生化殘差
 library(tidyverse)
@@ -8,43 +8,61 @@ library(tidyverse)
 train_data <- readRDS("train_data.rds")
 test_data  <- readRDS("test_data.rds")
 
-train_data <- train_data %>%
-  mutate(Product_importance = factor(Product_importance))
+# 將資料集中的類別變數統一轉為 factor（並對齊 train / test levels）
+cat_cols <- intersect(
+  c("Product_importance", "Mode_of_Shipment", "Warehouse_block", "Gender"),
+  names(train_data)
+)
 
-test_data <- test_data %>%
-  mutate(Product_importance = factor(Product_importance, levels = levels(train_data$Product_importance)))
+for (col in cat_cols) {
+  train_data[[col]] <- factor(train_data[[col]])
+  if (col %in% names(test_data)) {
+    test_data[[col]] <- factor(test_data[[col]], levels = levels(train_data[[col]]))
+  }
+}
+
+if ("Reached.on.Time_Y.N" %in% names(train_data)) {
+  train_data$Reached.on.Time_Y.N <- factor(train_data$Reached.on.Time_Y.N, levels = c(0, 1))
+}
+if ("Reached.on.Time_Y.N" %in% names(test_data)) {
+  test_data$Reached.on.Time_Y.N <- factor(test_data$Reached.on.Time_Y.N, levels = c(0, 1))
+}
 
 # ==============================================================================
-# 一、 目標變數轉換與全變數線性回歸模型 (ISLR Ch3.2 & Ch3.3.3)
+# 一、 目標變數轉換與線性回歸模型（含全部變數除應變數模型檢驗遺漏變數）
 # ==============================================================================
 summary(train_data$Discount_offered)
 
 # Discount_offered 呈右偏分布；若含 <= 0 則改用 log1p() 避免 log(0) 產生 -Inf
-if (min(train_data$Discount_offered, na.rm = TRUE) <= 0) {
-  LinR1 <- lm(
-    log1p(Discount_offered) ~ Weight_in_gms + Cost_of_the_Product +
-      Prior_purchases + Customer_rating + Product_importance,
-    data = train_data
-  )
-} else {
-  LinR1 <- lm(
-    log(Discount_offered) ~ Weight_in_gms + Cost_of_the_Product +
-      Prior_purchases + Customer_rating + Product_importance,
-    data = train_data
-  )
-}
+use_log1p <- min(train_data$Discount_offered, na.rm = TRUE) <= 0
+lhs_expr  <- if (use_log1p) "log1p(Discount_offered)" else "log(Discount_offered)"
+
+# 0. 全部變數模型（排除應變數 Discount_offered 與識別欄 ID）— 檢驗遺漏變數問題
+all_predictors <- setdiff(names(train_data), c("Discount_offered", "ID"))
+f_all <- as.formula(paste(lhs_expr, "~", paste(all_predictors, collapse = " + ")))
+LinR_all <- lm(f_all, data = train_data)
+
+cat("\n================ 0. 全部變數模型（排除應變數 Discount_offered） ================\n")
+print(summary(LinR_all))
+
+# 1. 原先選定之 5 變數模型 (LinR1)
+f_part1 <- as.formula(
+  paste(lhs_expr, "~ Weight_in_gms + Cost_of_the_Product + Prior_purchases + Customer_rating + Product_importance")
+)
+LinR1 <- lm(f_part1, data = train_data)
 summary(LinR1)
 
 # ==============================================================================
 # 二、 反向逐步變數篩選 (Backward Selection - ISLR Ch3.2.2)
 # ==============================================================================
-# 1. 剔除不顯著變數 (Customer_rating) 建立精簡模型 LinR2
+# 1. 在 LinR1 基礎上剔除不顯著變數 (Customer_rating) 建立精簡模型 LinR2
 LinR2 <- update(LinR1, . ~ . - Customer_rating)
 summary(LinR2)
 
-# 2. 使用 step() 進行 Backward Selection 建立 LinR_step
-LinR_step <- step(LinR1, direction = "backward", trace = FALSE)
-summary(LinR_step)
+# 2. 從全變數模型 LinR_all 出發進行 Backward Selection 建立 LinR_step
+LinR_step <- step(LinR_all, direction = "backward", trace = FALSE)
+cat("\n================ 3. 全變數起點之反向逐步篩選模型 (LinR_step) ================\n")
+print(summary(LinR_step))
 
 # 3. 多模型篩選比較表 (Adjusted R^2、RSE、F-statistic)
 eval_linear <- function(model, model_name) {
@@ -58,9 +76,10 @@ eval_linear <- function(model, model_name) {
 }
 
 model_comparison_lin <- rbind(
-  eval_linear(LinR1,     "1. 全變數模型 (LinR1)"),
+  eval_linear(LinR_all,  "0. 全部變數除應變數 (LinR_all)"),
+  eval_linear(LinR1,     "1. 原 5 變數模型 (LinR1)"),
   eval_linear(LinR2,     "2. 剔除 Customer_rating (LinR2)"),
-  eval_linear(LinR_step, "3. 反向逐步篩選 (LinR_step)")
+  eval_linear(LinR_step, "3. 全變數反向逐步篩選 (LinR_step)")
 )
 
 cat("\n================ 線性回歸模型篩選比較表 ================\n")
@@ -68,7 +87,7 @@ print(model_comparison_lin, row.names = FALSE)
 
 # 4. 依最高 Adjusted R^2 選定最終模型並檢視係數
 best_idx <- which.max(model_comparison_lin$Adj_R2)
-best_lin <- list(LinR1, LinR2, LinR_step)[[best_idx]]
+best_lin <- list(LinR_all, LinR1, LinR2, LinR_step)[[best_idx]]
 
 cat(sprintf("\n=== 最終選定線性回歸模型: %s ===\n", model_comparison_lin$Model[best_idx]))
 print(coef(best_lin))
@@ -174,4 +193,3 @@ calc_vif_manual <- function(model) {
 
 cat("\n================ 最終模型 VIF 檢定 ================\n")
 print(calc_vif_manual(best_lin))
-

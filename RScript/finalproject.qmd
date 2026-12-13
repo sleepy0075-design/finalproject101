@@ -604,4 +604,22 @@ bind_rows(
 
 # 5. Conclusion
 
-## 
+## 5-1. Key Findings: How Promotions Trigger a Chain Reaction
+
+Our three-stage analysis reveals a clear domino effect across the supply chain:
+
+1.  **Stage 1 — Where Discounts Go (`Linear Regression`, `LinR2`)**:
+
+    - 
+
+2.  **Stage 2 — Warehouse Bottlenecks (`Logistic Regression`, `LogR3a`)**:
+
+    - Giving **steep discounts on light items** causes major warehouse delays: every 1% extra discount raises delay odds by **19.8%** for **1kg** items, compared to only **6.3%** for **5kg** items.
+
+    - Shipping methods (`Flight`, `Road`, `Ship`) don't make a difference, meaning the delay happens during **warehouse picking and packing**, not during delivery.
+
+3.  **Stage 3 — Customer Service Pressure (`Poisson Regression`, `PR2`)**:
+
+## 5-2. Practical Next Steps
+
+- **What We Should Do**:

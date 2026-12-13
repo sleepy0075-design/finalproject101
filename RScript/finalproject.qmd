@@ -386,13 +386,13 @@ print(data.frame(
 
 Standard Poisson：
 
-Variance = Mean → Overestimate the SEs
+Variance = Mean → In this case, Overestimate the SEs
 
 Overestimated SEs make it harder to achieve statistical significance (smaller z, larger p)
 
 → the results are considered more conservative.
 
-Quasi-Poisson：less conservative, making it easier to obtain a "significant" result.
+Thus, we run **Quasi-Poisson**：less conservative, making it easier to obtain a "significant" result.
 
 ```{r}
 #| echo: false
@@ -452,21 +452,6 @@ report_model2(PR3, "PR3: Interaction Model")
   })
 ```
 
-### 3-4-1.Effect of Delivery Delay
-
-IRR of `Delayed` vs `OnTime`: ratio of expected customer care calls with the other variables held fixed.
-
-```{r}
-#| echo: false
-with(env3, {
-  bind_rows(delay_effect(PR1, "PR1"),
-            delay_effect(PR2, "PR2"),
-            delay_effect(PR3, "PR3")) %>%
-    mutate(across(where(is.numeric), ~ round(.x, 4))) %>%
-    knitr::kable()
-})
-```
-
 ## 3-5.Model Fit
 
 Compare
@@ -488,7 +473,21 @@ with(env3, {
 
 ![2d](PR2_delay.png)
 
+-   X-axis：the actual number of calls in the test set
+
+-   Ｙ-axis：the predicted number.
+
+-   The thick line in box：the median.
+
+-   The white diamond：the mean.
+
 ![2vs](PR2vs_delay.png)
+
+-   The black dashed line：y=x, indicating that the predictions are exactly equal to the actual values.
+
+-   The blue line：the performance of PR2.
+
+-   The dots correspond to the actual values.
 
 # 4.Result
 

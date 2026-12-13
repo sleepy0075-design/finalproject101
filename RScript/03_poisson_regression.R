@@ -1,14 +1,15 @@
 #   PR1: 全部
 #   PR2: 顯著變數
 #   PR3: PR1與交互作用
-#   (本版本: PR1-PR3 皆加入 Reached.on.Time_Y.N，轉為因子 Delayed)
+#   (本版本: PR1-PR3 皆加入 Reached.on.Time_Y.N (轉為因子 Delayed) 與 Customer_rating)
 
 # Poisson Regression (ISLR Ch4.6): Predicting Customer_care_calls----
 #   PR1: all candidate variables
 #   PR2: variables kept after significance screening of PR1
 #   PR3: PR1 + interaction  Cost_of_the_Product * Product_importance
 # THIS VERSION: all three models also include the delivery outcome
-#   Reached.on.Time_Y.N, coded as factor `Delayed` (OnTime = reference, Delayed).
+#   Reached.on.Time_Y.N, coded as factor `Delayed` (OnTime = reference, Delayed),
+#   and the customer rating `Customer_rating` (numeric score, one coefficient per +1 point).
 # Run the whole script top to bottom in ONE R session.
 # =====================================================================
 
@@ -75,9 +76,25 @@ evaluate_model <- function(model, name) {
 
 
 # 1. Read data and sanity checks----
+find_rds <- function(f) {
+  cand <- c(f, file.path("RScript", f), file.path("..", f),
+            file.path("data", f), file.path("..", "data", f))
+  hit <- cand[file.exists(cand)]
+  if (length(hit) == 0) {
+    stop("Cannot find ", f, ". Current directory: ", getwd(),
+         ". Run 00_data_prep.R first.")
+  }
+  hit[1]
+}
+train_data <- readRDS(find_rds("train_data.rds"))
+test_data  <- readRDS(find_rds("test_data.rds"))
 
-train_data <- readRDS("train_data.rds")
-test_data  <- readRDS("test_data.rds")
+# Customer_rating must be a numeric score without missing values in both sets
+for (d in list(train_data, test_data)) {
+  stopifnot("Customer_rating" %in% names(d),
+            is.numeric(d$Customer_rating),
+            !anyNA(d$Customer_rating))
+}
 
 # Delivery outcome as a factor: 0 = on time (reference level), 1 = delayed
 stopifnot(all(train_data$Reached.on.Time_Y.N %in% c(0, 1)),
@@ -140,6 +157,18 @@ print(train_data %>%
 
 
 
+## 2-2. Customer_care_calls by Customer_rating (train)----
+print(train_data %>%
+        group_by(Customer_rating) %>%
+        summarise(N        = n(),
+                  Mean     = mean(.data[[y_name]]),
+                  Variance = var(.data[[y_name]]),
+                  .groups  = "drop"))
+
+
+
+
+
 # 3. PR1: all candidate variables ----
 
 PR1 <- glm(Customer_care_calls ~ Cost_of_the_Product +
@@ -148,6 +177,7 @@ PR1 <- glm(Customer_care_calls ~ Cost_of_the_Product +
              Discount_offered +
              Product_importance +
              Mode_of_Shipment +
+             Customer_rating +
              Delayed,
            data = train_data,
            family = poisson(link = "log"))
@@ -207,6 +237,7 @@ PR3 <- glm(Customer_care_calls ~ Cost_of_the_Product * Product_importance +
              Weight_in_gms +
              Discount_offered +
              Mode_of_Shipment +
+             Customer_rating +
              Delayed,
            data = train_data,
            family = poisson(link = "log"))
@@ -257,6 +288,38 @@ delay_effect <- function(model, name) {
 print(bind_rows(delay_effect(PR1, "PR1"),
                 delay_effect(PR2, "PR2"),
                 delay_effect(PR3, "PR3")) %>%
+        mutate(across(where(is.numeric), ~ round(.x, 4))),
+      row.names = FALSE)
+
+
+
+
+
+## 5-4. Effect of Customer_rating (+1 point) in each model----
+#      IRR = ratio of expected calls for a 1-point higher rating, other variables fixed.
+#      LRT_p tests the Customer_rating term alone (drop1); if PR2 dropped it in the
+#      screening step it is reported as "not in model".
+rating_effect <- function(model, name) {
+  if (!"Customer_rating" %in% names(coef(model))) {
+    return(data.frame(Model = name, Note = "Customer_rating not in model"))
+  }
+  b   <- unname(coef(model)["Customer_rating"])
+  ci  <- confint.default(model)["Customer_rating", ]
+  lrt <- drop1(model, scope = "Customer_rating", test = "Chisq")
+  data.frame(
+    Model       = name,
+    Coefficient = b,
+    IRR         = exp(b),
+    IRR_CI_low  = unname(exp(ci[1])),
+    IRR_CI_high = unname(exp(ci[2])),
+    Pct_change  = (exp(b) - 1) * 100,
+    Wald_p      = coef(summary(model))["Customer_rating", "Pr(>|z|)"],
+    LRT_p       = lrt$`Pr(>Chi)`[2]
+  )
+}
+print(bind_rows(rating_effect(PR1, "PR1"),
+                rating_effect(PR2, "PR2"),
+                rating_effect(PR3, "PR3")) %>%
         mutate(across(where(is.numeric), ~ round(.x, 4))),
       row.names = FALSE)
 

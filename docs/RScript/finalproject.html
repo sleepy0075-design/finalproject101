@@ -937,11 +937,6 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </table>
 </div>
 </div>
-<ul>
-<li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
-<li><strong>Conditional Discount (+1%)</strong>: Delay odds surge <strong>+19.8%</strong> for <strong>1kg</strong> items (<strong>36.9x</strong> at 20% discount) vs.&nbsp;only <strong>+6.3%</strong> for <strong>5kg</strong> items.</li>
-<li><strong>Other Factors</strong>: High importance (<strong>+24.5%</strong>) and discount_offered (+<strong>23.4%</strong>) increases delay odds; customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), repeat purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce delay risk.</li>
-</ul>
 <p><br></p>
 <ul>
 <li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
@@ -1090,11 +1085,6 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </table>
 </div>
 </div>
-<ul>
-<li><strong>Threshold (<code>0.5</code></strong> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>): Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>
-<li><strong>ROC Comparison</strong>: Overlapping curves (<code>AUC = 0.731–0.734</code>) show variable reduction and interaction terms in logR3a achieve <strong>parsimony</strong> and <strong>more accurate probability estimates</strong> (supported by a <strong>52.8 drop in Train Deviance</strong> and <strong>50.8 drop in AIC</strong>) without losing ranking power.</li>
-<li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
-</ul>
 <p><br></p>
 <ul>
 <li><strong>Threshold (<code>0.5</code></strong> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>): Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>

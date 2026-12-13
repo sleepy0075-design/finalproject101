@@ -12,7 +12,8 @@
 #   and the customer rating `Customer_rating` (numeric score, one coefficient per +1 point).
 # Run the whole script top to bottom in ONE R session.
 # =====================================================================
-
+#| warning: false
+#| message: false
 library(tidyverse)
 library(ggplot2)
 

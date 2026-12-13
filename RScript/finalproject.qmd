@@ -87,11 +87,6 @@ train_data <- raw_data[train_idx, ]
 test_data  <- raw_data[-train_idx, ]
 ```
 
-- **Three-Stage Analytical Framework**:
-  1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
-  2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
-  3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
-
 <br>
 
 - **Data Preview (Variables, First 3 & Last 3 Rows of `train_data`)**:

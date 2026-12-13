@@ -250,14 +250,6 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <span id="cb1-16"><a></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
 <span id="cb1-17"><a></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<ul>
-<li><strong>Three-Stage Analytical Framework</strong>:
-<ol type="1">
-<li><strong>Linear Regression</strong>: Predict <code>log(Discount_offered)</code> to uncover which product attributes receive heavy discounts.</li>
-<li><strong>Logistic Regression</strong>: Predict delivery delay risk (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>) and optimize alert thresholds.</li>
-<li><strong>Poisson Regression</strong>: Predict <code>Customer_care_calls</code> to quantify downstream customer service costs.</li>
-</ol></li>
-</ul>
 <p><br></p>
 <ul>
 <li><strong>Data Preview (Variables, First 3 &amp; Last 3 Rows of <code>train_data</code>)</strong>:</li>

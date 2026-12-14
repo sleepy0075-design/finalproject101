@@ -1,8 +1,8 @@
 {
-  "hash": "57d49cbfc057e46a73557f6429a0a471",
+  "hash": "d81ae05b5908b996eac22f4d0bb4a8b7",
   "result": {
     "engine": "knitr",
-    "markdown": "---\ntitle: \"finalproject101\"\n---\n\nGroup 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)\n\n↓↓↓Visit our website.↓↓↓\n\n\n::: {.cell}\n\n```{.r .cell-code}\n# install.packages(\"qrcode\")\n#| echo: false\n#| message: false\nlibrary(qrcode)\n```\n\n::: {.cell-output .cell-output-stderr}\n\n```\nWarning: package 'qrcode' was built under R version 4.5.3\n```\n\n\n:::\n\n```{.r .cell-code}\nplot(qr_code(\"https://sleepy0075-design.github.io/finalproject101/\"))\n```\n\n::: {.cell-output-display}\n![](index_files/figure-html/unnamed-chunk-1-1.png){width=672}\n:::\n:::\n\n",
+    "markdown": "---\ntitle: \"finalproject101\"\n---\n\nGroup 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)\n\n↓↓↓Visit our website.↓↓↓\n\n\n::: {.cell}\n\n```{.r .cell-code}\n# install.packages(\"qrcode\")\n\nlibrary(qrcode)\n```\n\n::: {.cell-output .cell-output-stderr}\n\n```\nWarning: package 'qrcode' was built under R version 4.5.3\n```\n\n\n:::\n\n```{.r .cell-code}\nplot(qr_code(\"https://sleepy0075-design.github.io/finalproject101/\"))\n```\n\n::: {.cell-output-display}\n![](index_files/figure-html/unnamed-chunk-1-1.png){width=672}\n:::\n:::\n\n",
     "supporting": [
       "index_files"
     ],

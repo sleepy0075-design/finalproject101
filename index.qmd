@@ -8,8 +8,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 
 ```{r}
 # install.packages("qrcode")
-#| echo: false
-#| message: false
+
 library(qrcode)
 plot(qr_code("https://sleepy0075-design.github.io/finalproject101/"))
 ```

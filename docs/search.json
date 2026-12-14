@@ -32,6 +32,6 @@
     "href": "index.html",
     "title": "finalproject101",
     "section": "",
-    "text": "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)\n↓↓↓Visit our website.↓↓↓\n\n# install.packages(\"qrcode\")\n#| echo: false\n#| message: false\nlibrary(qrcode)\n\nWarning: package 'qrcode' was built under R version 4.5.3\n\nplot(qr_code(\"https://sleepy0075-design.github.io/finalproject101/\"))"
+    "text": "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)\n↓↓↓Visit our website.↓↓↓\n\n# install.packages(\"qrcode\")\n\nlibrary(qrcode)\n\nWarning: package 'qrcode' was built under R version 4.5.3\n\nplot(qr_code(\"https://sleepy0075-design.github.io/finalproject101/\"))"
   }
 ]

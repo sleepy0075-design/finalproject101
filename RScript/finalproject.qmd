@@ -718,7 +718,7 @@ tribble(
 
 **Data Limitations (Temporal & Causal Scope):**
 
-- **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints).  
+- **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (`OR = 0.8919`) and Stage 3 (`IRR = 0.969`).  
 
 - **Association vs. Causality:** Because this is **cross-sectional order data** rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect **statistical associations** rather than strict temporal causality.
 

@@ -1,14 +1,34 @@
 project:
   type: website
   output-dir: docs
+  render:
+    - index.qmd
+    - finalproject.qmd
+    - about.qmd
+  resources:
+    - Rscript/*.html
 
+execute:
+  freeze: auto
+  
 website:
-  title: "about page"
+  title: "finalproject101"
   navbar:
     left:
       - href: index.qmd
         text: Home
-      - about.qmd
+      - href: docs/finalproject.html
+        text: Final Project
+      - text: Code
+        menu:
+          - href: Rscript/01_linear_regression.html
+            text: "01 Linear Regression"
+          - href: Rscript/02_logistic_regression.html
+            text: "02 Logistic Regression"
+          - href: Rscript/03_poisson_regression.html
+            text: "03 Poisson Regression"
+      - href: about.qmd
+        text: About
 
 format:
   html: 

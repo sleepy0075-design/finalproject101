@@ -1,19 +1,14 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
-<script src="../site_libs/clipboard/clipboard.min.js"></script>
-<script src="../site_libs/quarto-html/tabby.min.js"></script>
-<script src="../site_libs/quarto-html/popper.min.js"></script>
-<script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
-<link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+
+<meta charset="utf-8">
 <meta name="generator" content="quarto-1.8.25">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)">
 
-<title>Final Project – finalproject101</title>
+<title>Final Project – Final Project 101</title>
 <style>
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
@@ -153,7 +148,7 @@ window.Quarto = {
     <a href="../index.html" class="navbar-brand navbar-brand-logo">
     </a>
     <a class="navbar-brand" href="../index.html">
-    <span class="navbar-title">finalproject101</span>
+    <span class="navbar-title">Final Project 101</span>
     </a>
   </div>
             <div id="quarto-search" class="" title="Search"></div>
@@ -167,8 +162,8 @@ window.Quarto = {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item">
-    <a class="nav-link" href="../finalproject.html"> 
-<span class="menu-text">Final Project</span></a>
+    <a class="nav-link active" href="../RScript/finalproject.html" aria-current="page"> 
+<span class="menu-text">Finalproject</span></a>
   </li>  
   <li class="nav-item dropdown ">
     <a class="nav-link dropdown-toggle" href="#" id="nav-menu-code" role="link" data-bs-toggle="dropdown" aria-expanded="false">
@@ -176,16 +171,16 @@ window.Quarto = {
     </a>
     <ul class="dropdown-menu" aria-labelledby="nav-menu-code">    
         <li>
-    <a class="dropdown-item" href="../Rscript/01_linear_regression.html">
- <span class="dropdown-text">01 Linear Regression</span></a>
+    <a class="dropdown-item" href="../RScript/01_linear_regression.html">
+ <span class="dropdown-text">1. Linear Regression</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../Rscript/02_logistic_regression.html">
- <span class="dropdown-text">02 Logistic Regression</span></a>
+    <a class="dropdown-item" href="../RScript/02_logistic_regression.html">
+ <span class="dropdown-text">2. Logistic Regression</span></a>
   </li>  
         <li>
-    <a class="dropdown-item" href="../Rscript/03_poisson_regression.html">
- <span class="dropdown-text">03 Poisson Regression</span></a>
+    <a class="dropdown-item" href="../RScript/03_poisson_regression.html">
+ <span class="dropdown-text">3. Poisson Regression</span></a>
   </li>  
     </ul>
   </li>
@@ -254,7 +249,7 @@ window.Quarto = {
   <li><a href="#practical-next-steps" id="toc-practical-next-steps" class="nav-link" data-scroll-target="#practical-next-steps">5-2. Practical Next Steps</a></li>
   </ul></li>
   </ul>
-<div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="finalproject.html"><i class="bi bi-file-slides"></i>RevealJS</a></li></ul></div></nav>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -285,6 +280,7 @@ window.Quarto = {
 </header>
 
 
+<p>[🖥️ 開啟簡報模式 (Revealjs Slides)](slides.html){.btn .btn-primary target=“_blank”}</p>
 <section id="introduction" class="level1">
 <h1>0. Introduction</h1>
 <section id="the-project-topic-and-why-it-is-important" class="level2">
@@ -299,29 +295,29 @@ window.Quarto = {
 </ul></li>
 </ul>
 </section>
-<section id="data-and-methods" class="level2 scrollable">
+<section id="data-and-methods" class="level2">
 <h2 class="anchored" data-anchor-id="data-and-methods">0-2. Data and Methods</h2>
 <ul>
 <li><strong>Dataset</strong>: <a href="https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input">Kaggle <em>E-Commerce Shipping Data</em></a> (<code>10,999</code> orders, <code>11</code> variables after removing <code>ID</code>), split into <strong>70% Train (<code>7,699</code>)</strong> and <strong>30% Test (<code>3,300</code>)</strong>.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Data Preprocessing &amp; Train/Test Split (00_data_prep.R)</span></span>
-<span id="cb1-2"><a aria-hidden="true" tabindex="-1"></a>raw_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"Train.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-3"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>ID <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb1-4"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize factors and set the reference level</span></span>
-<span id="cb1-6"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Warehouse_block <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Warehouse_block)</span>
-<span id="cb1-7"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Mode_of_Shipment <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Mode_of_Shipment)</span>
-<span id="cb1-8"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Gender <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Gender)</span>
-<span id="cb1-9"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Product_importance <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Product_importance, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span>))</span>
-<span id="cb1-10"><a aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Reached.on.Time_Y.N <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(raw_data<span class="sc">$</span>Reached.on.Time_Y.N)</span>
-<span id="cb1-11"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-12"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducible 70% Train / 30% Test Split</span></span>
-<span id="cb1-13"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb1-14"><a aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(raw_data)</span>
-<span id="cb1-15"><a aria-hidden="true" tabindex="-1"></a>train_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="at">size =</span> <span class="fu">floor</span>(<span class="fl">0.7</span> <span class="sc">*</span> n)) </span>
-<span id="cb1-16"><a aria-hidden="true" tabindex="-1"></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
-<span id="cb1-17"><a aria-hidden="true" tabindex="-1"></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Data Preprocessing &amp; Train/Test Split (00_data_prep.R)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>raw_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"Train.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>ID <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Standardize factors and set the reference level</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Warehouse_block <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Warehouse_block)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Mode_of_Shipment <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Mode_of_Shipment)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Gender <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Gender)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Product_importance <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Product_importance, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span>))</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>raw_data<span class="sc">$</span>Reached.on.Time_Y.N <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(raw_data<span class="sc">$</span>Reached.on.Time_Y.N)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Reproducible 70% Train / 30% Test Split</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(raw_data)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>train_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="at">size =</span> <span class="fu">floor</span>(<span class="fl">0.7</span> <span class="sc">*</span> n)) </span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li><strong>Three-Stage Analytical Framework</strong>:
@@ -488,11 +484,11 @@ window.Quarto = {
 </ul>
 <p><strong>Candidate Linear &amp; Stepwise Models:</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-hidden="true" tabindex="-1"></a>LinR_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> ., <span class="at">data =</span> train_data)</span>
-<span id="cb3-2"><a aria-hidden="true" tabindex="-1"></a>LinR1     <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> Weight_in_gms <span class="sc">+</span> Cost_of_the_Product <span class="sc">+</span></span>
-<span id="cb3-3"><a aria-hidden="true" tabindex="-1"></a>                  Prior_purchases <span class="sc">+</span> Customer_rating <span class="sc">+</span> Product_importance, <span class="at">data =</span> train_data)</span>
-<span id="cb3-4"><a aria-hidden="true" tabindex="-1"></a>LinR2     <span class="ot">&lt;-</span> <span class="fu">update</span>(LinR1, . <span class="sc">~</span> . <span class="sc">-</span> Customer_rating)</span>
-<span id="cb3-5"><a aria-hidden="true" tabindex="-1"></a>LinR_step <span class="ot">&lt;-</span> <span class="fu">step</span>(LinR_all, <span class="at">direction =</span> <span class="st">"backward"</span>, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>LinR_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> ., <span class="at">data =</span> train_data)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>LinR1     <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> Weight_in_gms <span class="sc">+</span> Cost_of_the_Product <span class="sc">+</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>                  Prior_purchases <span class="sc">+</span> Customer_rating <span class="sc">+</span> Product_importance, <span class="at">data =</span> train_data)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>LinR2     <span class="ot">&lt;-</span> <span class="fu">update</span>(LinR1, . <span class="sc">~</span> . <span class="sc">-</span> Customer_rating)</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>LinR_step <span class="ot">&lt;-</span> <span class="fu">step</span>(LinR_all, <span class="at">direction =</span> <span class="st">"backward"</span>, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="model-selection-multicollinearity-check" class="level2">
@@ -694,13 +690,16 @@ window.Quarto = {
 <li><p>Outliers &amp; High Leverage: Only <code>12</code> observations exceed <span class="math inline">\(|r_i| &gt; 3\)</span> (studentized residuals) out of <code>7,699</code> training orders (<code>0.16%</code>), and <code>454</code> exceed <span class="math inline">\(2(p+1)/n = 0.00104\)</span> without distorting coefficient stability.</p></li>
 </ul>
 <p>Diagnostic Plots (Residuals vs.&nbsp;Fitted &amp; Leverage vs.&nbsp;Studentized Residuals):</p>
+<div class="cell-output cell-output-stderr">
+<pre><code>`geom_smooth()` using formula = 'y ~ x'</code></pre>
+</div>
 <div class="cell quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="finalproject_files/figure-revealjs/unnamed-chunk-7-1.png" class="img-fluid" width="960"></p>
+<p><img src="finalproject_files/figure-html/unnamed-chunk-7-1.png" class="img-fluid" width="672"></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="finalproject_files/figure-revealjs/unnamed-chunk-7-2.png" class="img-fluid" width="960"></p>
+<p><img src="finalproject_files/figure-html/unnamed-chunk-7-2.png" class="img-fluid" width="672"></p>
 </div>
 </div>
 </div>
@@ -722,10 +721,10 @@ window.Quarto = {
 </ul>
 <p><strong>Candidate Models Regression Comparison (<code>Estimate</code> &amp; <code>p-value</code>)</strong>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-hidden="true" tabindex="-1"></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
-<span id="cb4-2"><a aria-hidden="true" tabindex="-1"></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
-<span id="cb4-3"><a aria-hidden="true" tabindex="-1"></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)</span>
-<span id="cb4-4"><a aria-hidden="true" tabindex="-1"></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -886,7 +885,7 @@ window.Quarto = {
 </div>
 <p><strong>Multicollinearity Check (VIF)</strong>: All <span class="math inline">\(\text{GVIF}^{1/(2\cdot Df)}\)</span> in baseline <code>LogR2</code> are <strong>1.006 – 1.189</strong> (<span class="math inline">\(&lt; 2.24\)</span>), confirming no multicollinearity.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -949,12 +948,12 @@ window.Quarto = {
 </ul>
 <p><strong>Step 1: Training Set Selection Table (<code>Train AIC</code> &amp; <code>10-Fold CV</code>)</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb6-2"><a aria-hidden="true" tabindex="-1"></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
-<span id="cb6-3"><a aria-hidden="true" tabindex="-1"></a>cost_04 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.4</span>) <span class="sc">!=</span> r)</span>
-<span id="cb6-4"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">deviance</span>(model); <span class="fu">df.residual</span>(model); <span class="fu">AIC</span>(model)</span>
-<span id="cb6-6"><a aria-hidden="true" tabindex="-1"></a>cv_05 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>] cv_04 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_04, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>cost_04 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.4</span>) <span class="sc">!=</span> r)</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="fu">deviance</span>(model); <span class="fu">df.residual</span>(model); <span class="fu">AIC</span>(model)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>cv_05 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>] cv_04 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_04, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1017,16 +1016,16 @@ window.Quarto = {
 <p><br></p>
 <p><strong>Step 2: Independent Test Set Validation Table</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-hidden="true" tabindex="-1"></a>probs   <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb7-2"><a aria-hidden="true" tabindex="-1"></a>auc_val <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(<span class="fu">roc</span>(actual, probs, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb7-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a aria-hidden="true" tabindex="-1"></a>pred_05 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb7-5"><a aria-hidden="true" tabindex="-1"></a>err_05  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_05 <span class="sc">!=</span> actual)</span>
-<span id="cb7-6"><a aria-hidden="true" tabindex="-1"></a>sens_05 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_05 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb7-7"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a aria-hidden="true" tabindex="-1"></a>pred_04 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb7-9"><a aria-hidden="true" tabindex="-1"></a>err_04  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_04 <span class="sc">!=</span> actual)</span>
-<span id="cb7-10"><a aria-hidden="true" tabindex="-1"></a>sens_04 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_04 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>probs   <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>auc_val <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(<span class="fu">roc</span>(actual, probs, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>pred_05 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>err_05  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_05 <span class="sc">!=</span> actual)</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>sens_05 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_05 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>pred_04 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>err_04  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_04 <span class="sc">!=</span> actual)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>sens_04 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_04 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1092,8 +1091,8 @@ window.Quarto = {
 <p><span class="math display">\[\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})\]</span></p>
 <p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients,</strong> <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
-<span id="cb8-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1196,12 +1195,12 @@ window.Quarto = {
 <p><br></p>
 <p><strong>Conditional Odds Ratios (Business Units):</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-hidden="true" tabindex="-1"></a>b_disc <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered"</span>]</span>
-<span id="cb9-2"><a aria-hidden="true" tabindex="-1"></a>b_int  <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered:Weight_in_gms"</span>]</span>
-<span id="cb9-3"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">1000</span>)                           <span class="co"># +1% discount at 1kg (1,000g)</span></span>
-<span id="cb9-5"><a aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">5000</span>)                           <span class="co"># +1% discount at 5kg (5,000g)</span></span>
-<span id="cb9-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>)       <span class="co"># +$100 product cost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>b_disc <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered"</span>]</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>b_int  <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered:Weight_in_gms"</span>]</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">1000</span>)                           <span class="co"># +1% discount at 1kg (1,000g)</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">5000</span>)                           <span class="co"># +1% discount at 5kg (5,000g)</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>)       <span class="co"># +$100 product cost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1257,21 +1256,21 @@ window.Quarto = {
 <li><strong>Risk Surge</strong>: <strong>1kg items</strong> cross the <code>0.5</code> threshold at <strong>2%–3% discount</strong> and exceed <strong>95% delay probability</strong> at 20% discount; <strong>5kg items</strong> buffer the promotional surge.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-hidden="true" tabindex="-1"></a>pred_link <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> grid_interaction, <span class="at">type =</span> <span class="st">"link"</span>, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-2"><a aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>Pred_Prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit)</span>
-<span id="cb10-3"><a aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>CI_Lower  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
-<span id="cb10-4"><a aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>CI_Upper  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
-<span id="cb10-5"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb10-6"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(grid_interaction, <span class="fu">aes</span>(<span class="at">x =</span> Discount_offered, <span class="at">y =</span> Pred_Prob, <span class="at">color =</span> Weight_Label, <span class="at">fill =</span> Weight_Label)) <span class="sc">+</span></span>
-<span id="cb10-7"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> CI_Lower, <span class="at">ymax =</span> CI_Upper), <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
-<span id="cb10-8"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb10-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>pred_link <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> grid_interaction, <span class="at">type =</span> <span class="st">"link"</span>, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>Pred_Prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>CI_Lower  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>grid_interaction<span class="sc">$</span>CI_Upper  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(grid_interaction, <span class="fu">aes</span>(<span class="at">x =</span> Discount_offered, <span class="at">y =</span> Pred_Prob, <span class="at">color =</span> Weight_Label, <span class="at">fill =</span> Weight_Label)) <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> CI_Lower, <span class="at">ymax =</span> CI_Upper), <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell" data-layout-align="center">
 <div class="cell-output-display">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="finalproject_files/figure-revealjs/unnamed-chunk-21-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="960"></p>
+<p><img src="finalproject_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" width="672"></p>
 </figure>
 </div>
 </div>
@@ -1280,9 +1279,9 @@ window.Quarto = {
 <section id="confusion-matrix-threshold-optimization-roc-curve" class="level2">
 <h2 class="anchored" data-anchor-id="confusion-matrix-threshold-optimization-roc-curve">2-6. Confusion Matrix, Threshold Optimization &amp; ROC Curve</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-hidden="true" tabindex="-1"></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb11-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span>
-<span id="cb11-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="columns">
 <div class="column" style="width:50%;">
@@ -1412,23 +1411,23 @@ window.Quarto = {
 <li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
-<span id="cb12-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
-<span id="cb12-3"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb12-4"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span>
-<span id="cb12-5"><a aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-6"><a aria-hidden="true" tabindex="-1"></a><span class="co"># Right: Multi-model ROC comparison (including model without discount)</span></span>
-<span id="cb12-7"><a aria-hidden="true" tabindex="-1"></a>glm_no_disc <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">-</span> Discount_offered)</span>
-<span id="cb12-8"><a aria-hidden="true" tabindex="-1"></a><span class="fu">ggroc</span>(<span class="fu">list</span>(<span class="at">LogR3a =</span> roc_logR3a, <span class="at">LogR1 =</span> roc_logR1, <span class="at">LogR2 =</span> roc_logR2, <span class="at">No_Disc =</span> roc_no_disc), <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb12-9"><a aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Right: Multi-model ROC comparison (including model without discount)</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>glm_no_disc <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">-</span> Discount_offered)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="fu">ggroc</span>(<span class="fu">list</span>(<span class="at">LogR3a =</span> roc_logR3a, <span class="at">LogR1 =</span> roc_logR1, <span class="at">LogR2 =</span> roc_logR2, <span class="at">No_Disc =</span> roc_no_disc), <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="finalproject_files/figure-revealjs/unnamed-chunk-27-1.png" class="img-fluid" width="960"></p>
+<p><img src="finalproject_files/figure-html/unnamed-chunk-27-1.png" class="img-fluid" width="672"></p>
 </div>
 <div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: center;">
-<p><img src="finalproject_files/figure-revealjs/unnamed-chunk-27-2.png" class="img-fluid" width="960"></p>
+<p><img src="finalproject_files/figure-html/unnamed-chunk-27-2.png" class="img-fluid" width="672"></p>
 </div>
 </div>
 </div>
@@ -1446,7 +1445,7 @@ window.Quarto = {
 <p><strong>Core Theoretical Assumption：</strong>Var(Y) = E(Y) = lambda</p>
 <p><strong>Data Check：</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(train_data<span class="sc">$</span>Customer_care_calls), <span class="at">variance =</span> <span class="fu">var</span>(train_data<span class="sc">$</span>Customer_care_calls))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(train_data<span class="sc">$</span>Customer_care_calls), <span class="at">variance =</span> <span class="fu">var</span>(train_data<span class="sc">$</span>Customer_care_calls))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1490,9 +1489,9 @@ window.Quarto = {
 <p>→ the results are considered more conservative.</p>
 <p>Thus, we run <strong>Quasi-Poisson：</strong>less conservative, making it easier to obtain a “significant” result.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a aria-hidden="true" tabindex="-1"></a>PR1_q <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">formula</span>(PR1), <span class="at">data =</span> train_data, <span class="at">family =</span> quasipoisson)</span>
-<span id="cb14-2"><a aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1,   <span class="at">test =</span> <span class="st">"Chisq"</span>)   <span class="co"># Standard Poisson: likelihood-ratio test</span></span>
-<span id="cb14-3"><a aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1_q, <span class="at">test =</span> <span class="st">"F"</span>)       <span class="co"># Quasi-Poisson: F test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>PR1_q <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">formula</span>(PR1), <span class="at">data =</span> train_data, <span class="at">family =</span> quasipoisson)</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1,   <span class="at">test =</span> <span class="st">"Chisq"</span>)   <span class="co"># Standard Poisson: likelihood-ratio test</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1_q, <span class="at">test =</span> <span class="st">"F"</span>)       <span class="co"># Quasi-Poisson: F test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1592,8 +1591,8 @@ window.Quarto = {
 <p><strong>Multiplicative Effect：</strong>A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
 <p><strong>IRR：</strong>Interpreting the percentage change in calls per 100-unit increase in product cost.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
-<span id="cb15-2"><a aria-hidden="true" tabindex="-1"></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Expected Change in Calls per +NT$100 in Product Cost</strong>:</p>
 <div class="cell">
@@ -1726,9 +1725,9 @@ window.Quarto = {
 <li><code>PR2</code> has the <strong>lowest AIC</strong> (26,932.47) of the three Poisson models, and its <strong>test RMSE</strong> (1.0094) <strong>is below</strong> the null model’s (1.1429).</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb16-2"><a aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((actual <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb16-3"><a aria-hidden="true" tabindex="-1"></a>dev_reduction <span class="ot">&lt;-</span> (model<span class="sc">$</span>null.deviance <span class="sc">-</span> model<span class="sc">$</span>deviance) <span class="sc">/</span> model<span class="sc">$</span>null.deviance <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((actual <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>dev_reduction <span class="ot">&lt;-</span> (model<span class="sc">$</span>null.deviance <span class="sc">-</span> model<span class="sc">$</span>deviance) <span class="sc">/</span> model<span class="sc">$</span>null.deviance <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1932,82 +1931,6 @@ window.Quarto = {
 </section>
 
 </main> <!-- /main -->
-
-
-<script>
-
-  // htmlwidgets need to know to resize themselves when slides are shown/hidden.
-
-  // Fire the "slideenter" event (handled by htmlwidgets.js) when the current
-
-  // slide changes (different for each slide format).
-
-  (function () {
-
-    // dispatch for htmlwidgets
-
-    function fireSlideEnter() {
-
-      const event = window.document.createEvent("Event");
-
-      event.initEvent("slideenter", true, true);
-
-      window.document.dispatchEvent(event);
-
-    }
-
-
-
-    function fireSlideChanged(previousSlide, currentSlide) {
-
-      fireSlideEnter();
-
-
-
-      // dispatch for shiny
-
-      if (window.jQuery) {
-
-        if (previousSlide) {
-
-          window.jQuery(previousSlide).trigger("hidden");
-
-        }
-
-        if (currentSlide) {
-
-          window.jQuery(currentSlide).trigger("shown");
-
-        }
-
-      }
-
-    }
-
-
-
-    // hookup for slidy
-
-    if (window.w3c_slidy) {
-
-      window.w3c_slidy.add_observer(function (slide_num) {
-
-        // slide_num starts at position 1
-
-        fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);
-
-      });
-
-    }
-
-
-
-  })();
-
-</script>
-
-
-
 <script id="quarto-html-after-body" type="application/javascript">
   window.document.addEventListener("DOMContentLoaded", function (event) {
     const icon = "";

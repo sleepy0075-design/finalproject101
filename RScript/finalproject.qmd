@@ -3,20 +3,14 @@ title: "Final Project"
 subtitle: "The Hidden Cost of Promotions: Supply Chain Risk Diagnosis via Linear, Logistic, and Poisson Regression"
 author: "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)"
 format:
-  revealjs:
-    theme: simple  
-    width: 1450
-    height: 850
-    margin: 0.04
-    scrollable: true
-    smaller: true
-    slide-number: true
   html:
     toc: true
     toc-depth: 3
     number-sections: false
     theme: cosmo
 ---
+
+\[🖥️ 開啟簡報模式 (Revealjs Slides)\](slides.html){.btn .btn-primary target="\_blank"}
 
 ```{r}
 #| label: load-script

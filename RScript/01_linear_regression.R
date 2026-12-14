@@ -131,7 +131,7 @@ linR_p1 <- ggplot(df_resid, aes(x = Fitted, y = Resid)) +
 
 linR_p1
 
-ggsave("01_linear_regression_p1_resid_fitted.png", plot = linR_p1, width = 6.67, height = 5.33, dpi = 300)
+ggsave("RScript/01_linear_regression_p1_resid_fitted.png", plot = linR_p1, width = 6.67, height = 5.33, dpi = 300)
 
 # 圖二：Studentized Residuals vs. Leverage（檢驗離群值 |r_i| > 3 與高槓桿點 h_i）
 stud_res <- studres(best_lin)
@@ -171,7 +171,7 @@ linR_p2 <- ggplot(df_lev, aes(x = Leverage, y = StudRes)) +
 
 linR_p2
 
-ggsave("01_linear_regression_p2_leverage_outliers.png", plot = linR_p2, width = 6.67, height = 5.33, dpi = 300)
+ggsave("RScript/01_linear_regression_p2_leverage_outliers.png", plot = linR_p2, width = 6.67, height = 5.33, dpi = 300)
 
 # ==============================================================================
 # 四、 多重共線性檢定 (VIF < 5 代表無嚴重共線性問題)

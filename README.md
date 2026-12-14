@@ -2,9 +2,15 @@
 
 Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 
-Presentation：👉 [qmd]WIP
+Presentation：👉 [html](https://sleepy0075-design.github.io/finalproject101/RScript/finalproject.html)
 
-Code：👉 [Go](https://github.io)WIP
+Code：
+
+👉 [01_linear_regression](https://sleepy0075-design.github.io/finalproject101/RScript/01_linear_regression.html)
+
+👉[02_logistic_regression](https://sleepy0075-design.github.io/finalproject101/RScript/02_logistic_regression.html)
+
+👉[03_poisson_regression](https://sleepy0075-design.github.io/finalproject101/RScript/03_poisson_regression.html)
 
 About：👉 [Go](https://sleepy0075-design.github.io/finalproject101/about.html)
 

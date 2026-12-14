@@ -48,15 +48,15 @@ source("03_poisson_regression.R", local = env3)
 
 ## 0-1. The Project Topic and Why It Is Important
 
--   **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies **are linked to** a chain reaction across logistics delays and customer service workloads.
--   **Why It Matters**:
-    -   Heavy discounts boost sales, but unplanned promotions can **slow down warehouse operations and increase delivery delays**.
-    -   Delivery delays hurt customer satisfaction, while **different order types** also affect customer support workloads.
-    -   Diagnosing these end-to-end **associations** enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
+- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies **are linked to** a chain reaction across logistics delays and customer service workloads.
+- **Why It Matters**:
+  - Heavy discounts boost sales, but unplanned promotions can **slow down warehouse operations and increase delivery delays**.
+  - Delivery delays hurt customer satisfaction, while **different order types** also affect customer support workloads.
+  - Diagnosing these end-to-end **associations** enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
 
 ## 0-2. Data and Methods
 
--   **Dataset**: [Kaggle *E-Commerce Shipping Data*](https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input) (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
+- **Dataset**: [Kaggle *E-Commerce Shipping Data*](https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input) (`10,999` orders, `11` variables after removing `ID`), split into **70% Train (`7,699`)** and **30% Test (`3,300`)**.
 
 ```{r}
 #| eval: false
@@ -83,7 +83,7 @@ test_data  <- raw_data[-train_idx, ]
 
 <br>
 
--   **Data Preview (Variables, First 3 & Last 3 Rows of `train_data`)**:
+- **Data Preview (Variables, First 3 & Last 3 Rows of `train_data`)**:
 
 ```{r}
 #| echo: false
@@ -93,10 +93,10 @@ kable(rbind(head(train_data, 3), tail(train_data, 3)), row.names = TRUE)
 
 <br>
 
--   **Three-Stage Analytical Framework**:
-    1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
-    2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
-    3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
+- **Three-Stage Analytical Framework**:
+  1.  **Linear Regression**: Predict `log(Discount_offered)` to uncover which product attributes receive heavy discounts.
+  2.  **Logistic Regression**: Predict delivery delay risk (`Reached.on.Time_Y.N`: `1 = Delayed`) and optimize alert thresholds.
+  3.  **Poisson Regression**: Predict `Customer_care_calls` to quantify downstream customer service costs.
 
 # 1.Linear Regression
 
@@ -106,15 +106,15 @@ Which product, customer, and order attributes determine the discount amount (`Di
 
 ## 1-2. Log Transformation & Candidate Models
 
--   Right-Skewed Target: `Discount_offered` is heavily right-skewed (median = 7%, mean = 13.13%, max = 65%), so we apply `log(Discount_offered)` to stabilize variance and interpret multiplicative effects.
+- Right-Skewed Target: `Discount_offered` is heavily right-skewed (median = 7%, mean = 13.13%, max = 65%), so we apply `log(Discount_offered)` to stabilize variance and interpret multiplicative effects.
 
--   Candidate Models: - `LinR_all`: Full model with all predictors except `Discount_offered` and `ID` (omitted-variable check)
+- Candidate Models: - `LinR_all`: Full model with all predictors except `Discount_offered` and `ID` (omitted-variable check)
 
--   `LinR1`: Baseline 5-variable product/customer model (`Weight_in_gms`, `Cost_of_the_Product`, `Prior_purchases`, `Customer_rating`, `Product_importance`)
+- `LinR1`: Baseline 5-variable product/customer model (`Weight_in_gms`, `Cost_of_the_Product`, `Prior_purchases`, `Customer_rating`, `Product_importance`)
 
--   `LinR2`: Reduced 4-variable model after dropping insignificant `Customer_rating` ($p = 0.783$)
+- `LinR2`: Reduced 4-variable model after dropping insignificant `Customer_rating` ($p = 0.783$)
 
--   `LinR_step`: Backward stepwise selection from `LinR_all` (retains `Customer_care_calls`, `Cost_of_the_Product`, `Prior_purchases`, `Product_importance`, `Weight_in_gms`, `Reached.on.Time_Y.N`)
+- `LinR_step`: Backward stepwise selection from `LinR_all` (retains `Customer_care_calls`, `Cost_of_the_Product`, `Prior_purchases`, `Product_importance`, `Weight_in_gms`, `Reached.on.Time_Y.N`)
 
 **Candidate Linear & Stepwise Models:**
 
@@ -131,9 +131,9 @@ LinR_step <- step(LinR_all, direction = "backward", trace = FALSE)
 
 ## 1-3. Model Selection & Multicollinearity Check
 
--   Backward Selection Winner (`LinR_step`): Achieves the highest Adjusted $R^2$ (`0.2412`), lowest RSE (`0.9335`), and highest $F$-statistic (`350.5`, $p < 2.2 \times 10^{-16}$), outperforming the 5-variable baseline `LinR1` (`Adjusted R² = 0.1633`).
+- Backward Selection Winner (`LinR_step`): Achieves the highest Adjusted $R^2$ (`0.2412`), lowest RSE (`0.9335`), and highest $F$-statistic (`350.5`, $p < 2.2 \times 10^{-16}$), outperforming the 5-variable baseline `LinR1` (`Adjusted R² = 0.1633`).
 
--   Multicollinearity Check (VIF): All VIF values in the selected model range between `1.067` and `1.228` ($< 5$), confirming no multicollinearity.
+- Multicollinearity Check (VIF): All VIF values in the selected model range between `1.067` and `1.228` ($< 5$), confirming no multicollinearity.
 
 Candidate Models Comparison (Adj. R², RSE & F-statistic):
 
@@ -154,13 +154,13 @@ kable(data.frame(Variable = names(vif_vals), VIF = as.numeric(vif_vals)), row.na
 
 ## 1-4. Interpretation of Log-Linear Coefficients (`LinR_step` & `LinR2`) $$\log(\text{Discount\_offered}) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon$$
 
--   Weight & Product Cost (Negative): Lighter items ($\hat{\beta} = -0.000233$, $p < 2 \times 10^{-16}$) and lower-cost products ($\hat{\beta} = -0.002042$, $p < 0.001$) receive steeper discounts — promotions target lightweight, low-cost traffic drivers.
+- Weight & Product Cost (Negative): Lighter items ($\hat{\beta} = -0.000233$, $p < 2 \times 10^{-16}$) and lower-cost products ($\hat{\beta} = -0.002042$, $p < 0.001$) receive steeper discounts — promotions target lightweight, low-cost traffic drivers.
 
--   Prior Purchases (Negative): Repeat buyers receive smaller discounts ($\hat{\beta} = -0.059055$, $p < 0.001$), showing discounts are concentrated on newer or low-frequency customers rather than loyal repeat buyers.
+- Prior Purchases (Negative): Repeat buyers receive smaller discounts ($\hat{\beta} = -0.059055$, $p < 0.001$), showing discounts are concentrated on newer or low-frequency customers rather than loyal repeat buyers.
 
--   Product Importance (Positive): High-importance products receive significantly larger discounts than low-importance items ($\hat{\beta} = +0.112084$, $p = 0.00497$; `medium`: $+0.038302$, $p = 0.0866$).
+- Product Importance (Positive): High-importance products receive significantly larger discounts than low-importance items ($\hat{\beta} = +0.112084$, $p = 0.00497$; `medium`: $+0.038302$, $p = 0.0866$).
 
--   Operational Controls (`LinR_step`): Delayed status (`Reached.on.Time_Y.N = 1`, $\hat{\beta} = +0.523814$, $p < 2 \times 10^{-16}$) correlates positively with steep discounts, while `Customer_care_calls` correlates negatively ($\hat{\beta} = -0.139768$).
+- Operational Controls (`LinR_step`): Delayed status (`Reached.on.Time_Y.N = 1`, $\hat{\beta} = +0.523814$, $p < 2 \times 10^{-16}$) correlates positively with steep discounts, while `Customer_care_calls` correlates negatively ($\hat{\beta} = -0.139768$).
 
 Selected Model Coefficients & Multiplicative Effects:
 
@@ -180,9 +180,9 @@ kable(coef_tbl, row.names = FALSE, col.names = c("Variable", "Estimate (β)", "S
 
 ## 1-5. Regression Diagnostics (ISLR Ch. 3.3.3)
 
--   Residuals vs. Fitted: The LOESS curve stays close to zero with mild curvature and diagonal banding caused by discrete integer values of `Discount_offered`.
+- Residuals vs. Fitted: The LOESS curve stays close to zero with mild curvature and diagonal banding caused by discrete integer values of `Discount_offered`.
 
--   Outliers & High Leverage: Only `12` observations exceed $|r_i| > 3$ (studentized residuals) out of `7,699` training orders (`0.16%`), and `454` exceed $2(p+1)/n = 0.00104$ without distorting coefficient stability.
+- Outliers & High Leverage: Only `12` observations exceed $|r_i| > 3$ (studentized residuals) out of `7,699` training orders (`0.16%`), and `454` exceed $2(p+1)/n = 0.00104$ without distorting coefficient stability.
 
 Diagnostic Plots (Residuals vs. Fitted & Leverage vs. Studentized Residuals):
 
@@ -202,13 +202,13 @@ Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`,
 
 ## 2-2. Candidate Models & Multicollinearity Check
 
--   **LogR1**: Full model (10 variables)
+- **LogR1**: Full model (10 variables)
 
--   **LogR2**: Reduced model (6 variables; dropped `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+- **LogR2**: Reduced model (6 variables; dropped `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
 
--   **LogR3a**: `LogR2` + `Discount_offered:Weight_in_gms` ($p = 3.77 \times 10^{-12}$ \*\*\*)
+- **LogR3a**: `LogR2` + `Discount_offered:Weight_in_gms` ($p = 3.77 \times 10^{-12}$ \*\*\*)
 
--   **LogR3b**: `LogR2` + `Discount_offered * Mode_of_Shipment` ($p > 0.52$, ns)
+- **LogR3b**: `LogR2` + `Discount_offered * Mode_of_Shipment` ($p > 0.52$, ns)
 
 **Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
 
@@ -245,9 +245,9 @@ kable(env2[["vif_tbl"]], col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df)
 
 ## 2-3. Model Selection & Final Validation
 
--   **Step 1 — Training Selection (**$n = 7,699$): **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)** at threshold `0.5`.
+- **Step 1 — Training Selection (**$n = 7,699$): **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)** at threshold `0.5`.
 
--   **Step 2 — Test Validation (**$n = 3,300$): Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
+- **Step 2 — Test Validation (**$n = 3,300$): Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
 
 **Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
 
@@ -335,14 +335,14 @@ kable(env2[["cond_tbl"]], col.names = c("Business Unit Scenario", "Odds Ratio", 
 
 <br>
 
--   **Interaction (`Discount × Weight`)**: Significantly negative interaction ($p = 3.77 \times 10^{-12}$), while `Weight_in_gms` alone becomes insignificant ($p = 0.1680$). **Lightweight + high-discount** orders drive delays.
--   **Conditional Discount (+1%)**: Delay odds surge **+19.8%** for **1kg** items (**36.9x** at 20% discount) vs. only **+6.3%** for **5kg** items.
--   **Other Factors**: High importance (**+24.5%**) and discount_offered (+**23.4%**) increases delay odds; customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
+- **Interaction (`Discount × Weight`)**: Significantly negative interaction ($p = 3.77 \times 10^{-12}$), while `Weight_in_gms` alone becomes insignificant ($p = 0.1680$). **Lightweight + high-discount** orders drive delays.
+- **Conditional Discount (+1%)**: Delay odds surge **+19.8%** for **1kg** items (**36.9x** at 20% discount) vs. only **+6.3%** for **5kg** items.
+- **Other Factors**: High importance (**+24.5%**) and discount_offered (+**23.4%**) increases delay odds; customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
 
 ## 2-5. Interaction Visualization (`LogR3a`)
 
--   **Divergence \> 5% Discount**: 95% confidence intervals separate completely once discount exceeds **5%**.
--   **Risk Surge**: **1kg items** cross the `0.5` threshold at **2%–3% discount** and exceed **95% delay probability** at 20% discount; **5kg items** buffer the promotional surge.
+- **Divergence \> 5% Discount**: 95% confidence intervals separate completely once discount exceeds **5%**.
+- **Risk Surge**: **1kg items** cross the `0.5` threshold at **2%–3% discount** and exceed **95% delay probability** at 20% discount; **5kg items** buffer the promotional surge.
 
 ```{r}
 #| eval: false
@@ -404,9 +404,9 @@ kable(env2[["cm_04_tbl"]])
 kable(env2[["metrics_tbl"]], align = c("l", "r", "r"))
 ```
 
--   **Threshold (`0.5`** $\rightarrow$ `0.4`): Boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught; FNR drops to `10.97%`) while keeping Test Error (`37.97%`) below the `39.79%` benchmark.
--   **ROC Comparison**: Overlapping curves (`AUC = 0.731–0.734`) show variable reduction and interaction terms in logR3a achieve **parsimony** and **more accurate probability estimates** (supported by a **52.8 drop in Train Deviance** and **50.8 drop in AIC**) without losing ranking power.
--   **Discount Impact**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount, the curve jumps vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$ (catching \>40% of delays with near-zero false alarms).
+- **Threshold (`0.5`** $\rightarrow$ `0.4`): Boosts **Sensitivity from 63.31% to 89.03%** (**+511** delayed orders caught; FNR drops to `10.97%`) while keeping Test Error (`37.97%`) below the `39.79%` benchmark.
+- **ROC Comparison**: Overlapping curves (`AUC = 0.731–0.734`) show variable reduction and interaction terms in logR3a achieve **parsimony** and **more accurate probability estimates** (supported by a **52.8 drop in Train Deviance** and **50.8 drop in AIC**) without losing ranking power.
+- **Discount Impact**: Removing `Discount_offered` drops AUC to **`0.697`**; with discount, the curve jumps vertically to $\text{TPR} \approx 0.42$ at $\text{FPR} \approx 0$ (catching \>40% of delays with near-zero false alarms).
 
 ```{r}
 #| eval: false
@@ -455,9 +455,9 @@ tbl <- with(env3, data.frame(
 knitr::kable(tbl, digits = 3, align = c("l", "r", "r"))
 ```
 
--   Sample Mean: ≈4.05 calls
+- Sample Mean: ≈4.05 calls
 
--   Sample Variance: ≈1.30 calls
+- Sample Variance: ≈1.30 calls
 
 ```{r}
 #| echo: true
@@ -469,9 +469,9 @@ with(env3, {pearson_dispersion <- sum(
 pearson_dispersion})
 ```
 
--   \~=1： Approximates the variance assumption of a Poisson distribution.
--   \<1：Potential under dispersion.
--   \>1：Potential over dispersion.
+- \~=1： Approximates the variance assumption of a Poisson distribution.
+- \<1：Potential under dispersion.
+- \>1：Potential over dispersion.
 
 ### 3-2-1.Under dispersion (Variance \< Mean)
 
@@ -519,21 +519,21 @@ knitr::kable(tbl, align = c("l", "c", "r", "r"))
 
 ![](PR_model.png){fig-align="center" fig-alt="Poisson model diagram"}
 
--   **PR1：**all candidate variables
+- **PR1：**all candidate variables
 
--   **PR2：**variables kept after significance screening of PR1
+- **PR2：**variables kept after significance screening of PR1
 
--   **PR3：**PR1 + interaction (Cost_of_the_Product \* Product_importance)
+- **PR3：**PR1 + interaction (Cost_of_the_Product \* Product_importance)
 
 *Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment, Customer_rating, Reached.on.Time_Y.N (coded as Delayed)*
 
 *Selection Steps：*
 
--   *Fit a GLM (family=poisson) model using MLE method.*
+- *Fit a GLM (family=poisson) model using MLE method.*
 
--   *Examine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)*
+- *Examine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)*
 
--   *PR2 was constructed based on the significance screening of the standard Poisson model. Quasi-Poisson results were used as supplementary inference checks.*
+- *PR2 was constructed based on the significance screening of the standard Poisson model. Quasi-Poisson results were used as supplementary inference checks.*
 
 ## 3-4.Interpretation of the Log Link
 
@@ -597,15 +597,15 @@ knitr::kable(tbl, col.names = c("Variable", "PR1 (Full)", "PR2 (Significant)", "
 
 Compare
 
--   **AIC：**The trade-off between model fit and complexity for training data.
+- **AIC：**The trade-off between model fit and complexity for training data.
 
--   **RMSE, MSE, MAE：**Prediction errors on test data.
+- **RMSE, MSE, MAE：**Prediction errors on test data.
 
--   **Deviance Reduction：**The degree of improvement in model fit during training.
+- **Deviance Reduction：**The degree of improvement in model fit during training.
 
 Test-set metrics of PR1–PR3 are shown below (Null = training mean).
 
--   `PR2` has the **lowest AIC** (26,932.47) of the three Poisson models, and its **test RMSE** (1.0094) **is below** the null model's (1.1429).
+- `PR2` has the **lowest AIC** (26,932.47) of the three Poisson models, and its **test RMSE** (1.0094) **is below** the null model's (1.1429).
 
 ```{r}
 #| eval: false
@@ -633,23 +633,23 @@ knitr::kable(tbl,
 ::: {.column width="50%"}
 ![](PR2_delay.png)
 
--   **X-axis：**the actual number of calls in the test set
+- **X-axis：**the actual number of calls in the test set
 
--   **Ｙ-axis：**the predicted number.
+- **Ｙ-axis：**the predicted number.
 
--   **The thick line in box：**the median.
+- **The thick line in box：**the median.
 
--   **The white diamond：**the mean.
+- **The white diamond：**the mean.
 :::
 
 ::: {.column width="50%"}
 ![](PR2vs_delay.png)
 
--   **The black dashed line：**y=x, indicating that the predictions are exactly equal to the actual values.
+- **The black dashed line：**y=x, indicating that the predictions are exactly equal to the actual values.
 
--   **The blue line：**the performance of PR2.
+- **The blue line：**the performance of PR2.
 
--   **The dots** correspond to the actual values.
+- **The dots** correspond to the actual values.
 :::
 :::::
 
@@ -684,11 +684,11 @@ Core variables only.
 
 Multiplicative effect with Wald 95% CI:
 
--   Linear (LinR_step) = ratio of expected discount.
+- Linear (LinR_step) = ratio of expected discount.
 
--   Logistic (LogR3a) = odds ratio of delay.
+- Logistic (LogR3a) = odds ratio of delay.
 
--   Poisson (PR2) = rate ratio of calls.
+- Poisson (PR2) = rate ratio of calls.
 
 ```{r}
 #| echo: false
@@ -729,19 +729,19 @@ tribble(
 
 ## 4-2. What the Three Models Do and Do Not Connect
 
--   `Discount_offered`: outcome in Stage 1, predictor in Stages 2 and 3.
+- `Discount_offered`: outcome in Stage 1, predictor in Stages 2 and 3.
 
--   `Customer_care_calls`: predictor in Stage 2, outcome in Stage 3.
+- `Customer_care_calls`: predictor in Stage 2, outcome in Stage 3.
 
--   `Reached.on.Time_Y.N`: outcome in Stage 2; predictor (coded as `Delayed`) in Stage 3 models `PR1`–`PR3`.
+- `Reached.on.Time_Y.N`: outcome in Stage 2; predictor (coded as `Delayed`) in Stage 3 models `PR1`–`PR3`.
 
--   `Delayed` in `PR1`–`PR3` is each order's observed delivery status, not the predicted delay probability from Stage 2.
+- `Delayed` in `PR1`–`PR3` is each order's observed delivery status, not the predicted delay probability from Stage 2.
 
 **Data Limitations (Temporal & Causal Scope):**
 
--   **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints).
+- **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints).
 
--   **Association vs. Causality:** Because this is **cross-sectional order data** rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect **statistical associations** rather than strict temporal causality.
+- **Association vs. Causality:** Because this is **cross-sectional order data** rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect **statistical associations** rather than strict temporal causality.
 
 # 5. Conclusion
 
@@ -749,39 +749,39 @@ tribble(
 
 Our three-stage analysis reveals a clear domino effect across the supply chain:
 
--   **Stage 1 — Where Discounts Go (`Linear Regression`,** `LinR_step`**)**:
+- **Stage 1 — Where Discounts Go (`Linear Regression`,** `LinR_step`**)**:
 
-    -   Backward selection (`LinR_step`) improves model fit over the 5-variable model (`Adj. R²` rises from `0.1633` to `0.2412`, `RSE = 0.9335`) with no multicollinearity (`VIF` `1.067–1.228`).
+  - Backward selection (`LinR_step`) improves model fit over the 5-variable model (`Adj. R²` rises from `0.1633` to `0.2412`, `RSE = 0.9335`) with no multicollinearity (`VIF` `1.067–1.228`).
 
-    -   **Lighter, lower-cost items** and **newer buyers** receive larger discounts: `Weight_in_gms` (`-0.000233`), `Cost_of_the_Product` (`-0.002042`), `Prior_purchases` (`-0.059055`), and `Customer_care_calls` (`-0.139768`) all show negative effects.
+  - **Lighter, lower-cost items** and **newer buyers** receive larger discounts: `Weight_in_gms` (`-0.000233`), `Cost_of_the_Product` (`-0.002042`), `Prior_purchases` (`-0.059055`), and `Customer_care_calls` (`-0.139768`) all show negative effects.
 
-    -   High-importance products (`+0.112084`, `p = 0.00497`) and delayed orders (`Reached.on.Time_Y.N = 1`, `+0.523814`, `p < 2e-16`) are associated with significantly steeper discounts.
+  - High-importance products (`+0.112084`, `p = 0.00497`) and delayed orders (`Reached.on.Time_Y.N = 1`, `+0.523814`, `p < 2e-16`) are associated with significantly steeper discounts.
 
--   **Stage 2 — Warehouse Bottlenecks (`Logistic Regression`, `LogR3a`)**:
+- **Stage 2 — Warehouse Bottlenecks (`Logistic Regression`, `LogR3a`)**:
 
-    -   Offering **steep discounts on light items** is strongly associated with higher delay risk: every 1% extra discount raises delay odds by **19.8%** for **1kg** items, compared to only **6.3%** for **5kg** items.
+  - Offering **steep discounts on light items** is strongly associated with higher delay risk: every 1% extra discount raises delay odds by **19.8%** for **1kg** items, compared to only **6.3%** for **5kg** items.
 
-    -   **Protective factors associated with lower delay risk**: higher product cost (`OR = 0.8467` per +\$100), repeat purchases (`OR = 0.9353` per prior purchase), and higher customer care call frequency (`OR = 0.8919` per call) are all significantly linked to lower odds of delivery delays.
+  - **Protective factors associated with lower delay risk**: higher product cost (`OR = 0.8467` per +\$100), repeat purchases (`OR = 0.9353` per prior purchase), and higher customer care call frequency (`OR = 0.8919` per call) are all significantly linked to lower odds of delivery delays.
 
-    -   Shipping methods (`Flight`, `Road`, `Ship`) show no significant effect on delay rates, **suggesting that** bottlenecks likely stem from **internal warehouse picking and packing** rather than transit mode selection.
+  - Shipping methods (`Flight`, `Road`, `Ship`) show no significant effect on delay rates, **suggesting that** bottlenecks likely stem from **internal warehouse picking and packing** rather than transit mode selection.
 
--   **Stage 3 — Customer Service Pressure (`Poisson Regression`, `PR2`)**:
+- **Stage 3 — Customer Service Pressure (`Poisson Regression`, `PR2`)**:
 
-    -   **Costlier orders** and **repeat customers** are associated with more calls：
-        -   every +\$100 in product cost → **+14.82%**
-        -   every extra prior purchase → **+1.6%** (IRR 1.016)
-    -   **Heavier** and **more heavily discounted orders** are associated with fewer calls：
-        -   every +1,000 g → **−4.9%**
-        -   every +1% discount → **−0.3%**.
-    -   Delayed orders have slightly fewer expected calls than on-time orders (**−3.1%**; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134).
+  - **Costlier orders** and **repeat customers** are associated with more calls：
+    - every +\$100 in product cost → **+14.82%**
+    - every extra prior purchase → **+1.6%** (IRR 1.016)
+  - **Heavier** and **more heavily discounted orders** are associated with fewer calls：
+    - every +1,000 g → **−4.9%**
+    - every +1% discount → **−0.3%**.
+  - Delayed orders have slightly fewer expected calls than on-time orders (**−3.1%**; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134).
 
 ## 5-2. Practical Next Steps
 
--   **What We Should Do**:
-    -   **Marketing & Pricing (Discount Limits):** Cap automatic discounts above **5%** on lightweight items (**≤ 1kg**, where steep discounts are strongly associated with a **+19.8%** jump in delay odds per +1% discount vs. **+6.3%** at 5kg), and prioritize promotional discounts for new buyers (`Prior_purchases` shows a negative effect) rather than loyal repeat customers.
+- **What We Should Do**:
+  - **Marketing & Pricing (Discount Limits):** Cap automatic discounts above **5%** on lightweight items (**≤ 1kg**, where steep discounts are strongly associated with a **+19.8%** jump in delay odds per +1% discount vs. **+6.3%** at 5kg), and prioritize promotional discounts for new buyers (`Prior_purchases` shows a negative effect) rather than loyal repeat customers.
 
-    -   **Warehouse Operations (Fast-Track Lane at `0.4`):** Integrate `LogR3a` into the warehouse management system at checkout; route any order with predicted delay risk $\ge 0.4$ (capturing **89.03%** of delays) to a **Priority Packing Lane** before daily pickup—there is no need to alter shipping carriers (`Flight`, `Road`, `Ship`), as shipping methods show no significant impact on delay rates.
+  - **Warehouse Operations (Fast-Track Lane at `0.4`):** Integrate `LogR3a` into the warehouse management system at checkout; route any order with predicted delay risk $\ge 0.4$ (capturing **89.03%** of delays) to a **Priority Packing Lane** before daily pickup—there is no need to alter shipping carriers (`Flight`, `Road`, `Ship`), as shipping methods show no significant impact on delay rates.
 
-    -   **Customer Support (Auto-Alerts & Extra Staff):** Flag high-cost orders (**+14.82%** expected calls per **+\$100**) and repeat buyers (**+1.6%** per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.
+  - **Customer Support (Auto-Alerts & Extra Staff):** Flag high-cost orders (**+14.82%** expected calls per **+\$100**) and repeat buyers (**+1.6%** per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.
 
-    -   **Data Infrastructure (Future Data Collection):** Upgrade order logging systems to capture **event-level timestamps** (e.g., exact time of warehouse packing, carrier handoff, and customer care calls) alongside call reason tags; this will separate pre-shipment inquiries from post-delay complaints and enable true causal evaluation of future interventions.
+  - **Data Infrastructure (Future Data Collection):** Upgrade order logging systems to capture **event-level timestamps** (e.g., exact time of warehouse packing, carrier handoff, and customer care calls) alongside call reason tags; this will separate pre-shipment inquiries from post-delay complaints and enable true causal evaluation of future interventions.

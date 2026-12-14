@@ -508,8 +508,9 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </div>
 </div>
 </section>
-<section id="interpretation-of-log-linear-coefficients-linr_step-linr2-logtextdiscount_offered-beta_0-beta_1-x_1-dots-beta_p-x_p-varepsilon" class="slide level2">
-<h2>1-4. Interpretation of Log-Linear Coefficients (<code>LinR_step</code> &amp; <code>LinR2</code>) <span class="math display">\[\log(\text{Discount\_offered}) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon\]</span></h2>
+<section id="interpretation-of-log-linear-coefficients-linr_step-linr2" class="slide level2">
+<h2>1-4. Interpretation of Log-Linear Coefficients (<code>LinR_step</code> &amp; <code>LinR2</code>)</h2>
+<p><span class="math display">\[\log(\text{Discount_offered}) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon\]</span></p>
 <ul>
 <li><p>Weight &amp; Product Cost (Negative): Lighter items (<span class="math inline">\(\hat{\beta} = -0.000233\)</span>, <span class="math inline">\(p &lt; 2 \times 10^{-16}\)</span>) and lower-cost products (<span class="math inline">\(\hat{\beta} = -0.002042\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>) receive steeper discounts — promotions target lightweight, low-cost traffic drivers.</p></li>
 <li><p>Prior Purchases (Negative): Repeat buyers receive smaller discounts (<span class="math inline">\(\hat{\beta} = -0.059055\)</span>, <span class="math inline">\(p &lt; 0.001\)</span>), showing discounts are concentrated on newer or low-frequency customers rather than loyal repeat buyers.</p></li>

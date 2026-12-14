@@ -153,7 +153,9 @@ vif_vals <- env1$calc_vif_manual(env1[["best_lin"]])
 kable(data.frame(Variable = names(vif_vals), VIF = as.numeric(vif_vals)), row.names = FALSE)
 ```
 
-## 1-4. Interpretation of Log-Linear Coefficients (`LinR_step` & `LinR2`) $$\log(\text{Discount\_offered}) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon$$
+## 1-4. Interpretation of Log-Linear Coefficients (`LinR_step` & `LinR2`)
+
+$$\log(\text{Discount_offered}) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p + \varepsilon$$
 
 - Weight & Product Cost (Negative): Lighter items ($\hat{\beta} = -0.000233$, $p < 2 \times 10^{-16}$) and lower-cost products ($\hat{\beta} = -0.002042$, $p < 0.001$) receive steeper discounts — promotions target lightweight, low-cost traffic drivers.
 

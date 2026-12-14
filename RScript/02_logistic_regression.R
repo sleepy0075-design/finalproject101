@@ -395,9 +395,9 @@ roc_no_disc <- roc(actual, predict(glm_no_disc, newdata = test_data, type = "res
 # 圖二（多模型 ROC）存成變數 p2
 roc_list <- list(
   "Final (LogR3a): AUC = 0.731"    = roc_logR3a,
-  "Full (LogR1): AUC = 0.734"      = roc_logR1,
-  "Reduced (LogR2): AUC = 0.734"   = roc_logR2,
-  "Without Discount: AUC = 0.697"  = roc_no_disc
+  "Full (LogR1): AUC = 0.7341"      = roc_logR1,
+  "Reduced (LogR2): AUC = 0.7336"   = roc_logR2,
+  "Without Discount: AUC = 0.6974"  = roc_no_disc
 )
 
 logR_p3 <- ggroc(roc_list, legacy.axes = TRUE, linewidth = 0.9) +

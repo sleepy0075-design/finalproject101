@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.8.25">
+<meta name="generator" content="quarto-1.9.38">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -10,6 +10,9 @@
 
 <title>Final Project – Final Project 101</title>
 <style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
 code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
 div.columns{display: flex; gap: min(4vw, 1.5em);}
@@ -68,15 +71,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <meta name="quarto:offset" content="../">
 <script src="../site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="../site_libs/quarto-html/axe/axe-check.js" type="module"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="../site_libs/quarto-html/anchor.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-15634bcf2e68342d4ad2dfa704d543f6.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="../site_libs/bootstrap/bootstrap-e31584831b205ffbb2d98406f31c2a5b.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="../site_libs/bootstrap/bootstrap-158031087360bce0ff56dc785ce39e06.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -106,7 +108,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 }</script>
 
   <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
 
 <script type="text/javascript">
 const typesetMath = (el) => {
@@ -145,8 +147,6 @@ window.Quarto = {
     <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
-    <a href="../index.html" class="navbar-brand navbar-brand-logo">
-    </a>
     <a class="navbar-brand" href="../index.html">
     <span class="navbar-title">Final Project 101</span>
     </a>
@@ -280,7 +280,7 @@ window.Quarto = {
 </header>
 
 
-<p>[🖥️ 開啟簡報模式 (Revealjs Slides)](slides.html){.btn .btn-primary target=“_blank”}</p>
+<!-- \[🖥️ 開啟簡報模式 (Revealjs Slides)\](slides.html){.btn .btn-primary target="\_blank"} -->
 <section id="introduction" class="level1">
 <h1>0. Introduction</h1>
 <section id="the-project-topic-and-why-it-is-important" class="level2">
@@ -319,14 +319,6 @@ window.Quarto = {
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
 <span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<ul>
-<li><strong>Three-Stage Analytical Framework</strong>:
-<ol type="1">
-<li><strong>Linear Regression</strong>: Predict <code>log(Discount_offered)</code> to uncover which product attributes receive heavy discounts.</li>
-<li><strong>Logistic Regression</strong>: Predict delivery delay risk (<code>Reached.on.Time_Y.N</code>: <code>1 = Delayed</code>) and optimize alert thresholds.</li>
-<li><strong>Poisson Regression</strong>: Predict <code>Customer_care_calls</code> to quantify downstream customer service costs.</li>
-</ol></li>
-</ul>
 <p><br></p>
 <ul>
 <li><strong>Data Preview (Variables, First 3 &amp; Last 3 Rows of <code>train_data</code>)</strong>:</li>
@@ -714,10 +706,10 @@ window.Quarto = {
 <section id="candidate-models-multicollinearity-check" class="level2">
 <h2 class="anchored" data-anchor-id="candidate-models-multicollinearity-check">2-2. Candidate Models &amp; Multicollinearity Check</h2>
 <ul>
-<li><strong>LogR1</strong>: Full model (10 variables)</li>
-<li><strong>LogR2</strong>: Reduced model (6 variables; dropped <code>Warehouse_block</code>, <code>Mode_of_Shipment</code>, <code>Customer_rating</code>, <code>Gender</code> with <span class="math inline">\(p &gt; 0.05\)</span>)</li>
-<li><strong>LogR3a</strong>: <code>LogR2</code> + <code>Discount_offered:Weight_in_gms</code> (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span> ***)</li>
-<li><strong>LogR3b</strong>: <code>LogR2</code> + <code>Discount_offered * Mode_of_Shipment</code> (<span class="math inline">\(p &gt; 0.52\)</span>, ns)</li>
+<li><p><strong>LogR1</strong>: Full model (10 variables)</p></li>
+<li><p><strong>LogR2</strong>: Reduced model (6 variables; dropped <code>Warehouse_block</code>, <code>Mode_of_Shipment</code>, <code>Customer_rating</code>, <code>Gender</code> with <span class="math inline">\(p &gt; 0.05\)</span>)</p></li>
+<li><p><strong>LogR3a</strong>: <code>LogR2</code> + <code>Discount_offered:Weight_in_gms</code> (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span> ***)</p></li>
+<li><p><strong>LogR3b</strong>: <code>LogR2</code> + <code>Discount_offered * Mode_of_Shipment</code> (<span class="math inline">\(p &gt; 0.52\)</span>, ns)</p></li>
 </ul>
 <p><strong>Candidate Models Regression Comparison (<code>Estimate</code> &amp; <code>p-value</code>)</strong>:</p>
 <div class="cell">
@@ -883,6 +875,7 @@ window.Quarto = {
 </table>
 </div>
 </div>
+<p><br></p>
 <p><strong>Multicollinearity Check (VIF)</strong>: All <span class="math inline">\(\text{GVIF}^{1/(2\cdot Df)}\)</span> in baseline <code>LogR2</code> are <strong>1.006 – 1.189</strong> (<span class="math inline">\(&lt; 2.24\)</span>), confirming no multicollinearity.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -943,8 +936,8 @@ window.Quarto = {
 <section id="model-selection-final-validation" class="level2">
 <h2 class="anchored" data-anchor-id="model-selection-final-validation">2-3. Model Selection &amp; Final Validation</h2>
 <ul>
-<li><strong>Step 1 — Training Selection (</strong><span class="math inline">\(n = 7,699\)</span>): <strong><code>LogR3a</code> wins</strong> with the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and <strong>10-Fold CV Error (<code>36.19%</code>)</strong>.</li>
-<li><strong>Step 2 — Test Validation (</strong><span class="math inline">\(n = 3,300\)</span>): Confirmed on unseen test data with the lowest <strong>Test Error (<code>34.45%</code>)</strong> at threshold <code>0.5</code>.</li>
+<li><p><strong>Step 1 — Training Selection (</strong><span class="math inline">\(n = 7,699\)</span>): <strong><code>LogR3a</code> wins</strong> with the lowest <strong>Train AIC (<code>8444.4</code>)</strong> and <strong>10-Fold CV Error (<code>36.19%</code>)</strong> at threshold <code>0.5</code>.</p></li>
+<li><p><strong>Step 2 — Test Validation (</strong><span class="math inline">\(n = 3,300\)</span>): Confirmed on unseen test data with the lowest <strong>Test Error (<code>34.45%</code>)</strong> at threshold <code>0.5</code>.</p></li>
 </ul>
 <p><strong>Step 1: Training Set Selection Table (<code>Train AIC</code> &amp; <code>10-Fold CV</code>)</strong></p>
 <div class="cell">
@@ -1237,11 +1230,6 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<ul>
-<li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
-<li><strong>Conditional Discount (+1%)</strong>: Delay odds surge <strong>+19.8%</strong> for <strong>1kg</strong> items (<strong>36.9x</strong> at 20% discount) vs.&nbsp;only <strong>+6.3%</strong> for <strong>5kg</strong> items.</li>
-<li><strong>Other Factors</strong>: High importance (<strong>+24.5%</strong>) and discount_offered (+<strong>23.4%</strong>) increases delay odds; customer care calls (<span class="math inline">\(\text{OR} = 0.8919\)</span>), repeat purchases (<span class="math inline">\(\text{OR} = 0.9353\)</span>), and higher product cost (<span class="math inline">\(\text{OR} = 0.8467\)</span> per +$100) reduce delay risk.</li>
-</ul>
 <p><br></p>
 <ul>
 <li><strong>Interaction (<code>Discount × Weight</code>)</strong>: Significantly negative interaction (<span class="math inline">\(p = 3.77 \times 10^{-12}\)</span>), while <code>Weight_in_gms</code> alone becomes insignificant (<span class="math inline">\(p = 0.1680\)</span>). <strong>Lightweight + high-discount</strong> orders drive delays.</li>
@@ -1404,12 +1392,6 @@ window.Quarto = {
 <li><strong>ROC Comparison</strong>: Overlapping curves (<code>AUC = 0.731–0.734</code>) show variable reduction and interaction terms in logR3a achieve <strong>parsimony</strong> and <strong>more accurate probability estimates</strong> (supported by a <strong>52.8 drop in Train Deviance</strong> and <strong>50.8 drop in AIC</strong>) without losing ranking power.</li>
 <li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
 </ul>
-<p><br></p>
-<ul>
-<li><strong>Threshold (<code>0.5</code></strong> <span class="math inline">\(\rightarrow\)</span> <code>0.4</code>): Boosts <strong>Sensitivity from 63.31% to 89.03%</strong> (<strong>+511</strong> delayed orders caught; FNR drops to <code>10.97%</code>) while keeping Test Error (<code>37.97%</code>) below the <code>39.79%</code> benchmark.</li>
-<li><strong>ROC Comparison</strong>: Overlapping curves (<code>AUC = 0.731–0.734</code>) show variable reduction and interaction terms in logR3a achieve <strong>parsimony</strong> and <strong>more accurate probability estimates</strong> (supported by a <strong>52.8 drop in Train Deviance</strong> and <strong>50.8 drop in AIC</strong>) without losing ranking power.</li>
-<li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
-</ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
@@ -1442,7 +1424,7 @@ window.Quarto = {
 </section>
 <section id="assumption" class="level2">
 <h2 class="anchored" data-anchor-id="assumption">3-2.Assumption</h2>
-<p><strong>Core Theoretical Assumption：</strong>Var(Y) = E(Y) = lambda</p>
+<p><strong>Core Theoretical Assumption：</strong><span class="math inline">\(\text{Var}(Y) = E(Y) = \lambda\)</span></p>
 <p><strong>Data Check：</strong></p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(train_data<span class="sc">$</span>Customer_care_calls), <span class="at">variance =</span> <span class="fu">var</span>(train_data<span class="sc">$</span>Customer_care_calls))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -1587,14 +1569,14 @@ window.Quarto = {
 </section>
 <section id="interpretation-of-the-log-link" class="level2">
 <h2 class="anchored" data-anchor-id="interpretation-of-the-log-link">3-4.Interpretation of the Log Link</h2>
-<p><strong>Formula：</strong>log(lambda(X)) = Beta_0 + Beta_1*X_1 + … + Beta_p*X_p</p>
+<p><strong>Formula：</strong> <span class="math display">\[\log(\lambda(X)) = \beta_0 + \beta_1 X_1 + \dots + \beta_p X_p\]</span></p>
 <p><strong>Multiplicative Effect：</strong>A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
-<p><strong>IRR：</strong>Interpreting the percentage change in calls per 100-unit increase in product cost.</p>
+<p><strong>IRR：</strong>Interpreting the percentage change in calls per $100 increase in product cost.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>Expected Change in Calls per +NT$100 in Product Cost</strong>:</p>
+<p><strong>Expected Change in Calls per +$100 in Product Cost</strong>:</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1629,7 +1611,7 @@ window.Quarto = {
 </table>
 </div>
 </div>
-<p>Cost is per +NT$100 and weight is per +1,000 g; other variables are per 1 unit (or vs the reference level). <code>—</code> = not in model, or not interpretable alone because of the interaction.</p>
+<p>Cost is per +$100 and weight is per +1,000 g; other variables are per 1 unit (or vs the reference level). <code>—</code> = not in model, or not interpretable alone because of the interaction.</p>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1815,7 +1797,12 @@ window.Quarto = {
 <section id="effect-sizes-on-a-common-scale" class="level2">
 <h2 class="anchored" data-anchor-id="effect-sizes-on-a-common-scale">4-1. Effect Sizes on a Common Scale</h2>
 <p>Core variables only.</p>
-<p>Multiplicative effect with Wald 95% CI: Linear (LinR2) = ratio of expected discount; Logistic (LogR2) = odds ratio of delay; Poisson (PR1) = rate ratio of calls.</p>
+<p>Multiplicative effect with Wald 95% CI:</p>
+<ul>
+<li><p>Linear (LinR2) = ratio of expected discount.</p></li>
+<li><p>Logistic (LogR2) = odds ratio of delay.</p></li>
+<li><p>Poisson (PR1) = rate ratio of calls.</p></li>
+</ul>
 <div class="cell">
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
@@ -1852,7 +1839,7 @@ window.Quarto = {
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cost_of_the_Product</td>
-<td style="text-align: left;">per +NT$100</td>
+<td style="text-align: left;">per +$100</td>
 <td style="text-align: left;">0.705 [0.673, 0.738]</td>
 <td style="text-align: left;">0.817 [0.727, 0.918]</td>
 <td style="text-align: left;">1.148 [1.121, 1.176]</td>
@@ -1884,6 +1871,11 @@ window.Quarto = {
 <li><p><code>Reached.on.Time_Y.N</code>: outcome in Stage 2; predictor (coded as <code>Delayed</code>) in Stage 3 models <code>PR1</code>–<code>PR3</code>.</p></li>
 <li><p><code>Delayed</code> in <code>PR1</code>–<code>PR3</code> is each order’s observed delivery status, not the predicted delay probability from Stage 2.</p></li>
 </ul>
+<p><strong>Data Limitations (Temporal &amp; Causal Scope):</strong></p>
+<ul>
+<li><p><strong>Lack of Event Timestamps:</strong> The dataset records post-order summary counts without timestamps, making it <strong>impossible to distinguish</strong> whether <code>Customer_care_calls</code> occurred <em>before</em> delivery (pre-shipment inquiries) or <em>after</em> a delay (post-delay complaints).</p></li>
+<li><p><strong>Association vs.&nbsp;Causality:</strong> Because this is <strong>cross-sectional order data</strong> rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect <strong>statistical associations</strong> rather than strict temporal causality.</p></li>
+</ul>
 </section>
 </section>
 <section id="conclusion" class="level1">
@@ -1894,24 +1886,29 @@ window.Quarto = {
 <ul>
 <li><p><strong>Stage 1 — Where Discounts Go (<code>Linear Regression</code>, <code>LinR2</code>)</strong>:</p>
 <ul>
-<li>Backward selection (<code>LinR_step</code>) improves model fit over the 5-variable model (<code>Adj. R²</code> rises from <code>0.1633</code> to <code>0.2412</code>, <code>RSE = 0.9335</code>) with no multicollinearity (<code>VIF</code> <code>1.067–1.228</code>).</li>
-<li>Lighter, lower-cost items and newer buyers receive larger discounts: <code>Weight_in_gms</code> (<code>-0.000233</code>), <code>Cost_of_the_Product</code> (<code>-0.002042</code>), <code>Prior_purchases</code> (<code>-0.059055</code>), and <code>Customer_care_calls</code> (<code>-0.139768</code>) all show negative effects.</li>
-<li>High-importance products (<code>+0.112084</code>, <code>p = 0.00497</code>) and delayed orders (<code>Reached.on.Time_Y.N = 1</code>, <code>+0.523814</code>, <code>p &lt; 2e-16</code>) are associated with significantly steeper discounts.</li>
+<li><p>Backward selection (<code>LinR_step</code>) improves model fit over the 5-variable model (<code>Adj. R²</code> rises from <code>0.1633</code> to <code>0.2412</code>, <code>RSE = 0.9335</code>) with no multicollinearity (<code>VIF</code> <code>1.067–1.228</code>).</p></li>
+<li><p><strong>Lighter, lower-cost items</strong> and <strong>newer buyers</strong> receive larger discounts: <code>Weight_in_gms</code> (<code>-0.000233</code>), <code>Cost_of_the_Product</code> (<code>-0.002042</code>), <code>Prior_purchases</code> (<code>-0.059055</code>), and <code>Customer_care_calls</code> (<code>-0.139768</code>) all show negative effects.</p></li>
+<li><p>High-importance products (<code>+0.112084</code>, <code>p = 0.00497</code>) and delayed orders (<code>Reached.on.Time_Y.N = 1</code>, <code>+0.523814</code>, <code>p &lt; 2e-16</code>) are associated with significantly steeper discounts.</p></li>
 </ul></li>
 <li><p><strong>Stage 2 — Warehouse Bottlenecks (<code>Logistic Regression</code>, <code>LogR3a</code>)</strong>:</p>
 <ul>
-<li><p>Giving <strong>steep discounts on light items</strong> causes major warehouse delays: every 1% extra discount raises delay odds by <strong>19.8%</strong> for <strong>1kg</strong> items, compared to only <strong>6.3%</strong> for <strong>5kg</strong> items.</p></li>
-<li><p>Shipping methods (<code>Flight</code>, <code>Road</code>, <code>Ship</code>) don’t make a difference, meaning the delay happens during <strong>warehouse picking and packing</strong>, not during delivery.</p></li>
+<li><p>Offering <strong>steep discounts on light items</strong> is strongly associated with higher delay risk: every 1% extra discount raises delay odds by <strong>19.8%</strong> for <strong>1kg</strong> items, compared to only <strong>6.3%</strong> for <strong>5kg</strong> items.</p></li>
+<li><p><strong>Protective factors associated with lower delay risk</strong>: higher product cost (<code>OR = 0.8467</code> per +$100), repeat purchases (<code>OR = 0.9353</code> per prior purchase), and higher customer care call frequency (<code>OR = 0.8919</code> per call) are all significantly linked to lower odds of delivery delays.</p></li>
+<li><p>Shipping methods (<code>Flight</code>, <code>Road</code>, <code>Ship</code>) show no significant effect on delay rates, <strong>suggesting that</strong> bottlenecks likely stem from <strong>internal warehouse picking and packing</strong> rather than transit mode selection.</p></li>
 </ul></li>
 <li><p><strong>Stage 3 — Customer Service Pressure (<code>Poisson Regression</code>, <code>PR2</code>)</strong>:</p>
 <ul>
-<li><p>Costlier orders and repeat customers are associated with more calls：</p>
-<p>every +NT$100 in product cost → <strong>+14.82%</strong></p>
-<p>every extra prior purchase → <strong>+1.6%</strong> (IRR 1.016)</p></li>
-<li><p>Heavier and more heavily discounted orders are associated with fewer calls：</p>
-<p>every +1,000 g → <strong>−4.9%</strong></p>
-<p>every +1% discount → <strong>−0.3%</strong>.</p></li>
-<li><p>Delayed orders have slightly fewer expected calls than on-time orders (<strong>−3.1%</strong>; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134).</p></li>
+<li><strong>Costlier orders</strong> and <strong>repeat customers</strong> are associated with more calls：
+<ul>
+<li>every +$100 in product cost → <strong>+14.82%</strong></li>
+<li>every extra prior purchase → <strong>+1.6%</strong> (IRR 1.016)</li>
+</ul></li>
+<li><strong>Heavier</strong> and <strong>more heavily discounted orders</strong> are associated with fewer calls：
+<ul>
+<li>every +1,000 g → <strong>−4.9%</strong></li>
+<li>every +1% discount → <strong>−0.3%</strong>.</li>
+</ul></li>
+<li>Delayed orders have slightly fewer expected calls than on-time orders (<strong>−3.1%</strong>; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134).</li>
 </ul></li>
 </ul>
 </section>
@@ -1920,9 +1917,10 @@ window.Quarto = {
 <ul>
 <li><strong>What We Should Do</strong>:
 <ul>
-<li><p><strong>Marketing &amp; Pricing (Discount Limits):</strong> Limit automatic discounts above <strong>5%</strong> on light items (<strong>~1kg</strong>, where delay odds jump <strong>+19.8%</strong> per +1% discount vs.&nbsp;<strong>+6.3%</strong> at 5kg), and save big discounts for new buyers (<code>Prior_purchases</code> has a negative effect) instead of repeat buyers.</p></li>
-<li><p><strong>Warehouse Operations (Fast-Track Lane at <code>0.4</code>):</strong> Add <code>LogR3a</code> to the warehouse system at checkout; send any order with delay risk <span class="math inline">\(\ge 0.4\)</span> (catching <strong>89.03%</strong> of delays) to a <strong>Priority Packing Lane</strong> before daily pickup—no need to change shipping methods (<code>Flight</code>, <code>Road</code>, <code>Ship</code>), since they do not cause delays.</p></li>
-<li><p><strong>Customer Support (Auto-Alerts &amp; Extra Staff):</strong> Tag high-cost orders (<strong>+14.82%</strong> calls per <strong>+NT$100</strong>) and repeat buyers (<strong>+1.6%</strong> per prior purchase) in the system to send automatic SMS/email tracking updates right after packing, and schedule more support staff on days with many high-cost orders.</p></li>
+<li><p><strong>Marketing &amp; Pricing (Discount Limits):</strong> Cap automatic discounts above <strong>5%</strong> on lightweight items (<strong>≤ 1kg</strong>, where steep discounts are strongly associated with a <strong>+19.8%</strong> jump in delay odds per +1% discount vs.&nbsp;<strong>+6.3%</strong> at 5kg), and prioritize promotional discounts for new buyers (<code>Prior_purchases</code> shows a negative effect) rather than loyal repeat customers.</p></li>
+<li><p><strong>Warehouse Operations (Fast-Track Lane at <code>0.4</code>):</strong> Integrate <code>LogR3a</code> into the warehouse management system at checkout; route any order with predicted delay risk <span class="math inline">\(\ge 0.4\)</span> (capturing <strong>89.03%</strong> of delays) to a <strong>Priority Packing Lane</strong> before daily pickup—there is no need to alter shipping carriers (<code>Flight</code>, <code>Road</code>, <code>Ship</code>), as shipping methods show no significant impact on delay rates.</p></li>
+<li><p><strong>Customer Support (Auto-Alerts &amp; Extra Staff):</strong> Flag high-cost orders (<strong>+14.82%</strong> expected calls per <strong>+$100</strong>) and repeat buyers (<strong>+1.6%</strong> per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.</p></li>
+<li><p><strong>Data Infrastructure (Future Data Collection):</strong> Upgrade order logging systems to capture <strong>event-level timestamps</strong> (e.g., exact time of warehouse packing, carrier handoff, and customer care calls) alongside call reason tags; this will separate pre-shipment inquiries from post-delay complaints and enable true causal evaluation of future interventions.</p></li>
 </ul></li>
 </ul>
 

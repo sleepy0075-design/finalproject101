@@ -6,8 +6,8 @@
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.10.19">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-7b89279ff1a6dce999919e0e67d4d9ec.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.8.25">
 
   <meta name="author" content="Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)">
   <title>about page – Final Project</title>
@@ -17,16 +17,10 @@
   <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
   <style>
-    /* Default styles provided by pandoc.
-    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
-    */
+    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: 1.5em;}
-    div.column{flex: auto;}
-    @media screen {
-    div.columns{gap: min(4vw, 1.5em);}
-    div.column{overflow-x: auto;}
-    }
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -101,7 +95,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-0427d8d92a431aa6a6430e53ec02a470.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-0fde88a82f0356838740f155f1088782.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -206,7 +200,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
+Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪) 
 </div>
 </div>
 </div>
@@ -235,23 +229,23 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <li><strong>Dataset</strong>: <a href="https://www.kaggle.com/code/khaledsherif22/e-commerce-shipping-data/input">Kaggle <em>E-Commerce Shipping Data</em></a> (<code>10,999</code> orders, <code>11</code> variables after removing <code>ID</code>), split into <strong>70% Train (<code>7,699</code>)</strong> and <strong>30% Test (<code>3,300</code>)</strong>.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a aria-label="1"></a><span class="co"># Data Preprocessing &amp; Train/Test Split (00_data_prep.R)</span></span>
-<span id="cb1-2"><a aria-label="2"></a>raw_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"Train.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb1-3"><a aria-label="3"></a>raw_data<span class="sc">$</span>ID <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
-<span id="cb1-4"><a aria-label="4"></a></span>
-<span id="cb1-5"><a aria-label="5"></a><span class="co"># Standardize factors and set the reference level</span></span>
-<span id="cb1-6"><a aria-label="6"></a>raw_data<span class="sc">$</span>Warehouse_block <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Warehouse_block)</span>
-<span id="cb1-7"><a aria-label="7"></a>raw_data<span class="sc">$</span>Mode_of_Shipment <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Mode_of_Shipment)</span>
-<span id="cb1-8"><a aria-label="8"></a>raw_data<span class="sc">$</span>Gender <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Gender)</span>
-<span id="cb1-9"><a aria-label="9"></a>raw_data<span class="sc">$</span>Product_importance <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Product_importance, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span>))</span>
-<span id="cb1-10"><a aria-label="10"></a>raw_data<span class="sc">$</span>Reached.on.Time_Y.N <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(raw_data<span class="sc">$</span>Reached.on.Time_Y.N)</span>
-<span id="cb1-11"><a aria-label="11"></a></span>
-<span id="cb1-12"><a aria-label="12"></a><span class="co"># Reproducible 70% Train / 30% Test Split</span></span>
-<span id="cb1-13"><a aria-label="13"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
-<span id="cb1-14"><a aria-label="14"></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(raw_data)</span>
-<span id="cb1-15"><a aria-label="15"></a>train_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="at">size =</span> <span class="fu">floor</span>(<span class="fl">0.7</span> <span class="sc">*</span> n)) </span>
-<span id="cb1-16"><a aria-label="16"></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
-<span id="cb1-17"><a aria-label="17"></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a></a><span class="co"># Data Preprocessing &amp; Train/Test Split (00_data_prep.R)</span></span>
+<span id="cb1-2"><a></a>raw_data <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"Train.csv"</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb1-3"><a></a>raw_data<span class="sc">$</span>ID <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb1-4"><a></a></span>
+<span id="cb1-5"><a></a><span class="co"># Standardize factors and set the reference level</span></span>
+<span id="cb1-6"><a></a>raw_data<span class="sc">$</span>Warehouse_block <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Warehouse_block)</span>
+<span id="cb1-7"><a></a>raw_data<span class="sc">$</span>Mode_of_Shipment <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Mode_of_Shipment)</span>
+<span id="cb1-8"><a></a>raw_data<span class="sc">$</span>Gender <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Gender)</span>
+<span id="cb1-9"><a></a>raw_data<span class="sc">$</span>Product_importance <span class="ot">&lt;-</span> <span class="fu">factor</span>(raw_data<span class="sc">$</span>Product_importance, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"low"</span>, <span class="st">"medium"</span>, <span class="st">"high"</span>))</span>
+<span id="cb1-10"><a></a>raw_data<span class="sc">$</span>Reached.on.Time_Y.N <span class="ot">&lt;-</span> <span class="fu">as.integer</span>(raw_data<span class="sc">$</span>Reached.on.Time_Y.N)</span>
+<span id="cb1-11"><a></a></span>
+<span id="cb1-12"><a></a><span class="co"># Reproducible 70% Train / 30% Test Split</span></span>
+<span id="cb1-13"><a></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb1-14"><a></a>n <span class="ot">&lt;-</span> <span class="fu">nrow</span>(raw_data)</span>
+<span id="cb1-15"><a></a>train_idx <span class="ot">&lt;-</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span>n, <span class="at">size =</span> <span class="fu">floor</span>(<span class="fl">0.7</span> <span class="sc">*</span> n)) </span>
+<span id="cb1-16"><a></a>train_data <span class="ot">&lt;-</span> raw_data[train_idx, ]</span>
+<span id="cb1-17"><a></a>test_data  <span class="ot">&lt;-</span> raw_data[<span class="sc">-</span>train_idx, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <ul>
 <li><strong>Three-Stage Analytical Framework</strong>:
@@ -420,11 +414,11 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </ul>
 <p><strong>Candidate Linear &amp; Stepwise Models:</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a aria-label="1"></a>LinR_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> ., <span class="at">data =</span> train_data)</span>
-<span id="cb3-2"><a aria-label="2"></a>LinR1     <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> Weight_in_gms <span class="sc">+</span> Cost_of_the_Product <span class="sc">+</span></span>
-<span id="cb3-3"><a aria-label="3"></a>                  Prior_purchases <span class="sc">+</span> Customer_rating <span class="sc">+</span> Product_importance, <span class="at">data =</span> train_data)</span>
-<span id="cb3-4"><a aria-label="4"></a>LinR2     <span class="ot">&lt;-</span> <span class="fu">update</span>(LinR1, . <span class="sc">~</span> . <span class="sc">-</span> Customer_rating)</span>
-<span id="cb3-5"><a aria-label="5"></a>LinR_step <span class="ot">&lt;-</span> <span class="fu">step</span>(LinR_all, <span class="at">direction =</span> <span class="st">"backward"</span>, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a></a>LinR_all  <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> ., <span class="at">data =</span> train_data)</span>
+<span id="cb3-2"><a></a>LinR1     <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">log</span>(Discount_offered) <span class="sc">~</span> Weight_in_gms <span class="sc">+</span> Cost_of_the_Product <span class="sc">+</span></span>
+<span id="cb3-3"><a></a>                  Prior_purchases <span class="sc">+</span> Customer_rating <span class="sc">+</span> Product_importance, <span class="at">data =</span> train_data)</span>
+<span id="cb3-4"><a></a>LinR2     <span class="ot">&lt;-</span> <span class="fu">update</span>(LinR1, . <span class="sc">~</span> . <span class="sc">-</span> Customer_rating)</span>
+<span id="cb3-5"><a></a>LinR_step <span class="ot">&lt;-</span> <span class="fu">step</span>(LinR_all, <span class="at">direction =</span> <span class="st">"backward"</span>, <span class="at">trace =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="model-selection-multicollinearity-check" class="slide level2">
@@ -656,10 +650,10 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </ul>
 <p><strong>Candidate Models Regression Comparison (<code>Estimate</code> &amp; <code>p-value</code>)</strong>:</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a aria-label="1"></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
-<span id="cb4-2"><a aria-label="2"></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
-<span id="cb4-3"><a aria-label="3"></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)</span>
-<span id="cb4-4"><a aria-label="4"></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a></a>LogR1  <span class="ot">&lt;-</span> <span class="fu">glm</span>(Reached.on.Time_Y.N <span class="sc">~</span> ., <span class="at">data =</span> train_data, <span class="at">family =</span> binomial)</span>
+<span id="cb4-2"><a></a>LogR2  <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR1, . <span class="sc">~</span> . <span class="sc">-</span> Warehouse_block <span class="sc">-</span> Mode_of_Shipment <span class="sc">-</span> Customer_rating <span class="sc">-</span> Gender)</span>
+<span id="cb4-3"><a></a>LogR3a <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered<span class="sc">:</span>Weight_in_gms)</span>
+<span id="cb4-4"><a></a>LogR3b <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">+</span> Discount_offered <span class="sc">*</span> Mode_of_Shipment)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -820,7 +814,7 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </div>
 <p><strong>Multicollinearity Check (VIF)</strong>: All <span class="math inline">\(\text{GVIF}^{1/(2\cdot Df)}\)</span> in baseline <code>LogR2</code> are <strong>1.006 – 1.189</strong> (<span class="math inline">\(&lt; 2.24\)</span>), confirming no multicollinearity.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a aria-label="1"></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a></a><span class="fu">vif</span>(LogR2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -883,12 +877,12 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </ul>
 <p><strong>Step 1: Training Set Selection Table (<code>Train AIC</code> &amp; <code>10-Fold CV</code>)</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a aria-label="1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
-<span id="cb6-2"><a aria-label="2"></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
-<span id="cb6-3"><a aria-label="3"></a>cost_04 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.4</span>) <span class="sc">!=</span> r)</span>
-<span id="cb6-4"><a aria-label="4"></a></span>
-<span id="cb6-5"><a aria-label="5"></a><span class="fu">deviance</span>(model); <span class="fu">df.residual</span>(model); <span class="fu">AIC</span>(model)</span>
-<span id="cb6-6"><a aria-label="6"></a>cv_05 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>] cv_04 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_04, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb6-2"><a></a>cost_05 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.5</span>) <span class="sc">!=</span> r)</span>
+<span id="cb6-3"><a></a>cost_04 <span class="ot">&lt;-</span> <span class="cf">function</span>(r, <span class="at">pi =</span> <span class="dv">0</span>) <span class="fu">mean</span>((pi <span class="sc">&gt;=</span> <span class="fl">0.4</span>) <span class="sc">!=</span> r)</span>
+<span id="cb6-4"><a></a></span>
+<span id="cb6-5"><a></a><span class="fu">deviance</span>(model); <span class="fu">df.residual</span>(model); <span class="fu">AIC</span>(model)</span>
+<span id="cb6-6"><a></a>cv_05 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_05, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>] cv_04 <span class="ot">&lt;-</span> <span class="fu">cv.glm</span>(train_data, model, <span class="at">cost =</span> cost_04, <span class="at">K =</span> <span class="dv">10</span>)<span class="sc">$</span>delta[<span class="dv">1</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -951,16 +945,16 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <p><br></p>
 <p><strong>Step 2: Independent Test Set Validation Table</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a aria-label="1"></a>probs   <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb7-2"><a aria-label="2"></a>auc_val <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(<span class="fu">roc</span>(actual, probs, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
-<span id="cb7-3"><a aria-label="3"></a></span>
-<span id="cb7-4"><a aria-label="4"></a>pred_05 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb7-5"><a aria-label="5"></a>err_05  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_05 <span class="sc">!=</span> actual)</span>
-<span id="cb7-6"><a aria-label="6"></a>sens_05 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_05 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span>
-<span id="cb7-7"><a aria-label="7"></a></span>
-<span id="cb7-8"><a aria-label="8"></a>pred_04 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
-<span id="cb7-9"><a aria-label="9"></a>err_04  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_04 <span class="sc">!=</span> actual)</span>
-<span id="cb7-10"><a aria-label="10"></a>sens_04 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_04 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a></a>probs   <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb7-2"><a></a>auc_val <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">auc</span>(<span class="fu">roc</span>(actual, probs, <span class="at">quiet =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb7-3"><a></a></span>
+<span id="cb7-4"><a></a>pred_05 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb7-5"><a></a>err_05  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_05 <span class="sc">!=</span> actual)</span>
+<span id="cb7-6"><a></a>sens_05 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_05 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span>
+<span id="cb7-7"><a></a></span>
+<span id="cb7-8"><a></a>pred_04 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(probs <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb7-9"><a></a>err_04  <span class="ot">&lt;-</span> <span class="fu">mean</span>(pred_04 <span class="sc">!=</span> actual)</span>
+<span id="cb7-10"><a></a>sens_04 <span class="ot">&lt;-</span> <span class="fu">sum</span>(pred_04 <span class="sc">==</span> <span class="dv">1</span> <span class="sc">&amp;</span> actual <span class="sc">==</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="fu">sum</span>(actual <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1026,8 +1020,8 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <p><span class="math display">\[\log\left(\frac{p(X)}{1 - p(X)}\right) = \beta_0 + \beta_1 X_1 + \dots + \beta_6 X_6 + \beta_{\text{int}}(\text{Discount} \times \text{Weight})\]</span></p>
 <p><strong>Statistical Evidence (<code>LogR3a</code> Coefficients,</strong> <span class="math inline">\(z\)</span>-values, <span class="math inline">\(p\)</span>-values &amp; Odds Ratios):</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a aria-label="1"></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
-<span id="cb8-2"><a aria-label="2"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a></a><span class="fu">summary</span>(LogR3a)<span class="sc">$</span>coefficients</span>
+<span id="cb8-2"><a></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1130,12 +1124,12 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <p><br></p>
 <p><strong>Conditional Odds Ratios (Business Units):</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a aria-label="1"></a>b_disc <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered"</span>]</span>
-<span id="cb9-2"><a aria-label="2"></a>b_int  <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered:Weight_in_gms"</span>]</span>
-<span id="cb9-3"><a aria-label="3"></a></span>
-<span id="cb9-4"><a aria-label="4"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">1000</span>)                           <span class="co"># +1% discount at 1kg (1,000g)</span></span>
-<span id="cb9-5"><a aria-label="5"></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">5000</span>)                           <span class="co"># +1% discount at 5kg (5,000g)</span></span>
-<span id="cb9-6"><a aria-label="6"></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>)       <span class="co"># +$100 product cost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a></a>b_disc <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered"</span>]</span>
+<span id="cb9-2"><a></a>b_int  <span class="ot">&lt;-</span> <span class="fu">coef</span>(LogR3a)[<span class="st">"Discount_offered:Weight_in_gms"</span>]</span>
+<span id="cb9-3"><a></a></span>
+<span id="cb9-4"><a></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">1000</span>)                           <span class="co"># +1% discount at 1kg (1,000g)</span></span>
+<span id="cb9-5"><a></a><span class="fu">exp</span>(b_disc <span class="sc">+</span> b_int <span class="sc">*</span> <span class="dv">5000</span>)                           <span class="co"># +1% discount at 5kg (5,000g)</span></span>
+<span id="cb9-6"><a></a><span class="fu">exp</span>(<span class="fu">coef</span>(LogR3a)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>)       <span class="co"># +$100 product cost</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1191,24 +1185,24 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <li><strong>Risk Surge</strong>: <strong>1kg items</strong> cross the <code>0.5</code> threshold at <strong>2%–3% discount</strong> and exceed <strong>95% delay probability</strong> at 20% discount; <strong>5kg items</strong> buffer the promotional surge.</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a aria-label="1"></a>pred_link <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> grid_interaction, <span class="at">type =</span> <span class="st">"link"</span>, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb10-2"><a aria-label="2"></a>grid_interaction<span class="sc">$</span>Pred_Prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit)</span>
-<span id="cb10-3"><a aria-label="3"></a>grid_interaction<span class="sc">$</span>CI_Lower  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
-<span id="cb10-4"><a aria-label="4"></a>grid_interaction<span class="sc">$</span>CI_Upper  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
-<span id="cb10-5"><a aria-label="5"></a></span>
-<span id="cb10-6"><a aria-label="6"></a><span class="fu">ggplot</span>(grid_interaction, <span class="fu">aes</span>(<span class="at">x =</span> Discount_offered, <span class="at">y =</span> Pred_Prob, <span class="at">color =</span> Weight_Label, <span class="at">fill =</span> Weight_Label)) <span class="sc">+</span></span>
-<span id="cb10-7"><a aria-label="7"></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> CI_Lower, <span class="at">ymax =</span> CI_Upper), <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
-<span id="cb10-8"><a aria-label="8"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb10-9"><a aria-label="9"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a></a>pred_link <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> grid_interaction, <span class="at">type =</span> <span class="st">"link"</span>, <span class="at">se.fit =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb10-2"><a></a>grid_interaction<span class="sc">$</span>Pred_Prob <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit)</span>
+<span id="cb10-3"><a></a>grid_interaction<span class="sc">$</span>CI_Lower  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">-</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb10-4"><a></a>grid_interaction<span class="sc">$</span>CI_Upper  <span class="ot">&lt;-</span> <span class="fu">plogis</span>(pred_link<span class="sc">$</span>fit <span class="sc">+</span> <span class="fl">1.96</span> <span class="sc">*</span> pred_link<span class="sc">$</span>se.fit)</span>
+<span id="cb10-5"><a></a></span>
+<span id="cb10-6"><a></a><span class="fu">ggplot</span>(grid_interaction, <span class="fu">aes</span>(<span class="at">x =</span> Discount_offered, <span class="at">y =</span> Pred_Prob, <span class="at">color =</span> Weight_Label, <span class="at">fill =</span> Weight_Label)) <span class="sc">+</span></span>
+<span id="cb10-7"><a></a>  <span class="fu">geom_ribbon</span>(<span class="fu">aes</span>(<span class="at">ymin =</span> CI_Lower, <span class="at">ymax =</span> CI_Upper), <span class="at">alpha =</span> <span class="fl">0.15</span>) <span class="sc">+</span></span>
+<span id="cb10-8"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb10-9"><a></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 
 <img data-src="finalproject_files/figure-revealjs/unnamed-chunk-21-1.png" class="quarto-figure quarto-figure-center r-stretch" width="960"></section>
 <section id="confusion-matrix-threshold-optimization-roc-curve" class="slide level2">
 <h2>2-6. Confusion Matrix, Threshold Optimization &amp; ROC Curve</h2>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a aria-label="1"></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb11-2"><a aria-label="2"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span>
-<span id="cb11-3"><a aria-label="3"></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a></a>prob_test <span class="ot">&lt;-</span> <span class="fu">predict</span>(LogR3a, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb11-2"><a></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.5</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span>
+<span id="cb11-3"><a></a><span class="fu">table</span>(<span class="at">Predicted =</span> <span class="fu">ifelse</span>(prob_test <span class="sc">&gt;=</span> <span class="fl">0.4</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="at">Actual =</span> actual)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="columns">
 <div class="column" style="width:50%;">
@@ -1337,15 +1331,15 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <li><strong>Discount Impact</strong>: Removing <code>Discount_offered</code> drops AUC to <strong><code>0.697</code></strong>; with discount, the curve jumps vertically to <span class="math inline">\(\text{TPR} \approx 0.42\)</span> at <span class="math inline">\(\text{FPR} \approx 0\)</span> (catching &gt;40% of delays with near-zero false alarms).</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a aria-label="1"></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
-<span id="cb12-2"><a aria-label="2"></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
-<span id="cb12-3"><a aria-label="3"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
-<span id="cb12-4"><a aria-label="4"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span>
-<span id="cb12-5"><a aria-label="5"></a></span>
-<span id="cb12-6"><a aria-label="6"></a><span class="co"># Right: Multi-model ROC comparison (including model without discount)</span></span>
-<span id="cb12-7"><a aria-label="7"></a>glm_no_disc <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">-</span> Discount_offered)</span>
-<span id="cb12-8"><a aria-label="8"></a><span class="fu">ggroc</span>(<span class="fu">list</span>(<span class="at">LogR3a =</span> roc_logR3a, <span class="at">LogR1 =</span> roc_logR1, <span class="at">LogR2 =</span> roc_logR2, <span class="at">No_Disc =</span> roc_no_disc), <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
-<span id="cb12-9"><a aria-label="9"></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a></a><span class="co"># Left: Error rates across thresholds (0.05 ~ 0.95)</span></span>
+<span id="cb12-2"><a></a><span class="fu">ggplot</span>(df_thresh, <span class="fu">aes</span>(<span class="at">x =</span> Threshold, <span class="at">y =</span> ErrorRate, <span class="at">color =</span> Type)) <span class="sc">+</span></span>
+<span id="cb12-3"><a></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb12-4"><a></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>), <span class="at">linetype =</span> <span class="st">"dotted"</span>)</span>
+<span id="cb12-5"><a></a></span>
+<span id="cb12-6"><a></a><span class="co"># Right: Multi-model ROC comparison (including model without discount)</span></span>
+<span id="cb12-7"><a></a>glm_no_disc <span class="ot">&lt;-</span> <span class="fu">update</span>(LogR2, . <span class="sc">~</span> . <span class="sc">-</span> Discount_offered)</span>
+<span id="cb12-8"><a></a><span class="fu">ggroc</span>(<span class="fu">list</span>(<span class="at">LogR3a =</span> roc_logR3a, <span class="at">LogR1 =</span> roc_logR1, <span class="at">LogR2 =</span> roc_logR2, <span class="at">No_Disc =</span> roc_no_disc), <span class="at">legacy.axes =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb12-9"><a></a>  <span class="fu">geom_abline</span>(<span class="at">intercept =</span> <span class="dv">0</span>, <span class="at">slope =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell quarto-layout-panel" data-layout-ncol="2">
 <div class="quarto-layout-row">
@@ -1370,14 +1364,39 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 </section>
 <section id="assumption" class="slide level2">
 <h2>3-2.Assumption</h2>
-<p>Core Theoretical Assumption：Var(Y) = E(Y) = lambda</p>
-<p>Data Check：</p>
+<p><strong>Core Theoretical Assumption：</strong>Var(Y) = E(Y) = lambda</p>
+<p><strong>Data Check：</strong></p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>  Dataset     Mean Variance
-1   Train 4.055592 1.301664
-2    Test 4.051818 1.306499
-3    Full 4.054459 1.302999</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(train_data<span class="sc">$</span>Customer_care_calls), <span class="at">variance =</span> <span class="fu">var</span>(train_data<span class="sc">$</span>Customer_care_calls))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Dataset</th>
+<th style="text-align: right;">Mean</th>
+<th style="text-align: right;">Variance</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Train</td>
+<td style="text-align: right;">4.056</td>
+<td style="text-align: right;">1.302</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Test</td>
+<td style="text-align: right;">4.052</td>
+<td style="text-align: right;">1.306</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Full</td>
+<td style="text-align: right;">4.054</td>
+<td style="text-align: right;">1.303</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <ul>
@@ -1385,61 +1404,95 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 <li><p>Sample Variance: ≈1.30 calls</p></li>
 </ul>
 <h3 id="under-dispersion-variance-mean">3-2-1.Under dispersion (Variance &lt; Mean)</h3>
-<p>Standard Poisson：</p>
-<p>Variance = Mean → Overestimate the SEs</p>
+<p><strong>Standard Poisson：</strong></p>
+<p>Variance = Mean → In this case, <strong>Overestimate</strong> the SEs</p>
 <p>Overestimated SEs make it harder to achieve statistical significance (smaller z, larger p)</p>
 <p>→ the results are considered more conservative.</p>
-<p>Quasi-Poisson：less conservative, making it easier to obtain a “significant” result.</p>
+<p>Thus, we run <strong>Quasi-Poisson：</strong>less conservative, making it easier to obtain a “significant” result.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "Standard Poisson"
-                   Variable Estimate Z_value P_value Significant
-1               (Intercept)   1.2989  30.411  0.0000         Yes
-2       Cost_of_the_Product   0.0014  11.239  0.0000         Yes
-3           Prior_purchases   0.0162   4.226  0.0000         Yes
-4             Weight_in_gms  -0.0001 -12.927  0.0000         Yes
-5          Discount_offered  -0.0030  -7.125  0.0000         Yes
-6  Product_importancemedium  -0.0047  -0.394  0.6933          No
-7    Product_importancehigh  -0.0204  -0.939  0.3475          No
-8      Mode_of_ShipmentRoad  -0.0087  -0.440  0.6597          No
-9      Mode_of_ShipmentShip  -0.0194  -1.245  0.2131          No
-10          Customer_rating   0.0016   0.388  0.6981          No
-11           DelayedDelayed  -0.0309  -2.452  0.0142         Yes</code></pre>
-</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a></a>PR1_q <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">formula</span>(PR1), <span class="at">data =</span> train_data, <span class="at">family =</span> quasipoisson)</span>
+<span id="cb14-2"><a></a><span class="fu">drop1</span>(PR1,   <span class="at">test =</span> <span class="st">"Chisq"</span>)   <span class="co"># Standard Poisson: likelihood-ratio test</span></span>
+<span id="cb14-3"><a></a><span class="fu">drop1</span>(PR1_q, <span class="at">test =</span> <span class="st">"F"</span>)       <span class="co"># Quasi-Poisson: F test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>[1] "Quasi-Poisson"
-Single term deletions
-
-Model:
-Customer_care_calls ~ Cost_of_the_Product + Prior_purchases + 
-    Weight_in_gms + Discount_offered + Product_importance + Mode_of_Shipment + 
-    Customer_rating + Delayed
-                    Df Deviance  F value    Pr(&gt;F)    
-&lt;none&gt;                   1958.7                       
-Cost_of_the_Product  1   2085.9 499.2336 &lt; 2.2e-16 ***
-Prior_purchases      1   1976.3  69.0137 &lt; 2.2e-16 ***
-Weight_in_gms        1   2124.8 652.1432 &lt; 2.2e-16 ***
-Discount_offered     1   2010.4 202.9606 &lt; 2.2e-16 ***
-Product_importance   2   1959.6   1.7839   0.16805    
-Mode_of_Shipment     2   1960.4   3.4264   0.03255 *  
-Customer_rating      1   1958.8   0.5906   0.44219    
-Delayed              1   1964.7  23.5891 1.216e-06 ***
----
-Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</code></pre>
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 5%">
+<col style="width: 32%">
+<col style="width: 32%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: center;">Df</th>
+<th style="text-align: right;">Standard Poisson (LRT)</th>
+<th style="text-align: right;">Quasi-Poisson (F test)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Cost_of_the_Product</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">&lt; 1e-16 ***</td>
+<td style="text-align: right;">&lt; 1e-16 ***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prior_purchases</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">2.75e-05 ***</td>
+<td style="text-align: right;">1.15e-16 ***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weight_in_gms</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">&lt; 1e-16 ***</td>
+<td style="text-align: right;">&lt; 1e-16 ***</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discount_offered</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">6.44e-13 ***</td>
+<td style="text-align: right;">&lt; 1e-16 ***</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Product_importance</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">0.6348 ns</td>
+<td style="text-align: right;">0.1680 ns</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mode_of_Shipment</td>
+<td style="text-align: center;">2</td>
+<td style="text-align: right;">0.4177 ns</td>
+<td style="text-align: right;">0.0326 *</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Customer_rating</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">0.6981 ns</td>
+<td style="text-align: right;">0.4422 ns</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Delayed</td>
+<td style="text-align: center;">1</td>
+<td style="text-align: right;">0.0142 *</td>
+<td style="text-align: right;">1.22e-06 ***</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
+<p><strong>Result</strong>: the significance of every variable is the same in both tests, except <code>Mode_of_Shipment</code> (Standard Poisson <span class="math inline">\(p = 0.42\)</span>, ns; Quasi-Poisson <span class="math inline">\(p = 0.03\)</span>, *).</p>
 </section>
 <section id="model" class="slide level2">
 <h2>3-3.Model</h2>
 
-<img data-src="PR_model.png" class="quarto-figure quarto-figure-center r-stretch" id="fig-chart"><p class="caption">
-Figure&nbsp;1: model
-</p><ul>
-<li><p>PR1：all candidate variables</p></li>
-<li><p>PR2：variables kept after significance screening of PR1</p></li>
-<li><p>PR3：PR1 + interaction (Cost_of_the_Product * Product_importance)</p></li>
+<img data-src="PR_model.png" class="quarto-figure quarto-figure-center r-stretch" alt="Poisson model diagram"><ul>
+<li><p><strong>PR1：</strong>all candidate variables</p></li>
+<li><p><strong>PR2：</strong>variables kept after significance screening of PR1</p></li>
+<li><p><strong>PR3：</strong>PR1 + interaction (Cost_of_the_Product * Product_importance)</p></li>
 </ul>
 <p><em>Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment,</em> Customer_rating, <em>Reached.on.Time_Y.N (coded as Delayed)</em></p>
 <p><em>Selection Steps：</em></p>
@@ -1450,121 +1503,126 @@ Figure&nbsp;1: model
 </section>
 <section id="interpretation-of-the-log-link" class="slide level2">
 <h2>3-4.Interpretation of the Log Link</h2>
-<p>Formula：log(lambda(X)) = Beta_0 + Beta_1*X_1 + … + Beta_p*X_p</p>
-<p>Multiplicative Effect：A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
-<p>IRR：Interpreting the percentage change in calls per 100-unit increase in product cost.</p>
+<p><strong>Formula：</strong>log(lambda(X)) = Beta_0 + Beta_1*X_1 + … + Beta_p*X_p</p>
+<p><strong>Multiplicative Effect：</strong>A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
+<p><strong>IRR：</strong>Interpreting the percentage change in calls per 100-unit increase in product cost.</p>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>
-==================== PR1: All Candidate Variables ====================
-
-Incidence Rate Ratios (IRR) with 95% CI:
-                           IRR 2.5 % 97.5 %
-(Intercept)              3.665 3.371  3.985
-Cost_of_the_Product      1.001 1.001  1.002
-Prior_purchases          1.016 1.009  1.024
-Weight_in_gms            1.000 1.000  1.000
-Discount_offered         0.997 0.996  0.998
-Product_importancemedium 0.995 0.972  1.019
-Product_importancehigh   0.980 0.939  1.022
-Mode_of_ShipmentRoad     0.991 0.954  1.030
-Mode_of_ShipmentShip     0.981 0.951  1.011
-Customer_rating          1.002 0.994  1.009
-DelayedDelayed           0.970 0.946  0.994
-
-Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 14.81 %
-
-==================== PR2: Significant Variables ====================
-
-Incidence Rate Ratios (IRR) with 95% CI:
-                      IRR 2.5 % 97.5 %
-(Intercept)         3.626 3.359  3.915
-Cost_of_the_Product 1.001 1.001  1.002
-Prior_purchases     1.016 1.009  1.024
-Weight_in_gms       1.000 1.000  1.000
-Discount_offered    0.997 0.996  0.998
-DelayedDelayed      0.969 0.946  0.994
-
-Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 14.82 %
-
-==================== PR3: Interaction Model ====================
-
-Incidence Rate Ratios (IRR) with 95% CI:
-                                               IRR 2.5 % 97.5 %
-(Intercept)                                  3.515 3.186  3.879
-Cost_of_the_Product                          1.002 1.001  1.002
-Product_importancemedium                     1.055 0.948  1.173
-Product_importancehigh                       1.168 0.963  1.418
-Prior_purchases                              1.016 1.009  1.024
-Weight_in_gms                                1.000 1.000  1.000
-Discount_offered                             0.997 0.996  0.998
-Mode_of_ShipmentRoad                         0.992 0.954  1.031
-Mode_of_ShipmentShip                         0.981 0.951  1.011
-Customer_rating                              1.001 0.994  1.009
-DelayedDelayed                               0.970 0.946  0.994
-Cost_of_the_Product:Product_importancemedium 1.000 0.999  1.000
-Cost_of_the_Product:Product_importancehigh   0.999 0.998  1.000
-
-Expected change in customer care calls for every 100-unit (NT$100) increase in product cost: 16.94 %</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
+<span id="cb15-2"><a></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-</div>
-<h3 id="effect-of-delivery-delay">3-4-1.Effect of Delivery Delay</h3>
-<p>IRR of <code>Delayed</code> vs <code>OnTime</code>: ratio of expected customer care calls with the other variables held fixed.</p>
+<p><strong>Expected Change in Calls per +NT$100 in Product Cost</strong>:</p>
 <div class="cell">
 <div class="cell-output-display">
-<table class="caption-top" style="width:100%;">
-<colgroup>
-<col style="width: 8%">
-<col style="width: 16%">
-<col style="width: 9%">
-<col style="width: 15%">
-<col style="width: 16%">
-<col style="width: 15%">
-<col style="width: 9%">
-<col style="width: 9%">
-</colgroup>
+<table class="caption-top">
 <thead>
 <tr class="header">
 <th style="text-align: left;">Model</th>
-<th style="text-align: right;">Coefficient</th>
-<th style="text-align: right;">IRR</th>
-<th style="text-align: right;">IRR_CI_low</th>
-<th style="text-align: right;">IRR_CI_high</th>
-<th style="text-align: right;">Pct_change</th>
-<th style="text-align: right;">Wald_p</th>
-<th style="text-align: right;">LRT_p</th>
+<th style="text-align: right;">Change in Expected Calls</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td style="text-align: left;">PR1</td>
-<td style="text-align: right;">-0.0309</td>
-<td style="text-align: right;">0.9696</td>
-<td style="text-align: right;">0.9460</td>
-<td style="text-align: right;">0.9938</td>
-<td style="text-align: right;">-3.0381</td>
-<td style="text-align: right;">0.0142</td>
-<td style="text-align: right;">0.0142</td>
+<td style="text-align: right;">+14.81%</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">PR2</td>
-<td style="text-align: right;">-0.0311</td>
-<td style="text-align: right;">0.9694</td>
-<td style="text-align: right;">0.9457</td>
-<td style="text-align: right;">0.9936</td>
-<td style="text-align: right;">-3.0644</td>
-<td style="text-align: right;">0.0134</td>
-<td style="text-align: right;">0.0134</td>
+<td style="text-align: right;">+14.82%</td>
 </tr>
 <tr class="odd">
-<td style="text-align: left;">PR3</td>
-<td style="text-align: right;">-0.0306</td>
-<td style="text-align: right;">0.9699</td>
-<td style="text-align: right;">0.9463</td>
-<td style="text-align: right;">0.9941</td>
-<td style="text-align: right;">-3.0100</td>
-<td style="text-align: right;">0.0152</td>
-<td style="text-align: right;">0.0152</td>
+<td style="text-align: left;">PR3 (low importance)</td>
+<td style="text-align: right;">+16.94%</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PR3 (medium importance)</td>
+<td style="text-align: right;">+13.83%</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PR3 (high importance)</td>
+<td style="text-align: right;">+7.48%</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Cost is per +NT$100 and weight is per +1,000 g; other variables are per 1 unit (or vs the reference level). <code>—</code> = not in model, or not interpretable alone because of the interaction.</p>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 35%">
+<col style="width: 21%">
+<col style="width: 21%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Variable</th>
+<th style="text-align: right;">PR1 (Full)</th>
+<th style="text-align: right;">PR2 (Significant)</th>
+<th style="text-align: right;">PR3 (Interaction)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Cost_of_the_Product (per +NT$100)</td>
+<td style="text-align: right;">1.148 [1.121, 1.176]</td>
+<td style="text-align: right;">1.148 [1.121, 1.176]</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Prior_purchases</td>
+<td style="text-align: right;">1.016 [1.009, 1.024]</td>
+<td style="text-align: right;">1.016 [1.009, 1.024]</td>
+<td style="text-align: right;">1.016 [1.009, 1.024]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Weight_in_gms (per +1,000 g)</td>
+<td style="text-align: right;">0.951 [0.944, 0.958]</td>
+<td style="text-align: right;">0.951 [0.943, 0.958]</td>
+<td style="text-align: right;">0.952 [0.944, 0.959]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Discount_offered</td>
+<td style="text-align: right;">0.997 [0.996, 0.998]</td>
+<td style="text-align: right;">0.997 [0.996, 0.998]</td>
+<td style="text-align: right;">0.997 [0.996, 0.998]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Product_importancemedium</td>
+<td style="text-align: right;">0.995 [0.972, 1.019]</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Product_importancehigh</td>
+<td style="text-align: right;">0.980 [0.939, 1.022]</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Mode_of_ShipmentRoad</td>
+<td style="text-align: right;">0.991 [0.954, 1.030]</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.992 [0.954, 1.031]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Mode_of_ShipmentShip</td>
+<td style="text-align: right;">0.981 [0.951, 1.011]</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">0.981 [0.951, 1.011]</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Customer_rating</td>
+<td style="text-align: right;">1.002 [0.994, 1.009]</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.001 [0.994, 1.009]</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">DelayedDelayed</td>
+<td style="text-align: right;">0.970 [0.946, 0.994]</td>
+<td style="text-align: right;">0.969 [0.946, 0.994]</td>
+<td style="text-align: right;">0.970 [0.946, 0.994]</td>
 </tr>
 </tbody>
 </table>
@@ -1583,31 +1641,88 @@ Expected change in customer care calls for every 100-unit (NT$100) increase in p
 <li><code>PR2</code> has the <strong>lowest AIC</strong> (26,932.47) of the three Poisson models, and its <strong>test RMSE</strong> (1.0094) <strong>is below</strong> the null model’s (1.1429).</li>
 </ul>
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code>             Model      AIC Null_Deviance Resid_Deviance Deviance_Reduction_Pct
-               PR1 26939.68       2461.71       1958.689                20.4338
-               PR2 26932.47       2461.71       1961.477                20.3206
-               PR3 26939.93       2461.71       1954.944                20.5860
- Null (train mean)       NA            NA             NA                     NA
- Dispersion Test_MSE Test_RMSE Test_MAE Test_Deviance
-     0.2519   1.0201    1.0100   0.8184      847.5230
-     0.2520   1.0188    1.0094   0.8185      846.7066
-     0.2515   1.0194    1.0097   0.8180      846.9847
-         NA   1.3061    1.1429   0.8855     1061.3565</code></pre>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb16-2"><a></a>rmse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((actual <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb16-3"><a></a>dev_reduction <span class="ot">&lt;-</span> (model<span class="sc">$</span>null.deviance <span class="sc">-</span> model<span class="sc">$</span>deviance) <span class="sc">/</span> model<span class="sc">$</span>null.deviance <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 11%">
+<col style="width: 29%">
+<col style="width: 11%">
+<col style="width: 12%">
+<col style="width: 11%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">AIC</th>
+<th style="text-align: right;">Deviance Reduction (%)</th>
+<th style="text-align: right;">Test MSE</th>
+<th style="text-align: right;">Test RMSE</th>
+<th style="text-align: right;">Test MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">PR1</td>
+<td style="text-align: right;">26939.68</td>
+<td style="text-align: right;">20.43</td>
+<td style="text-align: right;">1.0201</td>
+<td style="text-align: right;">1.0100</td>
+<td style="text-align: right;">0.8184</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PR2</td>
+<td style="text-align: right;">26932.47</td>
+<td style="text-align: right;">20.32</td>
+<td style="text-align: right;">1.0188</td>
+<td style="text-align: right;">1.0094</td>
+<td style="text-align: right;">0.8185</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">PR3</td>
+<td style="text-align: right;">26939.93</td>
+<td style="text-align: right;">20.59</td>
+<td style="text-align: right;">1.0194</td>
+<td style="text-align: right;">1.0097</td>
+<td style="text-align: right;">0.8180</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Null (train mean)</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1.3061</td>
+<td style="text-align: right;">1.1429</td>
+<td style="text-align: right;">0.8855</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
+</section>
+<section id="predicted-vs-actual-pr2" class="slide level2">
+<h2>3-6. Predicted vs Actual (<code>PR2</code>)</h2>
+<div class="columns">
+<div class="column" style="width:50%;">
 <p><img data-src="PR2_delay.png"></p>
-<figcaption>2d</figcaption>
-</figure>
-</div>
-<div class="quarto-figure quarto-figure-center">
-<figure>
+<ul>
+<li><p><strong>X-axis：</strong>the actual number of calls in the test set</p></li>
+<li><p><strong>Ｙ-axis：</strong>the predicted number.</p></li>
+<li><p><strong>The thick line in box：</strong>the median.</p></li>
+<li><p><strong>The white diamond：</strong>the mean.</p></li>
+</ul>
+</div><div class="column" style="width:50%;">
 <p><img data-src="PR2vs_delay.png"></p>
-<figcaption>2vs</figcaption>
-</figure>
-</div>
+<ul>
+<li><p><strong>The black dashed line：</strong>y=x, indicating that the predictions are exactly equal to the actual values.</p></li>
+<li><p><strong>The blue line：</strong>the performance of PR2.</p></li>
+<li><p><strong>The dots</strong> correspond to the actual values.</p></li>
+</ul>
+</div></div>
 </section></section>
 <section>
 <section id="result" class="title-slide slide level1 center">

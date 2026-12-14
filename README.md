@@ -6,11 +6,10 @@ Presentation：👉 [html](https://sleepy0075-design.github.io/finalproject101/R
 
 Code：
 
-👉 [01_linear_regression](https://sleepy0075-design.github.io/finalproject101/RScript/01_linear_regression.html)
+👉 [01_linear_regression](https://github.com/sleepy0075-design/finalproject101/blob/main/RScript/01_linear_regression.html)
 
 👉[02_logistic_regression](https://sleepy0075-design.github.io/finalproject101/RScript/02_logistic_regression.html)
 
 👉[03_poisson_regression](https://sleepy0075-design.github.io/finalproject101/RScript/03_poisson_regression.html)
 
 About：👉 [Go](https://sleepy0075-design.github.io/finalproject101/about.html)
-

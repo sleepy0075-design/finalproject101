@@ -1,5 +1,9 @@
 ---
 title: "finalproject101"
+execute:
+  echo: false
+  warning: false
+  message: false
 ---
 
 Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
@@ -8,7 +12,6 @@ Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)
 
 ```{r}
 # install.packages("qrcode")
-
 library(qrcode)
 plot(qr_code("https://sleepy0075-design.github.io/finalproject101/"))
 ```

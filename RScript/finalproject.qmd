@@ -10,7 +10,7 @@ format:
     theme: cosmo
 ---
 
-<!-- \[🖥️ 開啟簡報模式 (Revealjs Slides)\](slides.html){.btn .btn-primary target="\_blank"} -->
+[🖥️ 開啟簡報模式 (Revealjs Slide)](slides.html){.btn .btn-primary target="_blank"}
 
 ```{r}
 #| label: load-script
@@ -48,11 +48,11 @@ source("03_poisson_regression.R", local = env3)
 
 ## 0-1. The Project Topic and Why It Is Important
 
-- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies trigger a chain reaction across logistics delays and customer service workloads.
+- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies **are linked to** a chain reaction across logistics delays and customer service workloads.
 - **Why It Matters**:
-  - Aggressive discounting boosts sales volume, but uncoordinated promotions can overwhelm warehouse fulfillment.
-  - Delivery delays erode customer satisfaction and drive up costly support calls.
-  - Diagnosing this end-to-end chain enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
+  - Heavy discounts boost sales, but unplanned promotions can **slow down warehouse operations and increase delivery delays**.
+  - Delivery delays hurt customer satisfaction, while **different order types** also affect customer support workloads.
+  - Diagnosing these end-to-end **associations** enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
 
 ## 0-2. Data and Methods
 
@@ -446,14 +446,7 @@ What variables increase the number of Customer care calls?
 **Data Check：**
 
 ```{r}
-#| eval: false
 #| echo: true
-
-c(mean = mean(train_data$Customer_care_calls), variance = var(train_data$Customer_care_calls))
-```
-
-```{r}
-#| echo: false
 tbl <- with(env3, data.frame(
   Dataset  = c("Train", "Test", "Full"),
   Mean     = c(mean(train_data[[y_name]]), mean(test_data[[y_name]]), mean(full_data[[y_name]])),
@@ -466,6 +459,20 @@ knitr::kable(tbl, digits = 3, align = c("l", "r", "r"))
 
 - Sample Variance: ≈1.30 calls
 
+```{r}
+#| echo: true
+# Pearson dispersion statistic
+with(env3, {pearson_dispersion <- sum(
+  residuals(PR1, type = "pearson")^2
+) / df.residual(PR1)
+
+pearson_dispersion})
+```
+
+- \~=1： Approximates the variance assumption of a Poisson distribution.
+- \<1：Potential under dispersion.
+- \>1：Potential over dispersion.
+
 ### 3-2-1.Under dispersion (Variance \< Mean)
 
 **Standard Poisson：**
@@ -476,7 +483,9 @@ Overestimated SEs make it harder to achieve statistical significance (smaller z,
 
 → the results are considered more conservative.
 
-Thus, we run **Quasi-Poisson：**less conservative, making it easier to obtain a "significant" result.
+Thus, we run **Quasi-Poisson：**
+
+To **adjust the standard errors** using the estimated dispersion parameter. This provides a supplementary check of statistical inference.
 
 ```{r}
 #| eval: false
@@ -516,13 +525,15 @@ knitr::kable(tbl, align = c("l", "c", "r", "r"))
 
 - **PR3：**PR1 + interaction (Cost_of_the_Product \* Product_importance)
 
-*Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment,* Customer_rating, *Reached.on.Time_Y.N (coded as Delayed)*
+*Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment, Customer_rating, Reached.on.Time_Y.N (coded as Delayed)*
 
 *Selection Steps：*
 
 - *Fit a GLM (family=poisson) model using MLE method.*
 
-- *Examine the z-statistic and p-value for each variable, and retain features that is significant.*(alpha = 0.05)
+- *Examine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)*
+
+- *PR2 was constructed based on the significance screening of the standard Poisson model. Quasi-Poisson results were used as supplementary inference checks.*
 
 ## 3-4.Interpretation of the Log Link
 
@@ -586,9 +597,11 @@ knitr::kable(tbl, col.names = c("Variable", "PR1 (Full)", "PR2 (Significant)", "
 
 Compare
 
-- the Reduction Deviance
+- **AIC：**The trade-off between model fit and complexity for training data.
 
-- the Mean Squared Error (MSE)
+- **RMSE, MSE, MAE：**Prediction errors on test data.
+
+- **Deviance Reduction：**The degree of improvement in model fit during training.
 
 Test-set metrics of PR1–PR3 are shown below (Null = training mean).
 
@@ -652,7 +665,7 @@ library(pROC)
 alpha <- 0.05
 
 # Models already fitted by the three scripts (no refitting)
-LinR1 <- env1$LinR1;  LinR2 <- env1$LinR2
+LinR1 <- env1$LinR1;  LinR2 <- env1$LinR2;  LinR_step <- env1$LinR_step
 LogR2 <- env2$LogR2;  LogR3a <- env2$LogR3a;  LogR3b <- env2$LogR3b;  LogR1 <- env2$LogR1
 PR1 <- env3$PR1;  PR2 <- env3$PR2;  PR3 <- env3$PR3
 
@@ -671,11 +684,11 @@ Core variables only.
 
 Multiplicative effect with Wald 95% CI:
 
-- Linear (LinR2) = ratio of expected discount.
+- Linear (LinR_step) = ratio of expected discount.
 
-- Logistic (LogR2) = odds ratio of delay.
+- Logistic (LogR3a) = odds ratio of delay.
 
-- Poisson (PR1) = rate ratio of calls.
+- Poisson (PR2) = rate ratio of calls.
 
 ```{r}
 #| echo: false
@@ -695,9 +708,9 @@ tribble(
   "DelayedDelayed",           "delayed vs on-time",       1
 ) %>%
   mutate(
-    `Linear: discount ratio`  = map2_chr(Variable, unit, ~ ratio_ci(LinR2, .x, .y)),
-    `Logistic: odds ratio`    = map2_chr(Variable, unit, ~ ratio_ci(LogR2, .x, .y)),
-    `Poisson: rate ratio`     = map2_chr(Variable, unit, ~ ratio_ci(PR1, .x, .y)),
+    `Linear: discount ratio`  = map2_chr(Variable, unit, ~ ratio_ci(LinR_step, .x, .y)),
+    `Logistic: odds ratio`    = map2_chr(Variable, unit, ~ ratio_ci(LogR3a, .x, .y)),
+    `Poisson: rate ratio`     = map2_chr(Variable, unit, ~ ratio_ci(PR2, .x, .y)),
     `Linear: discount ratio`  = if_else(Variable == "Discount_offered",    "outcome", `Linear: discount ratio`),
     `Logistic: odds ratio`    = if_else(Variable == "DelayedDelayed",      "outcome", `Logistic: odds ratio`),
     `Poisson: rate ratio`     = if_else(Variable == "Customer_care_calls", "outcome", `Poisson: rate ratio`)
@@ -705,6 +718,10 @@ tribble(
   dplyr::select(-unit) %>%
   knitr::kable()
 ```
+
+*Note: All reported estimates are based on the selected final models.*
+
+*Exponentiated coefficients represent multiplicative associations on their respective model scales. Variables are identified as predictors or outcomes depending on their roles in each model. For Logistic Regression, conditional odds ratios are reported when interaction terms are present.*
 
 ## 4-2. What the Three Models Do and Do Not Connect
 

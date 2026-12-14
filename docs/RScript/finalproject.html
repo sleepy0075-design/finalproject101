@@ -280,18 +280,18 @@ window.Quarto = {
 </header>
 
 
-<!-- \[🖥️ 開啟簡報模式 (Revealjs Slides)\](slides.html){.btn .btn-primary target="\_blank"} -->
+<p><a href="slides.html" class="btn btn-primary" target="_blank">🖥️ 開啟簡報模式 (Revealjs Slide)</a></p>
 <section id="introduction" class="level1">
 <h1>0. Introduction</h1>
 <section id="the-project-topic-and-why-it-is-important" class="level2">
 <h2 class="anchored" data-anchor-id="the-project-topic-and-why-it-is-important">0-1. The Project Topic and Why It Is Important</h2>
 <ul>
-<li><strong>Topic</strong>: <strong>The Hidden Cost of Promotions</strong> — How e-commerce discount strategies trigger a chain reaction across logistics delays and customer service workloads.</li>
+<li><strong>Topic</strong>: <strong>The Hidden Cost of Promotions</strong> — How e-commerce discount strategies <strong>are linked to</strong> a chain reaction across logistics delays and customer service workloads.</li>
 <li><strong>Why It Matters</strong>:
 <ul>
-<li>Aggressive discounting boosts sales volume, but uncoordinated promotions can overwhelm warehouse fulfillment.</li>
-<li>Delivery delays erode customer satisfaction and drive up costly support calls.</li>
-<li>Diagnosing this end-to-end chain enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.</li>
+<li>Heavy discounts boost sales, but unplanned promotions can <strong>slow down warehouse operations and increase delivery delays</strong>.</li>
+<li>Delivery delays hurt customer satisfaction, while <strong>different order types</strong> also affect customer support workloads.</li>
+<li>Diagnosing these end-to-end <strong>associations</strong> enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.</li>
 </ul></li>
 </ul>
 </section>
@@ -1427,9 +1427,12 @@ window.Quarto = {
 <p><strong>Core Theoretical Assumption：</strong><span class="math inline">\(\text{Var}(Y) = E(Y) = \lambda\)</span></p>
 <p><strong>Data Check：</strong></p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mean =</span> <span class="fu">mean</span>(train_data<span class="sc">$</span>Customer_care_calls), <span class="at">variance =</span> <span class="fu">var</span>(train_data<span class="sc">$</span>Customer_care_calls))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>tbl <span class="ot">&lt;-</span> <span class="fu">with</span>(env3, <span class="fu">data.frame</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">Dataset  =</span> <span class="fu">c</span>(<span class="st">"Train"</span>, <span class="st">"Test"</span>, <span class="st">"Full"</span>),</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Mean     =</span> <span class="fu">c</span>(<span class="fu">mean</span>(train_data[[y_name]]), <span class="fu">mean</span>(test_data[[y_name]]), <span class="fu">mean</span>(full_data[[y_name]])),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variance =</span> <span class="fu">c</span>(<span class="fu">var</span>(train_data[[y_name]]),  <span class="fu">var</span>(test_data[[y_name]]),  <span class="fu">var</span>(full_data[[y_name]]))</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>))</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(tbl, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output-display">
 <table class="caption-top table table-sm table-striped small">
 <thead>
@@ -1463,17 +1466,34 @@ window.Quarto = {
 <li><p>Sample Mean: ≈4.05 calls</p></li>
 <li><p>Sample Variance: ≈1.30 calls</p></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Pearson dispersion statistic</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">with</span>(env3, {pearson_dispersion <span class="ot">&lt;-</span> <span class="fu">sum</span>(</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">residuals</span>(PR1, <span class="at">type =</span> <span class="st">"pearson"</span>)<span class="sc">^</span><span class="dv">2</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>) <span class="sc">/</span> <span class="fu">df.residual</span>(PR1)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>pearson_dispersion})</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2518931</code></pre>
+</div>
+</div>
+<ul>
+<li>~=1： Approximates the variance assumption of a Poisson distribution.</li>
+<li>&lt;1：Potential under dispersion.</li>
+<li>&gt;1：Potential over dispersion.</li>
+</ul>
 <section id="under-dispersion-variance-mean" class="level3">
 <h3 class="anchored" data-anchor-id="under-dispersion-variance-mean">3-2-1.Under dispersion (Variance &lt; Mean)</h3>
 <p><strong>Standard Poisson：</strong></p>
 <p>Variance = Mean → In this case, <strong>Overestimate</strong> the SEs</p>
 <p>Overestimated SEs make it harder to achieve statistical significance (smaller z, larger p)</p>
 <p>→ the results are considered more conservative.</p>
-<p>Thus, we run <strong>Quasi-Poisson：</strong>less conservative, making it easier to obtain a “significant” result.</p>
+<p>Thus, we run <strong>Quasi-Poisson：</strong></p>
+<p>To <strong>adjust the standard errors</strong> using the estimated dispersion parameter. This provides a supplementary check of statistical inference.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>PR1_q <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">formula</span>(PR1), <span class="at">data =</span> train_data, <span class="at">family =</span> quasipoisson)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1,   <span class="at">test =</span> <span class="st">"Chisq"</span>)   <span class="co"># Standard Poisson: likelihood-ratio test</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1_q, <span class="at">test =</span> <span class="st">"F"</span>)       <span class="co"># Quasi-Poisson: F test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>PR1_q <span class="ot">&lt;-</span> <span class="fu">glm</span>(<span class="fu">formula</span>(PR1), <span class="at">data =</span> train_data, <span class="at">family =</span> quasipoisson)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1,   <span class="at">test =</span> <span class="st">"Chisq"</span>)   <span class="co"># Standard Poisson: likelihood-ratio test</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">drop1</span>(PR1_q, <span class="at">test =</span> <span class="st">"F"</span>)       <span class="co"># Quasi-Poisson: F test</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1560,11 +1580,12 @@ window.Quarto = {
 <li><p><strong>PR2：</strong>variables kept after significance screening of PR1</p></li>
 <li><p><strong>PR3：</strong>PR1 + interaction (Cost_of_the_Product * Product_importance)</p></li>
 </ul>
-<p><em>Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment,</em> Customer_rating, <em>Reached.on.Time_Y.N (coded as Delayed)</em></p>
+<p><em>Candidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment, Customer_rating, Reached.on.Time_Y.N (coded as Delayed)</em></p>
 <p><em>Selection Steps：</em></p>
 <ul>
 <li><p><em>Fit a GLM (family=poisson) model using MLE method.</em></p></li>
-<li><p><em>Examine the z-statistic and p-value for each variable, and retain features that is significant.</em>(alpha = 0.05)</p></li>
+<li><p><em>Examine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)</em></p></li>
+<li><p><em>PR2 was constructed based on the significance screening of the standard Poisson model. Quasi-Poisson results were used as supplementary inference checks.</em></p></li>
 </ul>
 </section>
 <section id="interpretation-of-the-log-link" class="level2">
@@ -1573,8 +1594,8 @@ window.Quarto = {
 <p><strong>Multiplicative Effect：</strong>A 1-unit increase in X multiplies expected calls by exp(Beta)</p>
 <p><strong>IRR：</strong>Interpreting the percentage change in calls per $100 increase in product cost.</p>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exp</span>(<span class="fu">cbind</span>(<span class="at">IRR =</span> <span class="fu">coef</span>(model), <span class="fu">confint.default</span>(model)))   <span class="co"># IRR with 95% CI</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>(<span class="fu">exp</span>(<span class="fu">coef</span>(model)[<span class="st">"Cost_of_the_Product"</span>] <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><strong>Expected Change in Calls per +$100 in Product Cost</strong>:</p>
 <div class="cell">
@@ -1699,17 +1720,18 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="model-fit">3-5.Model Fit</h2>
 <p>Compare</p>
 <ul>
-<li><p>the Reduction Deviance</p></li>
-<li><p>the Mean Squared Error (MSE)</p></li>
+<li><p><strong>AIC：</strong>The trade-off between model fit and complexity for training data.</p></li>
+<li><p><strong>RMSE, MSE, MAE：</strong>Prediction errors on test data.</p></li>
+<li><p><strong>Deviance Reduction：</strong>The degree of improvement in model fit during training.</p></li>
 </ul>
 <p>Test-set metrics of PR1–PR3 are shown below (Null = training mean).</p>
 <ul>
 <li><code>PR2</code> has the <strong>lowest AIC</strong> (26,932.47) of the three Poisson models, and its <strong>test RMSE</strong> (1.0094) <strong>is below</strong> the null model’s (1.1429).</li>
 </ul>
 <div class="cell">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((actual <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>))</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>dev_reduction <span class="ot">&lt;-</span> (model<span class="sc">$</span>null.deviance <span class="sc">-</span> model<span class="sc">$</span>deviance) <span class="sc">/</span> model<span class="sc">$</span>null.deviance <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>pred <span class="ot">&lt;-</span> <span class="fu">predict</span>(model, <span class="at">newdata =</span> test_data, <span class="at">type =</span> <span class="st">"response"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>rmse <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((actual <span class="sc">-</span> pred)<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>dev_reduction <span class="ot">&lt;-</span> (model<span class="sc">$</span>null.deviance <span class="sc">-</span> model<span class="sc">$</span>deviance) <span class="sc">/</span> model<span class="sc">$</span>null.deviance <span class="sc">*</span> <span class="dv">100</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <div class="cell">
 <div class="cell-output-display">
@@ -1799,9 +1821,9 @@ window.Quarto = {
 <p>Core variables only.</p>
 <p>Multiplicative effect with Wald 95% CI:</p>
 <ul>
-<li><p>Linear (LinR2) = ratio of expected discount.</p></li>
-<li><p>Logistic (LogR2) = odds ratio of delay.</p></li>
-<li><p>Poisson (PR1) = rate ratio of calls.</p></li>
+<li><p>Linear (LinR_step) = ratio of expected discount.</p></li>
+<li><p>Logistic (LogR3a) = odds ratio of delay.</p></li>
+<li><p>Poisson (PR2) = rate ratio of calls.</p></li>
 </ul>
 <div class="cell">
 <div class="cell-output-display">
@@ -1827,28 +1849,28 @@ window.Quarto = {
 <td style="text-align: left;">Discount_offered</td>
 <td style="text-align: left;">per +1 discount unit</td>
 <td style="text-align: left;">outcome</td>
-<td style="text-align: left;">1.118 [1.106, 1.129]</td>
+<td style="text-align: left;">1.234 [1.196, 1.274]</td>
 <td style="text-align: left;">0.997 [0.996, 0.998]</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Weight_in_gms</td>
 <td style="text-align: left;">per +1,000 g</td>
-<td style="text-align: left;">0.772 [0.762, 0.783]</td>
-<td style="text-align: left;">0.793 [0.763, 0.823]</td>
-<td style="text-align: left;">0.951 [0.944, 0.958]</td>
+<td style="text-align: left;">0.792 [0.781, 0.804]</td>
+<td style="text-align: left;">0.956 [0.897, 1.019]</td>
+<td style="text-align: left;">0.951 [0.943, 0.958]</td>
 </tr>
 <tr class="odd">
 <td style="text-align: left;">Cost_of_the_Product</td>
 <td style="text-align: left;">per +$100</td>
-<td style="text-align: left;">0.705 [0.673, 0.738]</td>
-<td style="text-align: left;">0.817 [0.727, 0.918]</td>
+<td style="text-align: left;">0.815 [0.779, 0.854]</td>
+<td style="text-align: left;">0.847 [0.753, 0.952]</td>
 <td style="text-align: left;">1.148 [1.121, 1.176]</td>
 </tr>
 <tr class="even">
 <td style="text-align: left;">Customer_care_calls</td>
 <td style="text-align: left;">per +1 call</td>
-<td style="text-align: left;">not in model</td>
-<td style="text-align: left;">0.887 [0.843, 0.932]</td>
+<td style="text-align: left;">0.870 [0.852, 0.887]</td>
+<td style="text-align: left;">0.892 [0.848, 0.938]</td>
 <td style="text-align: left;">outcome</td>
 </tr>
 <tr class="odd">
@@ -1856,12 +1878,14 @@ window.Quarto = {
 <td style="text-align: left;">delayed vs on-time</td>
 <td style="text-align: left;">not in model</td>
 <td style="text-align: left;">outcome</td>
-<td style="text-align: left;">0.970 [0.946, 0.994]</td>
+<td style="text-align: left;">0.969 [0.946, 0.994]</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
+<p><em>Note: All reported estimates are based on the selected final models.</em></p>
+<p><em>Exponentiated coefficients represent multiplicative associations on their respective model scales. Variables are identified as predictors or outcomes depending on their roles in each model. For Logistic Regression, conditional odds ratios are reported when interaction terms are present.</em></p>
 </section>
 <section id="what-the-three-models-do-and-do-not-connect" class="level2">
 <h2 class="anchored" data-anchor-id="what-the-three-models-do-and-do-not-connect">4-2. What the Three Models Do and Do Not Connect</h2>
@@ -1873,7 +1897,7 @@ window.Quarto = {
 </ul>
 <p><strong>Data Limitations (Temporal &amp; Causal Scope):</strong></p>
 <ul>
-<li><p><strong>Lack of Event Timestamps:</strong> The dataset records post-order summary counts without timestamps, making it <strong>impossible to distinguish</strong> whether <code>Customer_care_calls</code> occurred <em>before</em> delivery (pre-shipment inquiries) or <em>after</em> a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (<code>OR = 0.8919</code>) and Stage 3 (<code>IRR = 0.969</code>).</p></li>
+<li><p><strong>Lack of Event Timestamps:</strong> The dataset records post-order summary counts without timestamps, making it <strong>impossible to distinguish</strong> whether <code>Customer_care_calls</code> occurred <em>before</em> delivery (pre-shipment inquiries) or <em>after</em> a delay (post-delay complaints).</p></li>
 <li><p><strong>Association vs.&nbsp;Causality:</strong> Because this is <strong>cross-sectional order data</strong> rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect <strong>statistical associations</strong> rather than strict temporal causality.</p></li>
 </ul>
 </section>
@@ -1884,7 +1908,7 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="key-findings-how-promotions-trigger-a-chain-reaction">5-1. Key Findings: How Promotions Trigger a Chain Reaction</h2>
 <p>Our three-stage analysis reveals a clear domino effect across the supply chain:</p>
 <ul>
-<li><p><strong>Stage 1 — Where Discounts Go (<code>Linear Regression</code>, <code>LinR2</code>)</strong>:</p>
+<li><p><strong>Stage 1 — Where Discounts Go (<code>Linear Regression</code>,</strong> <code>LinR_step</code><strong>)</strong>:</p>
 <ul>
 <li><p>Backward selection (<code>LinR_step</code>) improves model fit over the 5-variable model (<code>Adj. R²</code> rises from <code>0.1633</code> to <code>0.2412</code>, <code>RSE = 0.9335</code>) with no multicollinearity (<code>VIF</code> <code>1.067–1.228</code>).</p></li>
 <li><p><strong>Lighter, lower-cost items</strong> and <strong>newer buyers</strong> receive larger discounts: <code>Weight_in_gms</code> (<code>-0.000233</code>), <code>Cost_of_the_Product</code> (<code>-0.002042</code>), <code>Prior_purchases</code> (<code>-0.059055</code>), and <code>Customer_care_calls</code> (<code>-0.139768</code>) all show negative effects.</p></li>

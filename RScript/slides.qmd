@@ -768,7 +768,7 @@ Our three-stage analysis reveals how promotions **are linked to** a chain reacti
   - **Target Profile**: Lighter items, lower-cost products, and newer buyers receive steeper discounts.
 
   - **Key Associations**: High-importance products (`+11.9%`) and delayed orders (`+68.8%`) **show strong positive associations** with heavy discounting.
-- **Stage 2 — Warehouse Bottlenecks (`LogR3a`, AUC** $= 0.734$)
+- **Stage 2 — Warehouse Bottlenecks (`LogR3a`, AUC** $= 0.731$)
   - **The Bottleneck**: **Lightweight + High-Discount** orders **carry severe delay risk** (`+19.8%` delay odds per `+1%` discount at **1kg** vs. only `+6.3%` at **5kg**).
 
   - **Potential Cause**: Shipping mode (`Flight`, `Road`, `Ship`) has no significant impact, **suggesting that** delays happen during **warehouse picking & packing**, not transit.
@@ -780,7 +780,7 @@ Our three-stage analysis reveals how promotions **are linked to** a chain reacti
 ## 5-2. Actionable Recommendations
 
 | Department | Action Plan | Expected Impact (Model-Based) |
-|:---|:---|:---|
+|:-----------------------|:-----------------------|:-----------------------|
 | **Marketing & Pricing** | **Cap auto-discounts at 5%** for lightweight items ($\le$ 1kg); focus deep discounts on **new customer acquisition**. | **Mitigates high-risk orders** (`+19.8%` delay odds per `+1%` discount at 1kg) while preserving full-price revenue from repeat buyers. |
 | **Warehouse Operations** | Deploy **`LogR3a` at checkout** with a **0.4 risk threshold** to route flagged orders into a **Priority Packing Lane**. | Based on **89.03% test sensitivity**, flags most high-risk orders early without paying extra for faster shipping modes. |
 | **Customer Support** | Trigger **proactive SMS/email tracking** for high-cost & repeat-buyer orders; align staffing with high-value order volume. | **Aims to ease inquiry spikes** associated with high-cost items (`+14.82%` per `+$100`) and optimize agent scheduling. |

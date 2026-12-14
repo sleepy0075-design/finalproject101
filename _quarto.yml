@@ -18,6 +18,8 @@ website:
         text: Finalproject
       - text: Code
         menu:
+          - href: RScript/00_data_prep.html
+            text: "0. Data Preparation"
           - href: RScript/01_linear_regression.html
             text: "1. Linear Regression"
           - href: RScript/02_logistic_regression.html

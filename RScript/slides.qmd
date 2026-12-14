@@ -703,6 +703,10 @@ Multiplicative effect with Wald 95% CI:
 #| echo: false
 ratio_ci <- function(m, var, unit) {
   b <- coef(m)
+if (var == "DelayedDelayed" && !"DelayedDelayed" %in% names(b)) {
+    matched <- grep("Reached\\.on\\.Time|Delayed", names(b), value = TRUE)
+    if (length(matched) > 0) var <- matched[1]
+  }
   if (!var %in% names(b)) return("not in model")
   ci <- confint.default(m)[var, ]
   sprintf("%.3f [%.3f, %.3f]", exp(b[var] * unit), exp(ci[1] * unit), exp(ci[2] * unit))

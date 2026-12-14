@@ -54,18 +54,30 @@ source("03_poisson_regression.R", local = env3)
 # • 如果希望在整個第一部分的多個文字段落與行內程式碼（`r var`）中都能直接打變數名稱，可以在第一部分開頭 attach(env1)，並在第一部分最末尾立刻 detach(env1)：
 
 ```
+# 0. Introduction
+
+## 0-1. The Project Topic and Why It Is Important
+
+- **Topic**: **The Hidden Cost of Promotions** — How e-commerce discount strategies **are linked to** a chain reaction across logistics delays and customer service workloads.
+- **Why It Matters**:
+  - Heavy discounts boost sales, but unplanned promotions can **slow down warehouse operations and increase delivery delays**.
+  - Delivery delays hurt customer satisfaction, while **different order types** also affect customer support workloads.
+  - Diagnosing these end-to-end **associations** enables data-driven promotion targeting, proactive delay alerts, and optimal staffing.
 
 # 2.Logistic Regression
 
 ## 2-1. Question
 
-Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`)?
+Which factors drive order delivery delays (`Reached.on.Time_Y.N`: `1 = Delayed`, `0 = On Time`) ?
 
 ## 2-2. Candidate Models & Multicollinearity Check
 
 - **LogR1**: Full model (10 variables)
+
 - **LogR2**: Reduced model (6 variables; dropped `Warehouse_block`, `Mode_of_Shipment`, `Customer_rating`, `Gender` with $p > 0.05$)
+
 - **LogR3a**: `LogR2` + `Discount_offered:Weight_in_gms` ($p = 3.77 \times 10^{-12}$ \*\*\*)
+
 - **LogR3b**: `LogR2` + `Discount_offered * Mode_of_Shipment` ($p > 0.52$, ns)
 
 **Candidate Models Regression Comparison (`Estimate` & `p-value`)**:
@@ -85,6 +97,8 @@ LogR3b <- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)
 kable(env2[["comp_tbl"]], col.names = c("Variable", "LogR1 (Full)", "LogR2 (Reduced)", "LogR3a (Disc × Wt)", "LogR3b (Disc × Mode)"))
 ```
 
+<br>
+
 **Multicollinearity Check (VIF)**: All $\text{GVIF}^{1/(2\cdot Df)}$ in baseline `LogR2` are **1.006 – 1.189** ($< 2.24$), confirming no multicollinearity.
 
 ```{r}
@@ -99,9 +113,10 @@ vif(LogR2)
 kable(env2[["vif_tbl"]], col.names = c("Variable", "GVIF", "Df", "GVIF^(1/(2*Df))"), align = c("l", "r", "c", "r"))
 ```
 
-## 2-3. Model Selection (Train CV) & Final Validation (Test Set)
+## 2-3. Model Selection & Final Validation
 
-- **Step 1 — Training Selection (**$n = 7,699$): **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)**.
+- **Step 1 — Training Selection (**$n = 7,699$): **`LogR3a` wins** with the lowest **Train AIC (`8444.4`)** and **10-Fold CV Error (`36.19%`)** at threshold `0.5`.
+
 - **Step 2 — Test Validation (**$n = 3,300$): Confirmed on unseen test data with the lowest **Test Error (`34.45%`)** at threshold `0.5`.
 
 **Step 1: Training Set Selection Table (`Train AIC` & `10-Fold CV`)**
@@ -122,6 +137,8 @@ cv_05 <- cv.glm(train_data, model, cost = cost_05, K = 10)$delta[1] cv_04 <- cv.
 #| echo: false
 kable(env2[["train_comparison"]])
 ```
+
+<br>
 
 **Step 2: Independent Test Set Validation Table**
 
@@ -186,9 +203,11 @@ exp(coef(LogR3a)["Cost_of_the_Product"] * 100)       # +$100 product cost
 kable(env2[["cond_tbl"]], col.names = c("Business Unit Scenario", "Odds Ratio", "Impact on Delay Odds"), align = c("l", "r", "l"))
 ```
 
+<br>
+
 - **Interaction (`Discount × Weight`)**: Significantly negative interaction ($p = 3.77 \times 10^{-12}$), while `Weight_in_gms` alone becomes insignificant ($p = 0.1680$). **Lightweight + high-discount** orders drive delays.
 - **Conditional Discount (+1%)**: Delay odds surge **+19.8%** for **1kg** items (**36.9x** at 20% discount) vs. only **+6.3%** for **5kg** items.
-- **Other Factors**: High importance increases delay odds (**+24.5%**); customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce risk.
+- **Other Factors**: High importance (**+24.5%**) and discount_offered (+**23.4%**) increases delay odds; customer care calls ($\text{OR} = 0.8919$), repeat purchases ($\text{OR} = 0.9353$), and higher product cost ($\text{OR} = 0.8467$ per +\$100) reduce delay risk.
 
 ## 2-5. Interaction Visualization (`LogR3a`)
 
@@ -282,79 +301,36 @@ print(env2[["logR_p1"]])
 print(env2[["logR_p3"]])
 ```
 
-# 4. Result
-
-## 4-1. Cross-Model Effect Sizes (Multiplicative Scale with 95% CI)
-
-All effects are exponentiated (`exp(β × unit)`) for direct comparison: **Discount Ratio** (`LinR2`), **Delay Odds Ratio** (`LogR2`), and **Call Rate Ratio** (`PR1`).
-
-```{r}
-#| echo: false
-ratio_ci <- function(m, var, unit) {
-  b <- coef(m)
-  if (!var %in% names(b)) return("—")
-  ci <- confint.default(m)[var, ]
-  sprintf("%.3f [%.3f, %.3f]", exp(b[var] * unit), exp(ci[1] * unit), exp(ci[2] * unit))
-}
-
-tribble(
-  ~Variable,                ~Unit,             ~unit,
-  "Weight_in_gms",          "per +1,000 g",     1000,
-  "Cost_of_the_Product",    "per +$100",         100,
-  "Prior_purchases",        "per +1 purchase",     1,
-  "Discount_offered",       "per +1% discount",    1,
-  "Customer_care_calls",    "per +1 call",         1,
-  "Product_importancehigh", "high vs. low",        1
-) %>%
-  mutate(
-    `Linear (Discount Ratio)` = map2_chr(Variable, unit, ~ ratio_ci(env1$LinR2, .x, .y)),
-    `Logistic (Delay OR)`     = map2_chr(Variable, unit, ~ ratio_ci(env2$LogR2, .x, .y)),
-    `Poisson (Call IRR)`      = map2_chr(Variable, unit, ~ ratio_ci(env3$PR1, .x, .y)),
-    `Linear (Discount Ratio)` = if_else(Variable == "Discount_offered", "Outcome", `Linear (Discount Ratio)`),
-    `Poisson (Call IRR)`      = if_else(Variable == "Customer_care_calls", "Outcome", `Poisson (Call IRR)`)
-  ) %>%
-  dplyr::select(-unit) %>%
-  knitr::kable(align = c("l", "l", "c", "c", "c"))
-```
-
-- **Opposite Drivers Across Stages**: Heavy weight and high product cost receive **smaller discounts** (Stage 1) and show **lower delay odds** (Stage 2), yet generate **higher customer support call rates** (Stage 3).
-
-## 4-2. Modeling Scope & Structural Boundaries
-
-- **Independent Estimation**: All three models are trained **separately** on the same 70/30 split; downstream models use observed variables rather than predicted outputs from earlier stages.
-- **Variable Roles Across Stages**:
-  - `Discount_offered`: Outcome in Stage 1 $\rightarrow$ Predictor in Stages 2 & 3.
-  - `Customer_care_calls`: Predictor in Stage 2 $\rightarrow$ Outcome in Stage 3.
-  - `Reached.on.Time_Y.N`: Outcome in Stage 2 only (not included as a predictor in `PR1`–`PR3`).
+<!-- - —which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (`OR = 0.8919`) and Stage 3 (`IRR = 0.969`).  -->
 
 # 5. Conclusion
 
-## **5-1. Key Findings: How Promotions Trigger a Chain Reaction**
+## 5-1. Key Findings: The Domino Effect of Promotions
 
-Our three-stage analysis reveals a clear domino effect across the supply chain:
+Our three-stage analysis reveals how promotions **are linked to** a chain reaction across the supply chain:
 
-1.  **Stage 1 — Where Discounts Go (`Linear Regression`, `LinR2`)**:
+- **Stage 1 — Where Discounts Go (`LinR_step`, Adj. $R^2 = 0.2412$)**
+  - **Target Profile**: Lighter items, lower-cost products, and newer buyers receive steeper discounts.  
+  
+  - **Key Associations**: High-importance products (`+11.9%`) and delayed orders (`+68.8%`) **show strong positive associations** with heavy discounting.
 
-    - The platform mainly gives big discounts to **lightweight**, **low-cost** items, and **new customers**.
+- **Stage 2 — Warehouse Bottlenecks (`LogR3a`, AUC $= 0.734$)**
+  - **The Bottleneck**: **Lightweight + High-Discount** orders **carry severe delay risk** (`+19.8%` delay odds per `+1%` discount at **1kg** vs. only `+6.3%` at **5kg**).  
+  
+  - **Potential Cause**: Shipping mode (`Flight`, `Road`, `Ship`) has no significant impact, **suggesting that** delays happen during **warehouse picking & packing**, not transit.
 
-2.  **Stage 2 — Warehouse Bottlenecks (`Logistic Regression`, `LogR3a`)**:
+- **Stage 3 — Customer Service Pressure (`PR2`, Test RMSE $= 1.0094$)**
+  - **Call Drivers**: High-priced items (**+14.82%** calls per `+$100`) and repeat buyers (**+1.6%** per prior purchase) are associated with more calls.    
+  
+  - **Surprising Insight**: Delayed orders show slightly *fewer* calls (**−3.1%**) — proactive **pre-shipment inquiries** may help prevent delays, since the dataset lacks timestamps to isolate post-delay complaints.
 
-    - Giving **steep discounts on light items** causes major warehouse delays: every 1% extra discount raises delay odds by **19.8%** for **1kg** items, compared to only **6.3%** for **5kg** items.
 
-    - Shipping methods (`Flight`, `Road`, `Ship`) don't make a difference, meaning the delay happens during **warehouse picking and packing**, not during delivery.
 
-3.  **Stage 3 — Customer Service Pressure (`Poisson Regression`, `PR2`)**
+## 5-2. Actionable Recommendations
 
-    :
-
-    - Support calls (`Customer_care_calls`) spike mostly for **expensive items**, **new buyers**, and **heavy packages**. On the bright side, **proactive customer support actually helps lower delay risks**.
-
-## **5-2. Practical Next Steps** 
-
-- **What We Should Do**:
-
-  1.  **Sync Sales with Warehouse Prep**: Limit or spread out big discounts (≥10%) on light items (`< 2,000g`), or set up extra packing lines before big sales events.
-
-  2.  **Send Early Delay Warnings (`Threshold = 0.4`)**: Lower our warning threshold from `0.5` to `0.4` to catch **89.03%** of late orders (+511 orders). Sending a quick heads-up costs very little and prevents angry calls.
-
-  3.  **Focus Support on VIPs & New Buyers**: Reach out proactively to high-spending and first-time customers so they don't flood our support lines.
+| Department | Action Plan | Expected Impact (Model-Based) |
+| :--- | :--- | :--- |
+| **Marketing & Pricing** | **Cap auto-discounts at 5%** for lightweight items ($\le$ 1kg); focus deep discounts on **new customer acquisition**. | **Mitigates high-risk orders** (`+19.8%` delay odds per `+1%` discount at 1kg) while preserving full-price revenue from repeat buyers. |
+| **Warehouse Operations** | Deploy **`LogR3a` at checkout** with a **0.4 risk threshold** to route flagged orders into a **Priority Packing Lane**. | Based on **89.03% test sensitivity**, flags most high-risk orders early without paying extra for faster shipping modes. |
+| **Customer Support** | Trigger **proactive SMS/email tracking** for high-cost & repeat-buyer orders; align staffing with high-value order volume. | **Aims to ease inquiry spikes** associated with high-cost items (`+14.82%` per `+$100`) and optimize agent scheduling. |
+| **Data Infrastructure** | Log **event-level timestamps** (packing, carrier handoff, and support calls) alongside **call reason tags**. | Separates pre-shipment inquiries from post-delay complaints, enabling **true causal tracking** for future interventions. |

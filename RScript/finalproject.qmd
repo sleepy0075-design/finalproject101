@@ -714,14 +714,13 @@ tribble(
 
 - `Reached.on.Time_Y.N`: outcome in Stage 2; predictor (coded as `Delayed`) in Stage 3 models `PR1`–`PR3`.
 
-- `Delayed` in `PR1`–`PR3` is each order's observed delivery status, not the predicted delay probability from Stage 2.  
+- `Delayed` in `PR1`–`PR3` is each order's observed delivery status, not the predicted delay probability from Stage 2.
 
 **Data Limitations (Temporal & Causal Scope):**
 
-- **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (`OR = 0.8919`) and Stage 3 (`IRR = 0.969`).  
+- **Lack of Event Timestamps:** The dataset records post-order summary counts without timestamps, making it **impossible to distinguish** whether `Customer_care_calls` occurred *before* delivery (pre-shipment inquiries) or *after* a delay (post-delay complaints).
 
 - **Association vs. Causality:** Because this is **cross-sectional order data** rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect **statistical associations** rather than strict temporal causality.
-
 
 # 5. Conclusion
 
@@ -729,34 +728,31 @@ tribble(
 
 Our three-stage analysis reveals a clear domino effect across the supply chain:
 
-- **Stage 1 — Where Discounts Go (`Linear Regression`, `LinR2`)**:
+- **Stage 1 — Where Discounts Go (`Linear Regression`,** `LinR_step`**)**:
 
   - Backward selection (`LinR_step`) improves model fit over the 5-variable model (`Adj. R²` rises from `0.1633` to `0.2412`, `RSE = 0.9335`) with no multicollinearity (`VIF` `1.067–1.228`).
-  
+
   - **Lighter, lower-cost items** and **newer buyers** receive larger discounts: `Weight_in_gms` (`-0.000233`), `Cost_of_the_Product` (`-0.002042`), `Prior_purchases` (`-0.059055`), and `Customer_care_calls` (`-0.139768`) all show negative effects.
-  
+
   - High-importance products (`+0.112084`, `p = 0.00497`) and delayed orders (`Reached.on.Time_Y.N = 1`, `+0.523814`, `p < 2e-16`) are associated with significantly steeper discounts.
 
 - **Stage 2 — Warehouse Bottlenecks (`Logistic Regression`, `LogR3a`)**:
 
   - Offering **steep discounts on light items** is strongly associated with higher delay risk: every 1% extra discount raises delay odds by **19.8%** for **1kg** items, compared to only **6.3%** for **5kg** items.
 
-  - **Protective factors associated with lower delay risk**: higher product cost (`OR = 0.8467` per +$100), repeat purchases (`OR = 0.9353` per prior purchase), and higher customer care call frequency (`OR = 0.8919` per call) are all significantly linked to lower odds of delivery delays.
+  - **Protective factors associated with lower delay risk**: higher product cost (`OR = 0.8467` per +\$100), repeat purchases (`OR = 0.9353` per prior purchase), and higher customer care call frequency (`OR = 0.8919` per call) are all significantly linked to lower odds of delivery delays.
 
   - Shipping methods (`Flight`, `Road`, `Ship`) show no significant effect on delay rates, **suggesting that** bottlenecks likely stem from **internal warehouse picking and packing** rather than transit mode selection.
 
 - **Stage 3 — Customer Service Pressure (`Poisson Regression`, `PR2`)**:
 
-  - **Costlier orders** and **repeat customers** are associated with more calls：  
-      - every +$100 in product cost → **+14.82%**
-      - every extra prior purchase → **+1.6%** (IRR 1.016)
-
-  - **Heavier** and **more heavily discounted orders** are associated with fewer calls：  
-      - every +1,000 g → **−4.9%**
-      - every +1% discount → **−0.3%**.
-
+  - **Costlier orders** and **repeat customers** are associated with more calls：
+    - every +\$100 in product cost → **+14.82%**
+    - every extra prior purchase → **+1.6%** (IRR 1.016)
+  - **Heavier** and **more heavily discounted orders** are associated with fewer calls：
+    - every +1,000 g → **−4.9%**
+    - every +1% discount → **−0.3%**.
   - Delayed orders have slightly fewer expected calls than on-time orders (**−3.1%**; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134).
-
 
 ## 5-2. Practical Next Steps
 
@@ -765,6 +761,6 @@ Our three-stage analysis reveals a clear domino effect across the supply chain:
 
   - **Warehouse Operations (Fast-Track Lane at `0.4`):** Integrate `LogR3a` into the warehouse management system at checkout; route any order with predicted delay risk $\ge 0.4$ (capturing **89.03%** of delays) to a **Priority Packing Lane** before daily pickup—there is no need to alter shipping carriers (`Flight`, `Road`, `Ship`), as shipping methods show no significant impact on delay rates.
 
-  - **Customer Support (Auto-Alerts & Extra Staff):** Flag high-cost orders (**+14.82%** expected calls per **+$100**) and repeat buyers (**+1.6%** per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.
+  - **Customer Support (Auto-Alerts & Extra Staff):** Flag high-cost orders (**+14.82%** expected calls per **+\$100**) and repeat buyers (**+1.6%** per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.
 
   - **Data Infrastructure (Future Data Collection):** Upgrade order logging systems to capture **event-level timestamps** (e.g., exact time of warehouse packing, carrier handoff, and customer care calls) alongside call reason tags; this will separate pre-shipment inquiries from post-delay complaints and enable true causal evaluation of future interventions.

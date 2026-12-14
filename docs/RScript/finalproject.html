@@ -1873,7 +1873,7 @@ window.Quarto = {
 </ul>
 <p><strong>Data Limitations (Temporal &amp; Causal Scope):</strong></p>
 <ul>
-<li><p><strong>Lack of Event Timestamps:</strong> The dataset records post-order summary counts without timestamps, making it <strong>impossible to distinguish</strong> whether <code>Customer_care_calls</code> occurred <em>before</em> delivery (pre-shipment inquiries) or <em>after</em> a delay (post-delay complaints).</p></li>
+<li><p><strong>Lack of Event Timestamps:</strong> The dataset records post-order summary counts without timestamps, making it <strong>impossible to distinguish</strong> whether <code>Customer_care_calls</code> occurred <em>before</em> delivery (pre-shipment inquiries) or <em>after</em> a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (<code>OR = 0.8919</code>) and Stage 3 (<code>IRR = 0.969</code>).</p></li>
 <li><p><strong>Association vs.&nbsp;Causality:</strong> Because this is <strong>cross-sectional order data</strong> rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect <strong>statistical associations</strong> rather than strict temporal causality.</p></li>
 </ul>
 </section>

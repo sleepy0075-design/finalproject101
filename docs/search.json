@@ -144,7 +144,7 @@
     "href": "RScript/slides.html#what-the-three-models-do-and-do-not-connect",
     "title": "Final Project",
     "section": "4-2. What the Three Models Do and Do Not Connect",
-    "text": "4-2. What the Three Models Do and Do Not Connect\n\nDiscount_offered: outcome in Stage 1, predictor in Stages 2 and 3.\nCustomer_care_calls: predictor in Stage 2, outcome in Stage 3.\nReached.on.Time_Y.N: outcome in Stage 2; predictor (coded as Delayed) in Stage 3 models PR1–PR3.\nDelayed in PR1–PR3 is each order’s observed delivery status, not the predicted delay probability from Stage 2.\n\nData Limitations (Temporal & Causal Scope):\n\nLack of Event Timestamps: The dataset records post-order summary counts without timestamps, making it impossible to distinguish whether Customer_care_calls occurred before delivery (pre-shipment inquiries) or after a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (OR = 0.8919) and Stage 3 (IRR = 0.969).\nAssociation vs. Causality: Because this is cross-sectional order data rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect statistical associations rather than strict temporal causality.\n\nData Limitations (Temporal & Causal Scope):\n\nLack of Event Timestamps: The dataset records post-order summary counts without timestamps, making it impossible to distinguish whether Customer_care_calls occurred before delivery (pre-shipment inquiries) or after a delay (post-delay complaints).\nAssociation vs. Causality: Because this is cross-sectional order data rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect statistical associations rather than strict temporal causality."
+    "text": "4-2. What the Three Models Do and Do Not Connect\n\nDiscount_offered: outcome in Stage 1, predictor in Stages 2 and 3.\nCustomer_care_calls: predictor in Stage 1 and 2, outcome in Stage 3.\nReached.on.Time_Y.N: outcome in Stage 2; predictor (coded as Delayed) in Stage 1 and 3 models PR1–PR3.\nDelayed in PR1–PR3 is each order’s observed delivery status, not the predicted delay probability from Stage 2.\n\nData Limitations (Temporal & Causal Scope):\n\nLack of Event Timestamps: The dataset records post-order summary counts without timestamps, making it impossible to distinguish whether Customer_care_calls occurred before delivery (pre-shipment inquiries) or after a delay (post-delay complaints)—which explains why calls and delays exhibit a counterintuitive negative association across both Stage 2 (OR = 0.8919) and Stage 3 (IRR = 0.969).\nAssociation vs. Causality: Because this is cross-sectional order data rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect statistical associations rather than strict temporal causality."
   },
   {
     "objectID": "RScript/slides.html#key-findings-the-domino-effect-of-promotions",
@@ -159,5 +159,208 @@
     "title": "Final Project",
     "section": "5-2. Actionable Recommendations",
     "text": "5-2. Actionable Recommendations\n\n\n\n\n\n\n\n\nDepartment\nAction Plan\nExpected Impact (Model-Based)\n\n\n\n\nMarketing & Pricing\nCap auto-discounts at 5% for lightweight items (\\(\\le\\) 1kg); focus deep discounts on new customer acquisition.\nMitigates high-risk orders (+19.8% delay odds per +1% discount at 1kg) while preserving full-price revenue from repeat buyers.\n\n\nWarehouse Operations\nDeploy LogR3a at checkout with a 0.4 risk threshold to route flagged orders into a Priority Packing Lane.\nBased on 89.03% test sensitivity, flags most high-risk orders early without paying extra for faster shipping modes.\n\n\nCustomer Support\nTrigger proactive SMS/email tracking for high-cost & repeat-buyer orders; align staffing with high-value order volume.\nAims to ease inquiry spikes associated with high-cost items (+14.82% per +$100) and optimize agent scheduling.\n\n\nData Infrastructure\nLog event-level timestamps (packing, carrier handoff, and support calls) alongside call reason tags.\nSeparates pre-shipment inquiries from post-delay complaints, enabling true causal tracking for future interventions."
+  },
+  {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "Major: International Business\nCountry: Viet Nam\nHobbies: Eating, Slepping, Music\nExperience: Very very basically level in programing like R, Python. But I’ll try my best.\nIG\n\n\n\nPhoto"
+  },
+  {
+    "objectID": "about.html#阮垂玲annie",
+    "href": "about.html#阮垂玲annie",
+    "title": "About",
+    "section": "",
+    "text": "Major: International Business\nCountry: Viet Nam\nHobbies: Eating, Slepping, Music\nExperience: Very very basically level in programing like R, Python. But I’ll try my best.\nIG\n\n\n\nPhoto"
+  },
+  {
+    "objectID": "about.html#蔡孟君claire",
+    "href": "about.html#蔡孟君claire",
+    "title": "About",
+    "section": "蔡孟君（Claire）",
+    "text": "蔡孟君（Claire）\n\nMajor: International Business\ncountry: Taiwan\nhobbies: reading, sleeping, singing, listening to songs.\nExperience: I took two R courses and one Python Course before.\nIG\n\n\n\nPhoto"
+  },
+  {
+    "objectID": "about.html#黃宛琪winnie",
+    "href": "about.html#黃宛琪winnie",
+    "title": "About",
+    "section": "黃宛琪（Winnie）",
+    "text": "黃宛琪（Winnie）\n\nMajor: Risk Management and Insurance\ncountry: Taiwan\nhobbies: painting\nIG\n\n\n\nphoto"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "finalproject101",
+    "section": "",
+    "text": "Group 4: Annie (阮垂玲), Claire (蔡孟君), Winnie (黃宛琪)\n↓↓↓Visit our website.↓↓↓"
+  },
+  {
+    "objectID": "RScript/finalproject.html",
+    "href": "RScript/finalproject.html",
+    "title": "Final Project",
+    "section": "",
+    "text": "🖥️ 開啟簡報模式 (Revealjs Slide)"
+  },
+  {
+    "objectID": "RScript/finalproject.html#the-project-topic-and-why-it-is-important",
+    "href": "RScript/finalproject.html#the-project-topic-and-why-it-is-important",
+    "title": "Final Project",
+    "section": "0-1. The Project Topic and Why It Is Important",
+    "text": "0-1. The Project Topic and Why It Is Important\n\nTopic: The Hidden Cost of Promotions — How e-commerce discount strategies are linked to a chain reaction across logistics delays and customer service workloads.\nWhy It Matters:\n\nHeavy discounts boost sales, but unplanned promotions can slow down warehouse operations and increase delivery delays.\nDelivery delays hurt customer satisfaction, while different order types also affect customer support workloads.\nDiagnosing these end-to-end associations enables data-driven promotion targeting, proactive delay alerts, and optimal staffing."
+  },
+  {
+    "objectID": "RScript/finalproject.html#data-and-methods",
+    "href": "RScript/finalproject.html#data-and-methods",
+    "title": "Final Project",
+    "section": "0-2. Data and Methods",
+    "text": "0-2. Data and Methods\n\nDataset: Kaggle E-Commerce Shipping Data (10,999 orders, 11 variables after removing ID), split into 70% Train (7,699) and 30% Test (3,300).\n\n\n# Data Preprocessing & Train/Test Split (00_data_prep.R)\nraw_data &lt;- read.csv(\"Train.csv\", stringsAsFactors = FALSE)\nraw_data$ID &lt;- NULL\n\n# Standardize factors and set the reference level\nraw_data$Warehouse_block &lt;- factor(raw_data$Warehouse_block)\nraw_data$Mode_of_Shipment &lt;- factor(raw_data$Mode_of_Shipment)\nraw_data$Gender &lt;- factor(raw_data$Gender)\nraw_data$Product_importance &lt;- factor(raw_data$Product_importance, levels = c(\"low\", \"medium\", \"high\"))\nraw_data$Reached.on.Time_Y.N &lt;- as.integer(raw_data$Reached.on.Time_Y.N)\n\n# Reproducible 70% Train / 30% Test Split\nset.seed(2026)\nn &lt;- nrow(raw_data)\ntrain_idx &lt;- sample(1:n, size = floor(0.7 * n)) \ntrain_data &lt;- raw_data[train_idx, ]\ntest_data  &lt;- raw_data[-train_idx, ]\n\n\n\nData Preview (Variables, First 3 & Last 3 Rows of train_data):\n\n\n\nVariables (11): Warehouse_block, Mode_of_Shipment, Customer_care_calls, Customer_rating, Cost_of_the_Product, Prior_purchases, Product_importance, Gender, Discount_offered, Weight_in_gms, Reached.on.Time_Y.N \n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarehouse_block\nMode_of_Shipment\nCustomer_care_calls\nCustomer_rating\nCost_of_the_Product\nPrior_purchases\nProduct_importance\nGender\nDiscount_offered\nWeight_in_gms\nReached.on.Time_Y.N\n\n\n\n\n3705\nA\nFlight\n5\n2\n184\n4\nlow\nM\n6\n4155\n1\n\n\n9185\nC\nFlight\n4\n3\n219\n5\nlow\nF\n8\n1702\n1\n\n\n2342\nF\nFlight\n3\n5\n186\n2\nlow\nF\n39\n2197\n1\n\n\n9729\nA\nFlight\n4\n2\n257\n3\nmedium\nM\n8\n5772\n0\n\n\n10208\nF\nShip\n5\n1\n259\n6\nlow\nF\n2\n1876\n0\n\n\n6020\nF\nRoad\n6\n5\n282\n4\nmedium\nM\n3\n1385\n0\n\n\n\n\n\n\n\nThree-Stage Analytical Framework:\n\nLinear Regression: Predict log(Discount_offered) to uncover which product attributes receive heavy discounts.\nLogistic Regression: Predict delivery delay risk (Reached.on.Time_Y.N: 1 = Delayed) and optimize alert thresholds.\nPoisson Regression: Predict Customer_care_calls to quantify downstream customer service costs."
+  },
+  {
+    "objectID": "RScript/finalproject.html#question",
+    "href": "RScript/finalproject.html#question",
+    "title": "Final Project",
+    "section": "1-1. Question",
+    "text": "1-1. Question\nWhich product, customer, and order attributes determine the discount amount (Discount_offered)?"
+  },
+  {
+    "objectID": "RScript/finalproject.html#log-transformation-candidate-models",
+    "href": "RScript/finalproject.html#log-transformation-candidate-models",
+    "title": "Final Project",
+    "section": "1-2. Log Transformation & Candidate Models",
+    "text": "1-2. Log Transformation & Candidate Models\n\nRight-Skewed Target: Discount_offered is heavily right-skewed (median = 7%, mean = 13.13%, max = 65%), so we apply log(Discount_offered) to stabilize variance and interpret multiplicative effects.\nCandidate Models: - LinR_all: Full model with all predictors except Discount_offered and ID (omitted-variable check)\nLinR1: Baseline 5-variable product/customer model (Weight_in_gms, Cost_of_the_Product, Prior_purchases, Customer_rating, Product_importance)\nLinR2: Reduced 4-variable model after dropping insignificant Customer_rating (\\(p = 0.783\\))\nLinR_step: Backward stepwise selection from LinR_all (retains Customer_care_calls, Cost_of_the_Product, Prior_purchases, Product_importance, Weight_in_gms, Reached.on.Time_Y.N)\n\nCandidate Linear & Stepwise Models:\n\nLinR_all  &lt;- lm(log(Discount_offered) ~ ., data = train_data)\nLinR1     &lt;- lm(log(Discount_offered) ~ Weight_in_gms + Cost_of_the_Product +\n                  Prior_purchases + Customer_rating + Product_importance, data = train_data)\nLinR2     &lt;- update(LinR1, . ~ . - Customer_rating)\nLinR_step &lt;- step(LinR_all, direction = \"backward\", trace = FALSE)"
+  },
+  {
+    "objectID": "RScript/finalproject.html#model-selection-multicollinearity-check",
+    "href": "RScript/finalproject.html#model-selection-multicollinearity-check",
+    "title": "Final Project",
+    "section": "1-3. Model Selection & Multicollinearity Check",
+    "text": "1-3. Model Selection & Multicollinearity Check\n\nBackward Selection Winner (LinR_step): Achieves the highest Adjusted \\(R^2\\) (0.2412), lowest RSE (0.9335), and highest \\(F\\)-statistic (350.5, \\(p &lt; 2.2 \\times 10^{-16}\\)), outperforming the 5-variable baseline LinR1 (Adjusted R² = 0.1633).\nMulticollinearity Check (VIF): All VIF values in the selected model range between 1.067 and 1.228 (\\(&lt; 5\\)), confirming no multicollinearity.\n\nCandidate Models Comparison (Adj. R², RSE & F-statistic):\n\n\n\n\n\nModel\nAdj_R2\nRSE\nF_stat\n\n\n\n\n0. 全部變數除應變數 (LinR_all)\n0.2406\n0.9339\n163.6\n\n\n1. 原 5 變數模型 (LinR1)\n0.1633\n0.9803\n251.4\n\n\n2. 剔除 Customer_rating (LinR2)\n0.1634\n0.9802\n301.7\n\n\n3. 全變數反向逐步篩選 (LinR_step)\n0.2412\n0.9335\n350.5\n\n\n\n\n\n\nMulticollinearity Check (VIF):\n\n\n\n\n\nVariable\nVIF\n\n\n\n\nCustomer_care_calls\n1.227\n\n\nCost_of_the_Product\n1.127\n\n\nPrior_purchases\n1.067\n\n\nProduct_importancemedium\n1.082\n\n\nProduct_importancehigh\n1.090\n\n\nWeight_in_gms\n1.228\n\n\nReached.on.Time_Y.N1\n1.114"
+  },
+  {
+    "objectID": "RScript/finalproject.html#interpretation-of-log-linear-coefficients-linr_step-linr2-logtextdiscount_offered-beta_0-beta_1-x_1-dots-beta_p-x_p-varepsilon",
+    "href": "RScript/finalproject.html#interpretation-of-log-linear-coefficients-linr_step-linr2-logtextdiscount_offered-beta_0-beta_1-x_1-dots-beta_p-x_p-varepsilon",
+    "title": "Final Project",
+    "section": "1-4. Interpretation of Log-Linear Coefficients (LinR_step & LinR2) \\[\\log(\\text{Discount\\_offered}) = \\beta_0 + \\beta_1 X_1 + \\dots + \\beta_p X_p + \\varepsilon\\]",
+    "text": "1-4. Interpretation of Log-Linear Coefficients (LinR_step & LinR2) \\[\\log(\\text{Discount\\_offered}) = \\beta_0 + \\beta_1 X_1 + \\dots + \\beta_p X_p + \\varepsilon\\]\n\nWeight & Product Cost (Negative): Lighter items (\\(\\hat{\\beta} = -0.000233\\), \\(p &lt; 2 \\times 10^{-16}\\)) and lower-cost products (\\(\\hat{\\beta} = -0.002042\\), \\(p &lt; 0.001\\)) receive steeper discounts — promotions target lightweight, low-cost traffic drivers.\nPrior Purchases (Negative): Repeat buyers receive smaller discounts (\\(\\hat{\\beta} = -0.059055\\), \\(p &lt; 0.001\\)), showing discounts are concentrated on newer or low-frequency customers rather than loyal repeat buyers.\nProduct Importance (Positive): High-importance products receive significantly larger discounts than low-importance items (\\(\\hat{\\beta} = +0.112084\\), \\(p = 0.00497\\); medium: \\(+0.038302\\), \\(p = 0.0866\\)).\nOperational Controls (LinR_step): Delayed status (Reached.on.Time_Y.N = 1, \\(\\hat{\\beta} = +0.523814\\), \\(p &lt; 2 \\times 10^{-16}\\)) correlates positively with steep discounts, while Customer_care_calls correlates negatively (\\(\\hat{\\beta} = -0.139768\\)).\n\nSelected Model Coefficients & Multiplicative Effects:\n\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nEstimate (β)\nStd. Error\nt value\np-value\nMult. Effect (e^β - 1)\n\n\n\n\n(Intercept)\n3.708645\n0.076216\n48.66\n&lt; 2e-16\n+3979.85%\n\n\nCustomer_care_calls\n-0.139768\n0.010331\n-13.53\n&lt; 2e-16\n-13.04%\n\n\nCost_of_the_Product\n-0.002042\n0.000235\n-8.67\n&lt; 2e-16\n-0.20%\n\n\nPrior_purchases\n-0.059055\n0.007260\n-8.13\n4.77e-16\n-5.73%\n\n\nProduct_importancemedium\n0.038302\n0.022351\n1.71\n0.0866\n+3.90%\n\n\nProduct_importancehigh\n0.112084\n0.039890\n2.81\n0.00497\n+11.86%\n\n\nWeight_in_gms\n-0.000233\n0.000007\n-32.19\n&lt; 2e-16\n-0.02%\n\n\nReached.on.Time_Y.N1\n0.523814\n0.022874\n22.90\n&lt; 2e-16\n+68.85%"
+  },
+  {
+    "objectID": "RScript/finalproject.html#regression-diagnostics-islr-ch.-3.3.3",
+    "href": "RScript/finalproject.html#regression-diagnostics-islr-ch.-3.3.3",
+    "title": "Final Project",
+    "section": "1-5. Regression Diagnostics (ISLR Ch. 3.3.3)",
+    "text": "1-5. Regression Diagnostics (ISLR Ch. 3.3.3)\n\nResiduals vs. Fitted: The LOESS curve stays close to zero with mild curvature and diagonal banding caused by discrete integer values of Discount_offered.\nOutliers & High Leverage: Only 12 observations exceed \\(|r_i| &gt; 3\\) (studentized residuals) out of 7,699 training orders (0.16%), and 454 exceed \\(2(p+1)/n = 0.00104\\) without distorting coefficient stability.\n\nDiagnostic Plots (Residuals vs. Fitted & Leverage vs. Studentized Residuals):\n\n`geom_smooth()` using formula = 'y ~ x'"
+  },
+  {
+    "objectID": "RScript/finalproject.html#question-1",
+    "href": "RScript/finalproject.html#question-1",
+    "title": "Final Project",
+    "section": "2-1. Question",
+    "text": "2-1. Question\nWhich factors drive order delivery delays (Reached.on.Time_Y.N: 1 = Delayed, 0 = On Time) ?"
+  },
+  {
+    "objectID": "RScript/finalproject.html#candidate-models-multicollinearity-check",
+    "href": "RScript/finalproject.html#candidate-models-multicollinearity-check",
+    "title": "Final Project",
+    "section": "2-2. Candidate Models & Multicollinearity Check",
+    "text": "2-2. Candidate Models & Multicollinearity Check\n\nLogR1: Full model (10 variables)\nLogR2: Reduced model (6 variables; dropped Warehouse_block, Mode_of_Shipment, Customer_rating, Gender with \\(p &gt; 0.05\\))\nLogR3a: LogR2 + Discount_offered:Weight_in_gms (\\(p = 3.77 \\times 10^{-12}\\) ***)\nLogR3b: LogR2 + Discount_offered * Mode_of_Shipment (\\(p &gt; 0.52\\), ns)\n\nCandidate Models Regression Comparison (Estimate & p-value):\n\nLogR1  &lt;- glm(Reached.on.Time_Y.N ~ ., data = train_data, family = binomial)\nLogR2  &lt;- update(LogR1, . ~ . - Warehouse_block - Mode_of_Shipment - Customer_rating - Gender)\nLogR3a &lt;- update(LogR2, . ~ . + Discount_offered:Weight_in_gms)\nLogR3b &lt;- update(LogR2, . ~ . + Discount_offered * Mode_of_Shipment)\n\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nLogR1 (Full)\nLogR2 (Reduced)\nLogR3a (Disc × Wt)\nLogR3b (Disc × Mode)\n\n\n\n\n(Intercept)\n1.3536 (p=&lt;0.001 ***)\n1.4322 (p=&lt;0.001 ***)\n0.6700 (p=0.005 **)\n1.3920 (p=&lt;0.001 ***)\n\n\nWarehouse_blockB\n0.1037 (p=0.250)\n—\n—\n—\n\n\nWarehouse_blockC\n0.0655 (p=0.467)\n—\n—\n—\n\n\nWarehouse_blockD\n0.0648 (p=0.467)\n—\n—\n—\n\n\nWarehouse_blockF\n0.0143 (p=0.855)\n—\n—\n—\n\n\nMode_of_ShipmentRoad\n0.0019 (p=0.983)\n—\n—\n0.0759 (p=0.609)\n\n\nMode_of_ShipmentShip\n-0.0045 (p=0.950)\n—\n—\n0.0420 (p=0.725)\n\n\nCustomer_care_calls\n-0.1199 (p=&lt;0.001 ***)\n-0.1202 (p=&lt;0.001 ***)\n-0.1144 (p=&lt;0.001 ***)\n-0.1206 (p=&lt;0.001 ***)\n\n\nCustomer_rating\n0.0127 (p=0.491)\n—\n—\n—\n\n\nCost_of_the_Product\n-0.0021 (p=&lt;0.001 ***)\n-0.0020 (p=&lt;0.001 ***)\n-0.0017 (p=0.005 **)\n-0.0020 (p=&lt;0.001 ***)\n\n\nPrior_purchases\n-0.0727 (p=&lt;0.001 ***)\n-0.0728 (p=&lt;0.001 ***)\n-0.0668 (p=&lt;0.001 ***)\n-0.0728 (p=&lt;0.001 ***)\n\n\nProduct_importancemedium\n0.0174 (p=0.749)\n0.0183 (p=0.736)\n0.0139 (p=0.799)\n0.0183 (p=0.737)\n\n\nProduct_importancehigh\n0.2453 (p=0.014 *)\n0.2469 (p=0.013 *)\n0.2188 (p=0.028 *)\n0.2480 (p=0.013 *)\n\n\nGenderM\n0.0119 (p=0.818)\n—\n—\n—\n\n\nDiscount_offered\n0.1112 (p=&lt;0.001 ***)\n0.1112 (p=&lt;0.001 ***)\n0.2105 (p=&lt;0.001 ***)\n0.1181 (p=&lt;0.001 ***)\n\n\nWeight_in_gms\n-2.33e-04 (p=&lt;0.001 ***)\n-2.32e-04 (p=&lt;0.001 ***)\n-4.50e-05 (p=0.168)\n-2.33e-04 (p=&lt;0.001 ***)\n\n\nDiscount_offered:Weight_in_gms\n—\n—\n-2.99e-05 (p=&lt;0.001 ***)\n—\n\n\nDiscount_offered:Mode_of_ShipmentRoad\n—\n—\n—\n-0.0116 (p=0.523)\n\n\nDiscount_offered:Mode_of_ShipmentShip\n—\n—\n—\n-0.0073 (p=0.624)\n\n\n\n\n\n\nMulticollinearity Check (VIF): All \\(\\text{GVIF}^{1/(2\\cdot Df)}\\) in baseline LogR2 are 1.006 – 1.189 (\\(&lt; 2.24\\)), confirming no multicollinearity.\n\nvif(LogR2)\n\n\n\n\n\n\nVariable\nGVIF\nDf\nGVIF^(1/(2*Df))\n\n\n\n\nCustomer_care_calls\n1.3172\n1\n1.1477\n\n\nCost_of_the_Product\n1.2031\n1\n1.0968\n\n\nPrior_purchases\n1.0975\n1\n1.0476\n\n\nProduct_importance\n1.0254\n2\n1.0063\n\n\nDiscount_offered\n1.0320\n1\n1.0159\n\n\nWeight_in_gms\n1.4133\n1\n1.1888"
+  },
+  {
+    "objectID": "RScript/finalproject.html#model-selection-final-validation",
+    "href": "RScript/finalproject.html#model-selection-final-validation",
+    "title": "Final Project",
+    "section": "2-3. Model Selection & Final Validation",
+    "text": "2-3. Model Selection & Final Validation\n\nStep 1 — Training Selection (\\(n = 7,699\\)): LogR3a wins with the lowest Train AIC (8444.4) and 10-Fold CV Error (36.19%) at threshold 0.5.\nStep 2 — Test Validation (\\(n = 3,300\\)): Confirmed on unseen test data with the lowest Test Error (34.45%) at threshold 0.5.\n\nStep 1: Training Set Selection Table (Train AIC & 10-Fold CV)\n\nset.seed(123)\ncost_05 &lt;- function(r, pi = 0) mean((pi &gt;= 0.5) != r)\ncost_04 &lt;- function(r, pi = 0) mean((pi &gt;= 0.4) != r)\n\ndeviance(model); df.residual(model); AIC(model)\ncv_05 &lt;- cv.glm(train_data, model, cost = cost_05, K = 10)$delta[1] cv_04 &lt;- cv.glm(train_data, model, cost = cost_04, K = 10)$delta[1]\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nTrain_Deviance\nTrain_DF\nTrain_AIC\nCV_Err_0.5\nCV_Err_0.4\n\n\n\n\n1. Full model (LogR1)\n8476.6\n7683\n8508.6\n36.82%\n38.90%\n\n\n2. Reduced model (LogR2)\n8479.2\n7691\n8495.2\n36.46%\n38.98%\n\n\n3a. Interaction model: discount x weight (LogR3a)\n8426.4\n7690\n8444.4\n36.12%\n39.73%\n\n\n3b. Interaction model: discount x mode of shipment (LogR3b)\n8478.7\n7687\n8502.7\n36.75%\n39.11%\n\n\n\n\n\n\nStep 2: Independent Test Set Validation Table\n\nprobs   &lt;- predict(model, newdata = test_data, type = \"response\")\nauc_val &lt;- as.numeric(auc(roc(actual, probs, quiet = TRUE)))\n\npred_05 &lt;- ifelse(probs &gt;= 0.5, 1, 0)\nerr_05  &lt;- mean(pred_05 != actual)\nsens_05 &lt;- sum(pred_05 == 1 & actual == 1) / sum(actual == 1)\n\npred_04 &lt;- ifelse(probs &gt;= 0.4, 1, 0)\nerr_04  &lt;- mean(pred_04 != actual)\nsens_04 &lt;- sum(pred_04 == 1 & actual == 1) / sum(actual == 1)\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nTest_AUC\nTest_Err_0.5\nTest_Err_0.4\nTest_Sensitivity_0.5\nTest_Sensitivity_0.4\n\n\n\n\n1. Full model (LogR1)\n0.7341\n35.18%\n36.64%\n67.79%\n87.87%\n\n\n2. Reduced model (LogR2)\n0.7336\n34.88%\n36.70%\n67.69%\n87.87%\n\n\n3a. Interaction model: discount x weight (LogR3a)\n0.7310\n34.45%\n37.97%\n63.31%\n89.03%\n\n\n3b. Interaction model: discount x mode of shipment (LogR3b)\n0.7337\n34.94%\n36.88%\n67.79%\n87.82%"
+  },
+  {
+    "objectID": "RScript/finalproject.html#interpretation-of-log-odds-logr3a",
+    "href": "RScript/finalproject.html#interpretation-of-log-odds-logr3a",
+    "title": "Final Project",
+    "section": "2-4. Interpretation of Log-Odds (LogR3a)",
+    "text": "2-4. Interpretation of Log-Odds (LogR3a)\n\\[\\log\\left(\\frac{p(X)}{1 - p(X)}\\right) = \\beta_0 + \\beta_1 X_1 + \\dots + \\beta_6 X_6 + \\beta_{\\text{int}}(\\text{Discount} \\times \\text{Weight})\\]\nStatistical Evidence (LogR3a Coefficients, \\(z\\)-values, \\(p\\)-values & Odds Ratios):\n\nsummary(LogR3a)$coefficients\nexp(coef(LogR3a))\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nEstimate (β)\nStd. Error\nz value\np-value\nOdds Ratio (e^β)\n\n\n\n\n(Intercept)\n0.6700\n0.2402\n2.789\n0.0053 *\n1.9542\n\n\nCustomer_care_calls\n-0.1144\n0.0258\n-4.442\n8.92e-06 ***\n0.8919\n\n\nCost_of_the_Product\n-0.0017\n5.982e-04\n-2.782\n0.0054 *\n0.9983\n\n\nPrior_purchases\n-0.0668\n0.0182\n-3.664\n2.48e-04 ***\n0.9353\n\n\nProduct_importancemedium\n0.0139\n0.0545\n0.255\n0.7990 (ns)\n1.0140\n\n\nProduct_importancehigh\n0.2188\n0.0996\n2.196\n0.0281 *\n1.2445\n\n\nDiscount_offered\n0.2105\n0.0161\n13.075\n4.59e-39 ***\n1.2343\n\n\nWeight_in_gms\n-4.501e-05\n3.264e-05\n-1.379\n0.1680 (ns)\n1.0000\n\n\nDiscount_offered:Weight_in_gms\n-2.988e-05\n4.302e-06\n-6.945\n3.77e-12 ***\n1.0000\n\n\n\n\n\n\nConditional Odds Ratios (Business Units):\n\nb_disc &lt;- coef(LogR3a)[\"Discount_offered\"]\nb_int  &lt;- coef(LogR3a)[\"Discount_offered:Weight_in_gms\"]\n\nexp(b_disc + b_int * 1000)                           # +1% discount at 1kg (1,000g)\nexp(b_disc + b_int * 5000)                           # +1% discount at 5kg (5,000g)\nexp(coef(LogR3a)[\"Cost_of_the_Product\"] * 100)       # +$100 product cost\n\n\n\n\n\n\n\n\n\n\n\nBusiness Unit Scenario\nOdds Ratio\nImpact on Delay Odds\n\n\n\n\nDiscount (+1%) at Lightweight 1kg (1,000g)\n1.1979\n+19.8% (36.9x at 20% discount)\n\n\nDiscount (+1%) at Heavyweight 5kg (5,000g)\n1.0630\n+6.3% (buffered by weight)\n\n\nProduct Cost (+$100)\n0.8467\n-15.3% (higher priority)\n\n\n\n\n\n\n\nInteraction (Discount × Weight): Significantly negative interaction (\\(p = 3.77 \\times 10^{-12}\\)), while Weight_in_gms alone becomes insignificant (\\(p = 0.1680\\)). Lightweight + high-discount orders drive delays.\nConditional Discount (+1%): Delay odds surge +19.8% for 1kg items (36.9x at 20% discount) vs. only +6.3% for 5kg items.\nOther Factors: High importance (+24.5%) and discount_offered (+23.4%) increases delay odds; customer care calls (\\(\\text{OR} = 0.8919\\)), repeat purchases (\\(\\text{OR} = 0.9353\\)), and higher product cost (\\(\\text{OR} = 0.8467\\) per +$100) reduce delay risk."
+  },
+  {
+    "objectID": "RScript/finalproject.html#interaction-visualization-logr3a",
+    "href": "RScript/finalproject.html#interaction-visualization-logr3a",
+    "title": "Final Project",
+    "section": "2-5. Interaction Visualization (LogR3a)",
+    "text": "2-5. Interaction Visualization (LogR3a)\n\nDivergence &gt; 5% Discount: 95% confidence intervals separate completely once discount exceeds 5%.\nRisk Surge: 1kg items cross the 0.5 threshold at 2%–3% discount and exceed 95% delay probability at 20% discount; 5kg items buffer the promotional surge.\n\n\npred_link &lt;- predict(LogR3a, newdata = grid_interaction, type = \"link\", se.fit = TRUE)\ngrid_interaction$Pred_Prob &lt;- plogis(pred_link$fit)\ngrid_interaction$CI_Lower  &lt;- plogis(pred_link$fit - 1.96 * pred_link$se.fit)\ngrid_interaction$CI_Upper  &lt;- plogis(pred_link$fit + 1.96 * pred_link$se.fit)\n\nggplot(grid_interaction, aes(x = Discount_offered, y = Pred_Prob, color = Weight_Label, fill = Weight_Label)) +\n  geom_ribbon(aes(ymin = CI_Lower, ymax = CI_Upper), alpha = 0.15) +\n  geom_line() +\n  geom_hline(yintercept = c(0.4, 0.5), linetype = \"dotted\")"
+  },
+  {
+    "objectID": "RScript/finalproject.html#confusion-matrix-threshold-optimization-roc-curve",
+    "href": "RScript/finalproject.html#confusion-matrix-threshold-optimization-roc-curve",
+    "title": "Final Project",
+    "section": "2-6. Confusion Matrix, Threshold Optimization & ROC Curve",
+    "text": "2-6. Confusion Matrix, Threshold Optimization & ROC Curve\n\nprob_test &lt;- predict(LogR3a, newdata = test_data, type = \"response\")\ntable(Predicted = ifelse(prob_test &gt;= 0.5, 1, 0), Actual = actual)\ntable(Predicted = ifelse(prob_test &gt;= 0.4, 1, 0), Actual = actual)\n\n\n\nStandard Threshold = 0.5\n\n\n\n\n\n\nTrue: OnTime(0)\nTrue: Delayed(1)\nTotal\n\n\n\n\nPred: OnTime(0)\n905\n729\n1634\n\n\nPred: Delayed(1)\n408\n1258\n1666\n\n\nTotal\n1313\n1987\n3300\n\n\n\n\n\n\nBusiness Alert Threshold = 0.4\n\n\n\n\n\n\nTrue: OnTime(0)\nTrue: Delayed(1)\nTotal\n\n\n\n\nPred: OnTime(0)\n278\n218\n496\n\n\nPred: Delayed(1)\n1035\n1769\n2804\n\n\nTotal\n1313\n1987\n3300\n\n\n\n\n\n\n\n\n\n\n\n\n\nMetric\nThreshold = 0.5\nThreshold = 0.4\n\n\n\n\nOverall Error (vs 39.79% Benchmark)\n34.45%\n37.97%\n\n\nSensitivity / TPR (Delayed Caught)\n63.31%\n89.03%\n\n\nSpecificity / TNR (On-Time Caught)\n68.93%\n21.17%\n\n\nFalse Positive Rate (Type 1)\n31.07%\n78.83%\n\n\nFalse Negative Rate (Type 2)\n36.69%\n10.97%\n\n\n\n\n\n\nThreshold (0.5 \\(\\rightarrow\\) 0.4): Boosts Sensitivity from 63.31% to 89.03% (+511 delayed orders caught; FNR drops to 10.97%) while keeping Test Error (37.97%) below the 39.79% benchmark.\nROC Comparison: Overlapping curves (AUC = 0.731–0.734) show variable reduction and interaction terms in logR3a achieve parsimony and more accurate probability estimates (supported by a 52.8 drop in Train Deviance and 50.8 drop in AIC) without losing ranking power.\nDiscount Impact: Removing Discount_offered drops AUC to 0.697; with discount, the curve jumps vertically to \\(\\text{TPR} \\approx 0.42\\) at \\(\\text{FPR} \\approx 0\\) (catching &gt;40% of delays with near-zero false alarms).\n\n\n# Left: Error rates across thresholds (0.05 ~ 0.95)\nggplot(df_thresh, aes(x = Threshold, y = ErrorRate, color = Type)) +\n  geom_line() +\n  geom_vline(xintercept = c(0.4, 0.5), linetype = \"dotted\")\n\n# Right: Multi-model ROC comparison (including model without discount)\nglm_no_disc &lt;- update(LogR2, . ~ . - Discount_offered)\nggroc(list(LogR3a = roc_logR3a, LogR1 = roc_logR1, LogR2 = roc_logR2, No_Disc = roc_no_disc), legacy.axes = TRUE) +\n  geom_abline(intercept = 0, slope = 1, linetype = \"dashed\")"
+  },
+  {
+    "objectID": "RScript/finalproject.html#question-2",
+    "href": "RScript/finalproject.html#question-2",
+    "title": "Final Project",
+    "section": "3-1.Question",
+    "text": "3-1.Question\nWhat variables increase the number of Customer care calls?\n(Customer_care_calls Predicting)"
+  },
+  {
+    "objectID": "RScript/finalproject.html#assumption",
+    "href": "RScript/finalproject.html#assumption",
+    "title": "Final Project",
+    "section": "3-2.Assumption",
+    "text": "3-2.Assumption\nCore Theoretical Assumption：\\(\\text{Var}(Y) = E(Y) = \\lambda\\)\nData Check：\n\ntbl &lt;- with(env3, data.frame(\n  Dataset  = c(\"Train\", \"Test\", \"Full\"),\n  Mean     = c(mean(train_data[[y_name]]), mean(test_data[[y_name]]), mean(full_data[[y_name]])),\n  Variance = c(var(train_data[[y_name]]),  var(test_data[[y_name]]),  var(full_data[[y_name]]))\n))\nknitr::kable(tbl, digits = 3, align = c(\"l\", \"r\", \"r\"))\n\n\n\n\nDataset\nMean\nVariance\n\n\n\n\nTrain\n4.056\n1.302\n\n\nTest\n4.052\n1.306\n\n\nFull\n4.054\n1.303\n\n\n\n\n\n\nSample Mean: ≈4.05 calls\nSample Variance: ≈1.30 calls\n\n\n# Pearson dispersion statistic\nwith(env3, {pearson_dispersion &lt;- sum(\n  residuals(PR1, type = \"pearson\")^2\n) / df.residual(PR1)\n\npearson_dispersion})\n\n[1] 0.2518931\n\n\n\n~=1： Approximates the variance assumption of a Poisson distribution.\n&lt;1：Potential under dispersion.\n&gt;1：Potential over dispersion.\n\n\n3-2-1.Under dispersion (Variance &lt; Mean)\nStandard Poisson：\nVariance = Mean → In this case, Overestimate the SEs\nOverestimated SEs make it harder to achieve statistical significance (smaller z, larger p)\n→ the results are considered more conservative.\nThus, we run Quasi-Poisson：\nTo adjust the standard errors using the estimated dispersion parameter. This provides a supplementary check of statistical inference.\n\nPR1_q &lt;- glm(formula(PR1), data = train_data, family = quasipoisson)\ndrop1(PR1,   test = \"Chisq\")   # Standard Poisson: likelihood-ratio test\ndrop1(PR1_q, test = \"F\")       # Quasi-Poisson: F test\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nDf\nStandard Poisson (LRT)\nQuasi-Poisson (F test)\n\n\n\n\nCost_of_the_Product\n1\n&lt; 1e-16 ***\n&lt; 1e-16 ***\n\n\nPrior_purchases\n1\n2.75e-05 ***\n1.15e-16 ***\n\n\nWeight_in_gms\n1\n&lt; 1e-16 ***\n&lt; 1e-16 ***\n\n\nDiscount_offered\n1\n6.44e-13 ***\n&lt; 1e-16 ***\n\n\nProduct_importance\n2\n0.6348 ns\n0.1680 ns\n\n\nMode_of_Shipment\n2\n0.4177 ns\n0.0326 *\n\n\nCustomer_rating\n1\n0.6981 ns\n0.4422 ns\n\n\nDelayed\n1\n0.0142 *\n1.22e-06 ***\n\n\n\n\n\nResult: the significance of every variable is the same in both tests, except Mode_of_Shipment (Standard Poisson \\(p = 0.42\\), ns; Quasi-Poisson \\(p = 0.03\\), *)."
+  },
+  {
+    "objectID": "RScript/finalproject.html#model",
+    "href": "RScript/finalproject.html#model",
+    "title": "Final Project",
+    "section": "3-3.Model",
+    "text": "3-3.Model\n\n\n\n\n\n\nPR1：all candidate variables\nPR2：variables kept after significance screening of PR1\nPR3：PR1 + interaction (Cost_of_the_Product * Product_importance)\n\nCandidate Variables(X)：Cost_of_the_Product, Prior_purchases, Weight_in_gms, Discount_offered, Product_importance, Mode_of_Shipment, Customer_rating, Reached.on.Time_Y.N (coded as Delayed)\nSelection Steps：\n\nFit a GLM (family=poisson) model using MLE method.\nExamine the z-statistic and p-value for each variable, and retain features that is significant.(alpha = 0.05)\nPR2 was constructed based on the significance screening of the standard Poisson model. Quasi-Poisson results were used as supplementary inference checks."
+  },
+  {
+    "objectID": "RScript/finalproject.html#interpretation-of-the-log-link",
+    "href": "RScript/finalproject.html#interpretation-of-the-log-link",
+    "title": "Final Project",
+    "section": "3-4.Interpretation of the Log Link",
+    "text": "3-4.Interpretation of the Log Link\nFormula： \\[\\log(\\lambda(X)) = \\beta_0 + \\beta_1 X_1 + \\dots + \\beta_p X_p\\]\nMultiplicative Effect：A 1-unit increase in X multiplies expected calls by exp(Beta)\nIRR：Interpreting the percentage change in calls per $100 increase in product cost.\n\nexp(cbind(IRR = coef(model), confint.default(model)))   # IRR with 95% CI\n(exp(coef(model)[\"Cost_of_the_Product\"] * 100) - 1) * 100\n\nExpected Change in Calls per +$100 in Product Cost:\n\n\n\n\n\nModel\nChange in Expected Calls\n\n\n\n\nPR1\n+14.81%\n\n\nPR2\n+14.82%\n\n\nPR3 (low importance)\n+16.94%\n\n\nPR3 (medium importance)\n+13.83%\n\n\nPR3 (high importance)\n+7.48%\n\n\n\n\n\nCost is per +$100 and weight is per +1,000 g; other variables are per 1 unit (or vs the reference level). — = not in model, or not interpretable alone because of the interaction.\n\n\n\n\n\n\n\n\n\n\n\nVariable\nPR1 (Full)\nPR2 (Significant)\nPR3 (Interaction)\n\n\n\n\nCost_of_the_Product (per +NT$100)\n1.148 [1.121, 1.176]\n1.148 [1.121, 1.176]\n—\n\n\nPrior_purchases\n1.016 [1.009, 1.024]\n1.016 [1.009, 1.024]\n1.016 [1.009, 1.024]\n\n\nWeight_in_gms (per +1,000 g)\n0.951 [0.944, 0.958]\n0.951 [0.943, 0.958]\n0.952 [0.944, 0.959]\n\n\nDiscount_offered\n0.997 [0.996, 0.998]\n0.997 [0.996, 0.998]\n0.997 [0.996, 0.998]\n\n\nProduct_importancemedium\n0.995 [0.972, 1.019]\n—\n—\n\n\nProduct_importancehigh\n0.980 [0.939, 1.022]\n—\n—\n\n\nMode_of_ShipmentRoad\n0.991 [0.954, 1.030]\n—\n0.992 [0.954, 1.031]\n\n\nMode_of_ShipmentShip\n0.981 [0.951, 1.011]\n—\n0.981 [0.951, 1.011]\n\n\nCustomer_rating\n1.002 [0.994, 1.009]\n—\n1.001 [0.994, 1.009]\n\n\nDelayedDelayed\n0.970 [0.946, 0.994]\n0.969 [0.946, 0.994]\n0.970 [0.946, 0.994]"
+  },
+  {
+    "objectID": "RScript/finalproject.html#model-fit",
+    "href": "RScript/finalproject.html#model-fit",
+    "title": "Final Project",
+    "section": "3-5.Model Fit",
+    "text": "3-5.Model Fit\nCompare\n\nAIC：The trade-off between model fit and complexity for training data.\nRMSE, MSE, MAE：Prediction errors on test data.\nDeviance Reduction：The degree of improvement in model fit during training.\n\nTest-set metrics of PR1–PR3 are shown below (Null = training mean).\n\nPR2 has the lowest AIC (26,932.47) of the three Poisson models, and its test RMSE (1.0094) is below the null model’s (1.1429).\n\n\npred &lt;- predict(model, newdata = test_data, type = \"response\")\nrmse &lt;- sqrt(mean((actual - pred)^2))\ndev_reduction &lt;- (model$null.deviance - model$deviance) / model$null.deviance * 100\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nModel\nAIC\nDeviance Reduction (%)\nTest MSE\nTest RMSE\nTest MAE\n\n\n\n\nPR1\n26939.68\n20.43\n1.0201\n1.0100\n0.8184\n\n\nPR2\n26932.47\n20.32\n1.0188\n1.0094\n0.8185\n\n\nPR3\n26939.93\n20.59\n1.0194\n1.0097\n0.8180\n\n\nNull (train mean)\n—\n—\n1.3061\n1.1429\n0.8855"
+  },
+  {
+    "objectID": "RScript/finalproject.html#predicted-vs-actual-pr2",
+    "href": "RScript/finalproject.html#predicted-vs-actual-pr2",
+    "title": "Final Project",
+    "section": "3-6. Predicted vs Actual (PR2)",
+    "text": "3-6. Predicted vs Actual (PR2)\n\n\n\n\nX-axis：the actual number of calls in the test set\nＹ-axis：the predicted number.\nThe thick line in box：the median.\nThe white diamond：the mean.\n\n\n\n\nThe black dashed line：y=x, indicating that the predictions are exactly equal to the actual values.\nThe blue line：the performance of PR2.\nThe dots correspond to the actual values."
+  },
+  {
+    "objectID": "RScript/finalproject.html#effect-sizes-on-a-common-scale",
+    "href": "RScript/finalproject.html#effect-sizes-on-a-common-scale",
+    "title": "Final Project",
+    "section": "4-1. Effect Sizes on a Common Scale",
+    "text": "4-1. Effect Sizes on a Common Scale\nCore variables only.\nMultiplicative effect with Wald 95% CI:\n\nLinear (LinR_step) = ratio of expected discount.\nLogistic (LogR3a) = odds ratio of delay.\nPoisson (PR2) = rate ratio of calls.\n\n\n\n\n\n\n\n\n\n\n\n\n\nVariable\nUnit\nLinear: discount ratio\nLogistic: odds ratio\nPoisson: rate ratio\n\n\n\n\nDiscount_offered\nper +1 discount unit\noutcome\n1.234 [1.196, 1.274]\n0.997 [0.996, 0.998]\n\n\nWeight_in_gms\nper +1,000 g\n0.792 [0.781, 0.804]\n0.956 [0.897, 1.019]\n0.951 [0.943, 0.958]\n\n\nCost_of_the_Product\nper +$100\n0.815 [0.779, 0.854]\n0.847 [0.753, 0.952]\n1.148 [1.121, 1.176]\n\n\nCustomer_care_calls\nper +1 call\n0.870 [0.852, 0.887]\n0.892 [0.848, 0.938]\noutcome\n\n\nDelayedDelayed\ndelayed vs on-time\n1.688 [1.614, 1.766]\noutcome\n0.969 [0.946, 0.994]\n\n\n\n\n\nNote: All reported estimates are based on the selected final models.\nExponentiated coefficients represent multiplicative associations on their respective model scales. Variables are identified as predictors or outcomes depending on their roles in each model. For Logistic Regression, conditional odds ratios are reported when interaction terms are present."
+  },
+  {
+    "objectID": "RScript/finalproject.html#what-the-three-models-do-and-do-not-connect",
+    "href": "RScript/finalproject.html#what-the-three-models-do-and-do-not-connect",
+    "title": "Final Project",
+    "section": "4-2. What the Three Models Do and Do Not Connect",
+    "text": "4-2. What the Three Models Do and Do Not Connect\n\nDiscount_offered: outcome in Stage 1, predictor in Stages 2 and 3.\nCustomer_care_calls: predictor in Stage 1and 2, outcome in Stage 3.\nReached.on.Time_Y.N: outcome in Stage 2; predictor (coded as Delayed) in Stage 1 and 3 models PR1–PR3.\nDelayed in PR1–PR3 is each order’s observed delivery status, not the predicted delay probability from Stage 2.\n\nData Limitations (Temporal & Causal Scope):\n\nLack of Event Timestamps: The dataset records post-order summary counts without timestamps, making it impossible to distinguish whether Customer_care_calls occurred before delivery (pre-shipment inquiries) or after a delay (post-delay complaints).\nAssociation vs. Causality: Because this is cross-sectional order data rather than longitudinal event logs, the relationships identified across Stages 1–3 reflect statistical associations rather than strict temporal causality."
+  },
+  {
+    "objectID": "RScript/finalproject.html#key-findings-how-promotions-trigger-a-chain-reaction",
+    "href": "RScript/finalproject.html#key-findings-how-promotions-trigger-a-chain-reaction",
+    "title": "Final Project",
+    "section": "5-1. Key Findings: How Promotions Trigger a Chain Reaction",
+    "text": "5-1. Key Findings: How Promotions Trigger a Chain Reaction\nOur three-stage analysis reveals a clear domino effect across the supply chain:\n\nStage 1 — Where Discounts Go (Linear Regression, LinR_step):\n\nBackward selection (LinR_step) improves model fit over the 5-variable model (Adj. R² rises from 0.1633 to 0.2412, RSE = 0.9335) with no multicollinearity (VIF 1.067–1.228).\nLighter, lower-cost items and newer buyers receive larger discounts: Weight_in_gms (-0.000233), Cost_of_the_Product (-0.002042), Prior_purchases (-0.059055), and Customer_care_calls (-0.139768) all show negative effects.\nHigh-importance products (+0.112084, p = 0.00497) and delayed orders (Reached.on.Time_Y.N = 1, +0.523814, p &lt; 2e-16) are associated with significantly steeper discounts.\n\nStage 2 — Warehouse Bottlenecks (Logistic Regression, LogR3a):\n\nOffering steep discounts on light items is strongly associated with higher delay risk: every 1% extra discount raises delay odds by 19.8% for 1kg items, compared to only 6.3% for 5kg items.\nProtective factors associated with lower delay risk: higher product cost (OR = 0.8467 per +$100), repeat purchases (OR = 0.9353 per prior purchase), and higher customer care call frequency (OR = 0.8919 per call) are all significantly linked to lower odds of delivery delays.\nShipping methods (Flight, Road, Ship) show no significant effect on delay rates, suggesting that bottlenecks likely stem from internal warehouse picking and packing rather than transit mode selection.\n\nStage 3 — Customer Service Pressure (Poisson Regression, PR2):\n\nCostlier orders and repeat customers are associated with more calls：\n\nevery +$100 in product cost → +14.82%\nevery extra prior purchase → +1.6% (IRR 1.016)\n\nHeavier and more heavily discounted orders are associated with fewer calls：\n\nevery +1,000 g → −4.9%\nevery +1% discount → −0.3%.\n\nDelayed orders have slightly fewer expected calls than on-time orders (−3.1%; IRR 0.969, 95% CI 0.946–0.994, p = 0.0134)."
+  },
+  {
+    "objectID": "RScript/finalproject.html#practical-next-steps",
+    "href": "RScript/finalproject.html#practical-next-steps",
+    "title": "Final Project",
+    "section": "5-2. Practical Next Steps",
+    "text": "5-2. Practical Next Steps\n\nWhat We Should Do:\n\nMarketing & Pricing (Discount Limits): Cap automatic discounts above 5% on lightweight items (≤ 1kg, where steep discounts are strongly associated with a +19.8% jump in delay odds per +1% discount vs. +6.3% at 5kg), and prioritize promotional discounts for new buyers (Prior_purchases shows a negative effect) rather than loyal repeat customers.\nWarehouse Operations (Fast-Track Lane at 0.4): Integrate LogR3a into the warehouse management system at checkout; route any order with predicted delay risk \\(\\ge 0.4\\) (capturing 89.03% of delays) to a Priority Packing Lane before daily pickup—there is no need to alter shipping carriers (Flight, Road, Ship), as shipping methods show no significant impact on delay rates.\nCustomer Support (Auto-Alerts & Extra Staff): Flag high-cost orders (+14.82% expected calls per +$100) and repeat buyers (+1.6% per prior purchase) in the CRM to trigger automated SMS/email tracking updates right after packing, and schedule additional support staff during peak periods for high-value orders.\nData Infrastructure (Future Data Collection): Upgrade order logging systems to capture event-level timestamps (e.g., exact time of warehouse packing, carrier handoff, and customer care calls) alongside call reason tags; this will separate pre-shipment inquiries from post-delay complaints and enable true causal evaluation of future interventions."
   }
 ]
